@@ -165,7 +165,7 @@ const stamp = ctx => { const k = clockOf(ctx.now, ctx.timeZone), mid = ctx.now -
 
 widget = {
   layout: 2,
-  initialState: { days: {} },
+  initialState: { days: {}, show: 0, rec: 0 },
   async load(ctx) {   // 今日と明日の写真があるかを見る。取れないときは撮り置きの写真で続く
     try { const r = await fetch(DAYS + "index.json"); if (!r.ok) return;
       const all = await r.json(), days = {}; for (const [d, x] of Object.entries(all.days)) days[d] = { p: x.path, f: x.frames.filter(n => n.startsWith(ME + "_")) };
@@ -174,10 +174,16 @@ widget = {
   refreshMinutes: 15,
   timeline(ctx) {   // 1 分ごと: 焼き込みの時計と場面の切り替わり
     const k = clockOf(ctx.now, ctx.timeZone), next = ctx.now - k.sec * 1000 - (ctx.now % 1000) + 60000 + 500;
-    return Array.from({ length: 60 }, (_, i) => ({ at: next + i * 60000, state: {} }));
+    // ホーム画面は 1 時間分の写真をまとめて抱えるので、多いと灰色になる。最初の 15 分は細かく、その先は場面が変わるときを中心にして、全部で 9 枚までにする
+    const kind = v => v.frame.replace(/\d+(?=[_-])/g, ""), url = v => srcOf(ctx, v, "w"), first = view(ctx.now, ctx.timeZone), held = new Set([url(first)]);
+    let show = ctx.now, last = first, since = 0; const out = [];
+    for (let i = 0; i < 60; i++) { const t = next + i * 60000, v = view(t, ctx.timeZone), u = url(v), moved = kind(v) !== kind(last);
+      if (held.has(u) ? moved || i < 15 : held.size < (moved ? 9 : 7) && (moved || (u !== url(last) && (i < 15 || i - since >= 15)))) { held.add(u); show = t; last = v; since = i; }
+      out.push({ at: t, state: { show, rec: ctx.now } }); }
+    return out;
   },
   render(ctx) {
-    const W = ctx.width, Hh = ctx.height, f = ctx.family, v = view(ctx.now, ctx.timeZone), st = stamp(ctx), px = f === "small" ? 1.8 : 2;
+    const W = ctx.width, Hh = ctx.height, f = ctx.family, near = t => (t && ctx.now >= t && ctx.now - t < 3700000 ? t : ctx.now), v = view(near(ctx.state.show), ctx.timeZone), st = stamp(ctx), px = f === "small" ? 1.8 : 2;
     const root = { containerBackground: { linear: ["#000000", "#000000"] }, fullBleed: true, padding: 0, color: "#FFFFFF", tint: "#FFFFFF", design: "monospaced", ...FULL };
     const topStr = f === "small" ? st.time : st.date + "\n" + st.wd + " " + st.time, camStr = f === "small" ? (v.ir ? "IR " : "") + "CAM" + CAM : (v.ir ? "IR " : "") + "CAM" + CAM + "\n" + TITLE;
     const wOf = str => (Math.max(...str.split("\n").map(l => l.length)) * 6 - 1) * px, hOf = str => (str.split("\n").length * 9 - 2) * px;
@@ -186,7 +192,7 @@ widget = {
       osdText(topStr, px, topStr.replace("\n", " "), { x: 20, y: 20 }), osdText(camStr, px, camStr.replace("\n", " "), { x: w - 20 - wOf(camStr), y: h - 20 - hOf(camStr) }, true));
     if (f !== "large" && f !== "extraLarge") return ZStack({ ...root }, ov(W, Hh));
     // large / extraLarge: 上にライブ映像、下に動体検知の録画 3 本（住人が映った場面だけ、新しい順）
-    const rec = history(ctx, 3), gap = 2, tw = (W - gap * 2) / 3, th = f === "large" ? tw * 0.62 : tw * 0.95;
+    const rec = history({ ...ctx, now: near(ctx.state.rec), timeZone: ctx.timeZone, state: ctx.state }, 3), gap = 2, tw = (W - gap * 2) / 3, th = f === "large" ? tw * 0.62 : tw * 0.95;
     const cell = r => r ? Image(srcOf(ctx, r, f === "large" ? "w" : "s"), { mode: "fill", width: tw, height: th, media: true, label: "録画" }) : Rectangle({ fill: "#0B0B0B", width: tw, height: th });
     return VStack({ ...root, spacing: gap }, ov(W, Hh - th - gap), HStack({ spacing: gap }, ...[0, 1, 2].map(j => cell(rec[j]))));
   },
