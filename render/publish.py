@@ -1,0 +1,20 @@
+# 撮れた写真を加工して days ブランチ用のフォルダにまとめる: publish.py <生写真> <plan.json> <days フォルダ> <版>
+import sys,os,json,glob,shutil,subprocess,datetime
+raw,plan,dst,rev=sys.argv[1:5]; P=json.load(open(plan)); os.makedirs(dst,exist_ok=True); here=os.path.dirname(os.path.abspath(__file__))
+ix=os.path.join(dst,"index.json"); I=json.load(open(ix)) if os.path.exists(ix) else {"days":{}}
+need={}
+for d,n in P["shots"]: need.setdefault(d,set()).add(n)
+for d,names in need.items():
+    got={os.path.basename(f)[:-4] for f in glob.glob(f"{raw}/{d}/*.png")}
+    if not got: print(d,"写真なし"); continue
+    path=f"{d}-{rev}"; subprocess.run([sys.executable,os.path.join(here,"grade.py"),f"{raw}/{d}",os.path.join(dst,path)],check=True)
+    old=I["days"].get(d,{}).get("path"); s=P["days"][d]; I["days"][d]=dict(path=path,frames=sorted(got),sky=s["sky"],ripe=s["ripe"],story=s["story"])
+    if old and old!=path: shutil.rmtree(os.path.join(dst,old),ignore_errors=True)
+    if names-got: print(d,"足りない場面は撮り置きを使う:",len(names-got))
+limit=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)-datetime.timedelta(days=2)).date().isoformat()   # 日本時間で一昨日より前は消す
+for d in list(I["days"]):
+    if d<limit: shutil.rmtree(os.path.join(dst,I["days"].pop(d)["path"]),ignore_errors=True)
+keep={x["path"] for x in I["days"].values()}
+for f in os.listdir(dst):
+    if os.path.isdir(os.path.join(dst,f)) and f!=".git" and f not in keep: shutil.rmtree(os.path.join(dst,f))
+json.dump(I,open(ix,"w"),ensure_ascii=False); print({d:len(x["frames"]) for d,x in I["days"].items()})

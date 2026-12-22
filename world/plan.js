@@ -1,0 +1,29 @@
+// 明日と明後日に映る場面を集めて plan.json を書く: node world/plan.js <出力> [YYYY-MM-DD ...]
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+const scenes = JSON.parse(fs.readFileSync(path.join(root, "render/scenes.json"), "utf8")), names = Object.keys(scenes), ZONE = "Asia/Tokyo", DAY = 86400000;
+const tpl = fs.readFileSync(path.join(__dirname, "widget_template.js"), "utf8").replace(/^widget = /m, "var widget = ");
+const cams = [1, 2, 3, 4, 5, 6].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, weekdayOf, hash, isoOf };")());
+const W = cams[0], jst = iso => Date.parse(iso + "T00:00:00+09:00"), dayNo = iso => Date.parse(iso + "T00:00:00Z") / DAY, START = dayNo("2026-12-22");
+
+const done = async () => { try { return (await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json()).days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
+const weather = async () => {   // 東京の予報（Open-Meteo）。取れなければ晴れ扱い
+  try { const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&daily=rain_sum,snowfall_sum&timezone=Asia%2FTokyo&forecast_days=5"); if (!r.ok) throw Error(r.status);
+    const d = (await r.json()).daily, out = {}; d.time.forEach((t, i) => { out[t] = d.snowfall_sum[i] >= 1 ? "雪" : d.rain_sum[i] >= 3 ? "雨" : ""; }); return out; }
+  catch (e) { console.log("天気なし:", String(e)); return {}; } };
+const stateOf = (iso, sky) => {   // その日の部屋と住人
+  const n = dayNo(iso), age = n - START, mo = +iso.slice(5, 7), dd = +iso.slice(8), wd = W.weekdayOf(n), st = W.STORY(n), late = wd === 0 || wd >= 5;
+  const cyc = ((age % 200) + 200) % 200, plant = cyc < 12 ? 0 : cyc < 45 ? 1 : cyc < 110 ? 2 : cyc < 170 ? 3 : 4;   // 芽が出て、育って、咲いて、しおれて、空の鉢
+  const mess = st === "wait" ? (late ? 2 : wd >= 3 ? 1 : 0) : st === "job" && (wd === 0 || wd === 6) ? 2 : st === "cold" && wd >= 3 ? 1 : 0;
+  const newyear = mo === 1 && dd <= 7, show = ["植物_" + plant, "段ボール_引越し"]; if (!newyear) show.push("家族写真"); if (sky) show.push("WEATHER_" + sky); if (W.hash(n * 23 + 5) < 0.6) show.push("隣_灯り"); if (W.hash(n * 29 + 9) < 0.3) show.push("隣_荷物");
+  return { month: mo, newyear, ripe: +Math.min(1, 0.5 + 0.5 * Math.max(0, age) / 300).toFixed(4), mess, sky, story: st, show }; };
+
+(async () => {
+  const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, want = args.length ? args : [1, 2].map(i => new Date(now + i * DAY).toISOString().slice(0, 10)), have = process.env.SKIP_DONE ? await done() : {}, dates = want.filter(d => !have[d]), sky = await weather();
+  const plan = { days: {}, shots: [], scenes: {} };
+  for (const iso of dates) { const s = stateOf(iso, sky[iso] || ""), used = new Set(), t0 = jst(iso);
+    for (let m = 0; m < 1440; m++) for (const c of cams) used.add(c.view(t0 + m * 60000, ZONE).frame);
+    plan.days[iso] = s; for (const f of [...used].sort()) { plan.shots.push([iso, f]); plan.scenes[f] = scenes[f]; }
+    console.log(iso, s.story, "天気:" + (s.sky || "晴れか曇り"), "熟れ:" + s.ripe, "散らかり:" + s.mess, "植物:" + s.show[0], used.size + "場面"); }
+  fs.writeFileSync(out, JSON.stringify(plan));
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `any=${plan.shots.length > 0}\n`);
+})();

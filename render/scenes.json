@@ -1,0 +1,4243 @@
+{
+"c1_empty_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c1_empty_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c1_empty_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c1_emptyh_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": null
+},
+"c1_emptyh_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": null
+},
+"c1_emptyh_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": null
+},
+"c1_sleep_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_sleep_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_sleep2_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で丸まる",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_sleep2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で丸まる",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_sick_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [
+"掛布団・使用中",
+"風邪薬とマスク"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": "冷却シート",
+"shut": true,
+"frame": 1
+}
+},
+"c1_sick_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"掛布団・使用中",
+"風邪薬とマスク"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": "冷却シート",
+"shut": true,
+"frame": 1
+}
+},
+"c1_tv_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": "ニュース",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_前かがみ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": "ニュース",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_前かがみ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": "ニュース",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_前かがみ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": "野球",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_後ろ手",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": "野球",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_後ろ手",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv2_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": "野球",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_後ろ手",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv3_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": "時代劇",
+"res": {
+"spot": "SPOT_CAM01_lie",
+"pose": "横寝_ひじ枕",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv3_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": "時代劇",
+"res": {
+"spot": "SPOT_CAM01_lie",
+"pose": "横寝_ひじ枕",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv3_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": "時代劇",
+"res": {
+"spot": "SPOT_CAM01_lie",
+"pose": "横寝_ひじ枕",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tv4_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": "砂嵐",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tea_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"食卓"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tea_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"食卓"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_tea2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c1_tea2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c1_tea3_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "TEA",
+"item": "湯のみ",
+"wear": null,
+"shut": false,
+"frame": 43
+}
+},
+"c1_tea3_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "TEA",
+"item": "湯のみ",
+"wear": null,
+"shut": false,
+"frame": 43
+}
+},
+"c1_phone_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_寝る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_寝る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone2_glow": {
+"cam": "CAM01",
+"light": "glow",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_寝る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone3_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_phone3_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_window_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_window_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_window2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_window2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_corner_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_corner_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_corner2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_corner2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_curl_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_curl_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_curl2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "うつ伏せ",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_curl2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "うつ伏せ",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_drink_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "飲む_一升瓶",
+"item": "一升瓶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_drink_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "飲む_一升瓶",
+"item": "一升瓶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_drink2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_drink2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_drink3_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c1_drink3_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c1_write_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "書く",
+"item": "ペン",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_write_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "書く",
+"item": "ペン",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_write2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_write2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c1_read_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"求人誌"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "読む",
+"item": "雑誌",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_suit_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "ネクタイを締める",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1
+}
+},
+"c1_call_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"スマホ"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_call2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "電話する",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_cake_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"小さなケーキ"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c1_xmas_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"クリスマス_ケーキとチキン"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c1_soba_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"大晦日_歌合戦"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": "NONE",
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_roll_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c1_roll_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c1_ceiling_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_ceiling_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_boxopen_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c1_boxopen_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c1_stare_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_stare_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c1_stare_dark": {
+"cam": "CAM01",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_empty_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c2_empty_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c2_empty_dark": {
+"cam": "CAM02",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c2_cook_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_調理",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_cook_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_調理",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_sink_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_洗い物",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_sink_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_洗い物",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_cook2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_調理",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": -0.35
+}
+},
+"c2_cook2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_調理",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": -0.35
+}
+},
+"c2_sink2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_洗い物",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 0.35
+}
+},
+"c2_sink2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_step",
+"pose": "台所_洗い物",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 0.35
+}
+},
+"c2_fridge_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "しゃがむ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_fridge_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "しゃがむ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_fridge_dark": {
+"cam": "CAM02",
+"light": "dark",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "しゃがむ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_fridge2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_fridge2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_fridge2_dark": {
+"cam": "CAM02",
+"light": "dark",
+"show": [
+"冷蔵庫・開"
+],
+"hide": [
+"冷蔵庫・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_squat_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_squat_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_bag_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "立つ",
+"item": "レジ袋",
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_bag_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "立つ",
+"item": "レジ袋",
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_trash_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "ゴミ袋を持つ",
+"item": "ゴミ袋",
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_stare_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c2_stare_dark": {
+"cam": "CAM02",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM02_fridge_open",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c3_empty_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_empty_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_train_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"通過する電車"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_train_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [
+"通過する電車"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_rail_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "手すりにもたれる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_rail_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "手すりにもたれる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_rail2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "見上げる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_rail2_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "見上げる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_sit_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "座る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_sit_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "座る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_sit2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "膝を抱える",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_tea_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_phone_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_phone_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_laundry_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"洗濯物"
+],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_laundry",
+"pose": "洗濯物を干す",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_stare_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "カメラを見る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c3_stare_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "カメラを見る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c4_empty_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_empty_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_empty_dark": {
+"cam": "CAM04",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_tiebag_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [
+"ネクタイ・廃棄"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_tiebag_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [
+"ネクタイ・廃棄"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_tiebag_dark": {
+"cam": "CAM04",
+"light": "dark",
+"show": [
+"ネクタイ・廃棄"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c4_leave-muf_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave-muf_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-muf_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-muf_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-muf_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-muf_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c5_go-muf_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_go-muf_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_walk-muf_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c5_walk-muf_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-muf_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "ドアノブ",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-muf_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "ドアノブ",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave-tie_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave-tie_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-tie_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-tie_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-tie_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-tie_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c5_go-tie_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_go-tie_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_walk-tie_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c5_walk-tie_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-tie_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "鞄を探る",
+"item": "ビジネス鞄",
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-tie_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "鞄を探る",
+"item": "ビジネス鞄",
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave-vest_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave-vest_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [
+"玄関ドア・開"
+],
+"hide": [
+"玄関ドア・閉"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_out",
+"pose": "歩く_右足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-vest_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home-vest_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-vest_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home2-vest_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c5_go-vest_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_go-vest_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "歩く_右足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c5_walk-vest_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c5_walk-vest_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_far",
+"pose": "歩く_左足",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-vest_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "ドアノブ",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c5_door-vest_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "ドアノブ",
+"item": null,
+"wear": "反射ベスト",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave2-muf_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_door",
+"pose": "ドアノブ",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_leave2-muf_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_door",
+"pose": "ドアノブ",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1
+}
+},
+"c4_home_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c4_home_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_shoes",
+"pose": "靴の前に座る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c4_box_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "荷物を抱える",
+"item": "段ボール",
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c4_paper_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "紙を見る",
+"item": "封筒の紙",
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c4_paper_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "紙を見る",
+"item": "封筒の紙",
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 3.14
+}
+},
+"c4_stand_dark": {
+"cam": "CAM04",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c4_stare_day": {
+"cam": "CAM04",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c4_stare_lit": {
+"cam": "CAM04",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM04_step",
+"pose": "カメラを見る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c5_empty_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_empty_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_notice_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [
+"督促状・外廊下",
+"郵便受け_2"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_notice_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [
+"督促状・外廊下",
+"郵便受け_2"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_cat_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [
+"野良猫"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_cat_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [
+"野良猫"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_parcel_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [
+"置き配"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_parcel_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [
+"置き配"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c5_door-tie-notice_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [
+"督促状・外廊下",
+"郵便受け_2"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_key",
+"pose": "鞄を探る",
+"item": "ビジネス鞄",
+"wear": "ネクタイ_ゆるめ",
+"shut": false,
+"frame": 1
+}
+},
+"c5_stare_day": {
+"cam": "CAM05",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "カメラを見る",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c5_stare_lit": {
+"cam": "CAM05",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM05_walk",
+"pose": "カメラを見る",
+"item": null,
+"wear": "マフラー",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c6_empty_day": {
+"cam": "CAM06",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c6_empty_dark": {
+"cam": "CAM06",
+"light": "dark",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c6_empty_lit": {
+"cam": "CAM06",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c6_bath_lit": {
+"cam": "CAM06",
+"light": "lit",
+"show": [
+"浴槽・湯"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM06_bath",
+"pose": "湯船に浸かる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c6_bath2_lit": {
+"cam": "CAM06",
+"light": "lit",
+"show": [
+"浴槽・湯"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM06_bath",
+"pose": "湯船に浸かる",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c6_towel_lit": {
+"cam": "CAM06",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_BATH_SHOWER",
+"pose": "立つ",
+"item": null,
+"wear": "タオル",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c6_stare_lit": {
+"cam": "CAM06",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_BATH_SHOWER",
+"pose": "カメラを見る",
+"item": null,
+"wear": "タオル",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c3_empty_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_train_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [
+"通過する電車"
+],
+"hide": [],
+"tv": null,
+"res": null
+},
+"c3_rail_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "手すりにもたれる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_rail2_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "見上げる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_sit_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "座る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_phone_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c3_stare_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "カメラを見る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1,
+"face": 1
+}
+},
+"c1_x_c3_laundry_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [
+"洗濯物"
+],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_laundry",
+"pose": "洗濯物を干す",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_phone_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_phone_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_rail2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "見上げる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_rail2_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "見上げる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_rail_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "手すりにもたれる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_rail_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_lean",
+"pose": "手すりにもたれる",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_sit2_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "膝を抱える",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_sit_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "座る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_sit_lit": {
+"cam": "CAM01",
+"light": "lit",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "座る",
+"item": null,
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c1_x_c3_tea_day": {
+"cam": "CAM01",
+"light": "day",
+"show": [],
+"hide": [
+"壁の半纏"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM03_sit",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": "半纏",
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_boxopen_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c2_x_c1_boxopen_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c2_x_c1_cake_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"小さなケーキ"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c2_x_c1_call_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"スマホ"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_ceiling_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_ceiling_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_corner_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_corner_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "膝を抱える",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_curl2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "うつ伏せ",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_curl2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "うつ伏せ",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_curl_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_curl_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_drink2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_drink2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "飲む_缶",
+"item": "缶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_drink3_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c2_x_c1_drink3_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c2_x_c1_drink_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "飲む_一升瓶",
+"item": "一升瓶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_drink_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"一升瓶と空き瓶"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "飲む_一升瓶",
+"item": "一升瓶",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_寝る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_寝る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone3_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone3_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_phone_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "スマホ_座る",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_read_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"求人誌"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "読む",
+"item": "雑誌",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_roll_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c2_x_c1_roll_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "仰向け",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"turn": 1.25
+}
+},
+"c2_x_c1_soba_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"大晦日_歌合戦"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": "NONE",
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_suit_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "ネクタイを締める",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_tea2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c2_x_c1_tea2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "食べる",
+"item": "カップ麺と箸",
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c2_x_c1_tea3_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "TEA",
+"item": "湯のみ",
+"wear": null,
+"shut": false,
+"frame": 43
+}
+},
+"c2_x_c1_tea3_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "TEA",
+"item": "湯のみ",
+"wear": null,
+"shut": false,
+"frame": 43
+}
+},
+"c2_x_c1_tea_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"食卓"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_tea_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"食卓"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_tv3_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": "時代劇",
+"res": {
+"spot": "SPOT_CAM01_lie",
+"pose": "横寝_ひじ枕",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_tv3_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": "時代劇",
+"res": {
+"spot": "SPOT_CAM01_lie",
+"pose": "横寝_ひじ枕",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_window2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_window2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_window_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_window_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_write2_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_write2_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに突っ伏す",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c2_x_c1_write_day": {
+"cam": "CAM02",
+"light": "day",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "書く",
+"item": "ペン",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_write_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"履歴書と筆記具"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "書く",
+"item": "ペン",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c2_x_c1_xmas_lit": {
+"cam": "CAM02",
+"light": "lit",
+"show": [
+"クリスマス_ケーキとチキン"
+],
+"hide": [
+"冬_みかん"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_kotatsu",
+"pose": "こたつに入る",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+1.05,
+1.66,
+0.0
+],
+"rot": 0.0
+}
+},
+"c3_x_c1_boxopen_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c3_x_c1_boxopen_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [
+"実家からの段ボール・開封"
+],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_center",
+"pose": "正座",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1,
+"pos": [
+2.12,
+2.12,
+0
+],
+"rot": -1.2
+}
+},
+"c3_x_c1_call2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "電話する",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_corner2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_corner2_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "立つ_うつむく",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_phone3_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_phone3_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "スマホ_立つ",
+"item": "スマホ",
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_sick_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [
+"掛布団・使用中",
+"風邪薬とマスク"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": "冷却シート",
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_sick_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"掛布団・使用中",
+"風邪薬とマスク"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": "冷却シート",
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_sleep2_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で丸まる",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_sleep2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で丸まる",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_sleep_dark": {
+"cam": "CAM03",
+"light": "dark",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_sleep_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [
+"掛布団・使用中"
+],
+"hide": [
+"掛布団・通常"
+],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_futon_in",
+"pose": "布団で寝る",
+"item": null,
+"wear": null,
+"shut": true,
+"frame": 1
+}
+},
+"c3_x_c1_suit_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_tie",
+"pose": "ネクタイを締める",
+"item": null,
+"wear": "ネクタイ",
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_tv2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": "野球",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_後ろ手",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_tv2_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": "野球",
+"res": {
+"spot": "SPOT_CAM01_tv",
+"pose": "座る_後ろ手",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_window2_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_window2_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "見上げる",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_window_day": {
+"cam": "CAM03",
+"light": "day",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+},
+"c3_x_c1_window_lit": {
+"cam": "CAM03",
+"light": "lit",
+"show": [],
+"hide": [],
+"tv": null,
+"res": {
+"spot": "SPOT_CAM01_window",
+"pose": "立つ",
+"item": null,
+"wear": null,
+"shut": false,
+"frame": 1
+}
+}
+}

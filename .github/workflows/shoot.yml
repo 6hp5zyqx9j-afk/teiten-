@@ -1,0 +1,63 @@
+name: 毎日の撮影
+on:
+  schedule:
+    - cron: "23 8 * * *"    # 17:23 JST 明日と明後日を撮る
+    - cron: "41 13 * * *"   # 22:41 JST 控え。撮れていない日だけ
+  workflow_dispatch:
+    inputs:
+      dates: { description: "撮る日（空なら明日と明後日）例: 2026-12-23 2026-12-24", required: false, default: "" }
+permissions: { contents: read }
+concurrency: { group: shoot, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { any: "${{ steps.p.outputs.any }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: p
+        env: { DATES: "${{ inputs.dates }}", SKIP_DONE: "${{ github.event.schedule == '41 13 * * *' && '1' || '' }}" }
+        run: node world/plan.js plan.json $DATES
+      - uses: actions/upload-artifact@v4
+        with: { name: plan, path: plan.json, retention-days: 3 }
+  shoot:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==B3.13"
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+        run: python render/fetch_model.py model
+      - run: set -o pipefail; python render/shoot.py raw plan.json model ${{ matrix.part }}/8 | grep -E "^done|無い名前|Error"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "raw-${{ matrix.part }}", path: raw, retention-days: 3 }
+  publish:
+    needs: [plan, shoot]
+    if: always() && needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -q numpy opencv-python-headless pillow
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "raw-*", path: raw, merge-multiple: true }
+      - name: days ブランチに置く（履歴は残さない）
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b days "$URL" old 2>/dev/null && rm -rf old/.git || mkdir -p old
+          python render/publish.py raw plan.json old "${GITHUB_RUN_NUMBER}"
+          cd old && git init -q -b days && git add -A && git -c user.name=teiten -c user.email=noreply@github.com commit -qm "days" && git push -qf "$URL" days
