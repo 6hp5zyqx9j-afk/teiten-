@@ -1,4 +1,4 @@
-import bpy,math,sys,os,json,time
+import bpy,mathutils,math,sys,os,json,time
 from mathutils import Vector
 OUT,JOBS,R=sys.argv[1:4]; SPP="16"; R=R.rstrip("/")+"/"; SHARD=[int(x) for x in (sys.argv[4] if len(sys.argv)>4 else "0/1").split("/")]; os.makedirs(OUT,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=R+"Apartment_201.blend",load_ui=False,use_scripts=False)
@@ -28,6 +28,23 @@ bg=S.world.node_tree.nodes["Background"]; prog=D.objects["番組映像"]
 SEAS={12:"WINTER",1:"WINTER",2:"WINTER",3:"SPRING",4:"SPRING",5:"SPRING",6:"SUMMER",7:"SUMMER",8:"SUMMER",9:"SUMMER",10:"AUTUMN",11:"AUTUMN"}
 STEM={"WINTER":"冬","SPRING":"春","SUMMER":"夏","AUTUMN":"秋"}
 BODY=next(o for o in RES.all_objects if o.name.startswith("胴"))
+def fidget(j,key):
+    """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
+    import random
+    r=j["res"]; R=random.Random(key); sleep=r["shut"]; held=bool(r["item"]) or r["pose"] in("TEA","ネクタイを締める")
+    keep={p.name:p.matrix_basis.copy() for p in rig.pose.bones}; rig.animation_data.action=None
+    for p in rig.pose.bones: p.matrix_basis=keep[p.name]
+    def turn(b,x=0,y=0,z=0):
+        p=rig.pose.bones.get(b)
+        if p: p.matrix_basis=p.matrix_basis@mathutils.Euler((x,y,z)).to_matrix().to_4x4()
+    g=lambda s: max(-2*s,min(2*s,R.gauss(0,s)))
+    if sleep:
+        b=1+R.uniform(-.012,.018); p=rig.pose.bones["DEF_trunk"]; p.matrix_basis=p.matrix_basis@mathutils.Matrix.Diagonal((b,1,b,1)); turn("DEF_crown",y=g(.03)); rig.rotation_euler.z+=g(.012)
+    else:
+        turn("DEF_trunk",x=g(.03),z=g(.025)); turn("DEF_crown",x=g(.05),y=g(.03 if held else .12),z=g(.03)); rig.rotation_euler.z+=g(.025 if held or r.get("pos") or "こたつ" in r["pose"] or "手すり" in r["pose"] else .07)
+        if R.random()<.05 and "EYES_CLOSED" in SUB: vis("EYES_OPEN",False); vis("EYES_CLOSED",True)   # まばたき
+    bpy.context.view_layer.update()
+TVS=["ニュース","野球","時代劇","通販"]
 def setup(j,day=None):
     day=day or {}; month=day.get("month",12); season=SEAS[month]; extra=day.get("show",[])
     L=j["light"]
@@ -82,9 +99,12 @@ def check():
     if miss: sys.exit("モデルに無い名前: "+", ".join(sorted(miss)))
 if __name__=="__main__":
     P=json.load(open(JOBS)); check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
-    for i,(d,n) in enumerate(todo):
-        t=time.time(); p=f"{OUT}/{d}/{n}.png"
+    for i,(d,shot) in enumerate(todo):
+        n,_,slot=shot.partition("~"); t=time.time(); p=f"{OUT}/{d}/{shot}.png"
         if os.path.exists(p): continue
-        day=P["days"][d]; sc=P["scenes"][n]
-        if day.get("sky") and n.endswith("c3_laundry_day"): sc=json.loads(json.dumps(sc)); sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
-        setup(sc,day); S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,n,round(time.time()-t,1),flush=True)
+        day=P["days"][d]; sc=json.loads(json.dumps(P["scenes"][n])); act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
+        if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
+        if slot and sc.get("tv") in TVS: sc["tv"]=TVS[(int(slot)//8+len(d+act)+int(d[-2:]))%4]   # 番組は24分ごとに変わる
+        setup(sc,day)
+        if slot and sc["res"]: fidget(sc,f"{d}/{slot}/{act}")
+        S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),flush=True)

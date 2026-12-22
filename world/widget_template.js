@@ -108,7 +108,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
   const house = !night ? (wander ? "dark" : "day") : asleep || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
-  const seen = (f, here) => ({ frame: f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
+  const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
   if (place === ME) {
     const stare = IDLE[ME].includes(b0) && hash(k.day * 72 + Math.floor(k.min / 20) * 7 + code) < 0.025;
@@ -127,8 +127,9 @@ const view = (now, zone) => {   // このカメラに今映るもの
   return seen(pickFrame([...extra, "empty"].map(a => ME + "_" + a + "_" + L)) || ME + "_empty_day", false);
 };
 
+// 日替わりの写真には「場面~時間帯」という名前の、数分ごとに仕草の違う写真がある（起きているとき 3 分、寝ているとき 15 分）
 const isoOf = day => new Date(day * DAY).toISOString().slice(0, 10);
-const srcOf = (ctx, v, kind) => { const d = ctx.state.days?.[isoOf(v.day)]; return d && d.f.includes(v.frame) ? DAYS + d.p + "/" + kind + "/" + v.frame + ".jpg" : ASSETS + kind + "/" + v.sea + v.frame + ".jpg"; };
+const srcOf = (ctx, v, kind) => { const d = ctx.state.days?.[isoOf(v.day)]; const n = d && [v.take, v.frame].find(x => d.f.includes(x)); return n ? DAYS + d.p + "/" + kind + "/" + n + ".jpg" : ASSETS + kind + "/" + v.sea + v.frame + ".jpg"; };
 const pic = (ctx, v, w, h, square) => Image(srcOf(ctx, v, square ? "s" : "w"), { mode: "fill", width: w, height: h, media: true, label: "CAM" + CAM + " の映像、" + (v.here ? "住人がいる" : "無人") });
 const history = (ctx, n) => {   // 動体検知の録画: 住人が映った場面だけ、新しい順にさかのぼって n 本
   const k = clockOf(ctx.now, ctx.timeZone), base = ctx.now - (k.min * 60 + k.sec) * 1000 - (ctx.now % 1000), cur = view(ctx.now, ctx.timeZone), seen = [];

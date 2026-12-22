@@ -26,7 +26,7 @@ jobs:
     if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +36,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1"
       - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
         run: python render/fetch_model.py model
-      - run: set -o pipefail; python render/shoot.py raw plan.json model ${{ matrix.part }}/8 | grep -E "^done|無い名前|Error"
+      - run: set -o pipefail; python render/shoot.py raw plan.json model ${{ matrix.part }}/16 | grep -E "^done|無い名前|Error"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "raw-${{ matrix.part }}", path: raw, retention-days: 3 }
