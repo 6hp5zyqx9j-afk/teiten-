@@ -1,0 +1,5 @@
+{"additions":[
+{"type":"hold","name":"HOLD_ビニール傘","do":["外出"],"place":["外廊下"],"weather":["雨","雪"]},
+{"type":"hold","name":"HOLD_誘導灯","do":["外出"],"story":["夜勤"],"chance":0.6},
+{"type":"wear","name":"WEAR_マスク","do":["お茶・食事","スマホ","洗い物","冷蔵庫","窓辺","外出","手すり"],"story":["風邪"],"instead":["マフラー","半纏"]}
+]}

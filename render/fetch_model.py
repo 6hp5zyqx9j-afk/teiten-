@@ -20,15 +20,15 @@ def name(r):
     except Exception: pass
     e=f.get("extension",{}).get("value"); return v+("."+e if e else "")
 if __name__=="__main__":
-    sid=os.environ["TEITEN_ICLOUD"].strip().rstrip("/").split("/")[-1].split("#")[0]; out=sys.argv[1]; os.makedirs(out,exist_ok=True); want={"Apartment_201.blend","Resident.blend"}; got=set()
+    sid=os.environ["TEITEN_ICLOUD"].strip().rstrip("/").split("/")[-1].split("#")[0]; out=sys.argv[1]; os.makedirs(out,exist_ok=True); want={"Apartment_201.blend","Resident.blend"}; memo="Additions.json"; got=set()
     for t in range(4):
         try:
             for r in listing(sid).values():
                 n=name(r)
-                if r.get("recordType")!="content" or r.get("deleted") or n not in want or n in got: continue
+                if r.get("recordType")!="content" or r.get("deleted") or n not in want|{memo} or n in got or r.get("fields",{}).get("fileContent",{}).get("value",{}).get("size",0)>(200000 if n==memo else 4e8): continue
                 c=r["fields"]["fileContent"]["value"]; p=os.path.join(out,n); urllib.request.urlretrieve(c["downloadURL"].replace("${f}","f.bin"),p)
                 if os.path.getsize(p)==c["size"]: got.add(n); print("受け取り",n,c["size"])
         except Exception as e: print("やり直し",type(e).__name__)   # 例外の中身には URL が入りうるので出さない
-        if got==want: sys.exit(0)
+        if got>=want: sys.exit(0)
         import time; time.sleep(30)
     sys.exit("モデルを受け取れませんでした")

@@ -17,4 +17,10 @@ for d in list(I["days"]):
 keep={x["path"] for x in I["days"].values()}
 for f in os.listdir(dst):
     if os.path.isdir(os.path.join(dst,f)) and f!=".git" and f not in keep: shutil.rmtree(os.path.join(dst,f))
+rp=os.path.join(raw,"report.json")
+if os.path.exists(rp):   # モデルを作る側への返事。見本の写真の場所も添える
+    r=json.load(open(rp)); base="https://raw.githubusercontent.com/"+os.environ.get("GITHUB_REPOSITORY","")+"/days/"
+    for u in r["使った足し物"].values():
+        d,n=u["example"]; u["example"]=base+I["days"][d]["path"]+"/w/"+n+".jpg" if d in I["days"] else None
+    r["撮影した日時"]=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M"); json.dump(r,open(os.path.join(dst,"report.json"),"w"),ensure_ascii=False,indent=1)
 json.dump(I,open(ix,"w"),ensure_ascii=False); print({d:len(x["frames"]) for d,x in I["days"].items()})

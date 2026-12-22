@@ -21,6 +21,9 @@ for o in D.objects: o.hide_viewport=o.hide_viewport and o.hide_render
 PROPS=[c.name for c in D.collections["PROPS"].children]
 DEF=["掛布団・通常","玄関ドア・閉","冷蔵庫・閉","窓辺・平常","壁の半纏","踏み台","冬_みかん"]
 SUB=[c.name for c in RES.children]
+ALLPROP=[c.name for c in D.collections if c.name.startswith("PROP_")]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import additions
+ADD=additions.Additions(R+"Additions.json",set(SUB),set(ACT),set(ALLPROP))
 S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=768,364,100
 S.cycles.samples=int(SPP); S.render.resolution_percentage=int(os.environ.get("PCT","100")); S.cycles.use_denoising=True; S.render.image_settings.file_format="PNG"
 S.render.use_persistent_data=False
@@ -28,6 +31,16 @@ bg=S.world.node_tree.nodes["Background"]; prog=D.objects["番組映像"]
 SEAS={12:"WINTER",1:"WINTER",2:"WINTER",3:"SPRING",4:"SPRING",5:"SPRING",6:"SUMMER",7:"SUMMER",8:"SUMMER",9:"SUMMER",10:"AUTUMN",11:"AUTUMN"}
 STEM={"WINTER":"冬","SPRING":"春","SUMMER":"夏","AUTUMN":"秋"}
 BODY=next(o for o in RES.all_objects if o.name.startswith("胴"))
+def damp():
+    """雨の床が青い敷物に見えるのを、濡れて暗くなったコンクリートにする。モデル側で色が直されたら何もしない"""
+    m=D.materials.get("濡れ面"); b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None) if m and m.node_tree else None
+    if not b or b.inputs["Alpha"].is_linked or b.inputs["Base Color"].is_linked: return
+    c=b.inputs["Base Color"].default_value
+    if c[2]<c[0]*1.6: return
+    c[0],c[1],c[2]=.045,.043,.04; b.inputs["Roughness"].default_value=.28; T=m.node_tree; n=T.nodes.new("ShaderNodeTexNoise"); g=T.nodes.new("ShaderNodeNewGeometry"); r=T.nodes.new("ShaderNodeMapRange")
+    n.inputs["Scale"].default_value=3.2; n.inputs["Detail"].default_value=5; r.inputs["From Min"].default_value=.4; r.inputs["From Max"].default_value=.7; r.inputs["To Min"].default_value=.12; r.inputs["To Max"].default_value=.6
+    T.links.new(g.outputs["Position"],n.inputs["Vector"]); T.links.new(n.outputs[0],r.inputs["Value"]); T.links.new(r.outputs["Result"],b.inputs["Alpha"])
+damp()
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
     import random
@@ -63,6 +76,7 @@ def setup(j,day=None):
     tv=j.get("tv")
     if tv and tv!="NONE": show.add("TV_"+tv)
     for n in PROPS: vis(n,n in show)
+    for n in ALLPROP: vis(n,n in j.get("props",()))   # メモで足された小物
     vis("TV_ON",bool(tv)); prog.hide_render=prog.hide_viewport=True
     vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day")
     vis("LIGHTS_BATH_201",j["cam"]=="CAM06" and L=="lit")
@@ -76,7 +90,7 @@ def setup(j,day=None):
         S.frame_set(r["frame"])
         on={"STEM_"+STEM[season],"EYES_CLOSED" if r["shut"] else "EYES_OPEN"}
         if r["item"]: on.add("HOLD_"+r["item"])
-        if r["wear"] and (season=="WINTER" or r["wear"] not in ("マフラー","半纏")): on.add("WEAR_"+r["wear"])
+        if r["wear"] and (r.get("added") or season=="WINTER" or r["wear"] not in ("マフラー","半纏")): on.add("WEAR_"+r["wear"])
         for n in SUB: vis(n,n in on)
         BODY.data.shape_keys.key_blocks["熟れ"].value=day.get("ripe",.5)
         s=D.objects[r["spot"]]; rig.location=s.matrix_world.translation; z=s.matrix_world.to_euler().z
@@ -96,15 +110,30 @@ def check():
             if r["pose"]!="TEA" and "POSE_"+r["pose"] not in ACT: miss.add("POSE_"+r["pose"])
             for k,p in(("item","HOLD_"),("wear","WEAR_")):
                 if r[k] and p+r[k] not in SUB: miss.add(p+r[k])
-    if miss: sys.exit("モデルに無い名前: "+", ".join(sorted(miss)))
+    return sorted(miss)
+def scene_of(d,shot):
+    """撮る 1 枚の設定: 元の場面に、天気とメモの足し物を重ねる"""
+    n,_,slot=shot.partition("~"); day=P["days"][d]; sc=json.loads(json.dumps(P["scenes"][n])); act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
+    if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
+    if slot and sc.get("tv") in TVS: sc["tv"]=TVS[(int(slot)//8+len(d+act)+int(d[-2:]))%4]   # 番組は24分ごとに変わる
+    return sc,ADD.apply(sc,n,int(slot) if slot else None,d,day),day,slot,act
+def report(miss):
+    """モデルを作る側への返事: 何が使われ、何が使えなかったか"""
+    use={}
+    if not miss:
+        for d,shot in P["shots"]:
+            for x in scene_of(d,shot)[1]: u=use.setdefault(x,{"photos":0,"example":None}); u["photos"]+=1; u["example"]=[d,shot] if "~" in shot or not u["example"] else u["example"]
+    names={o["name"] for o in ADD.rules}; kids={"PROP_"+n if not n.startswith("PROP_") else n for o in ADD.rules if o["type"]=="prop" for n in o["names"]}
+    known={"WEAR_"+str(s["res"]["wear"]) for s in ALLSC.values() if s["res"]}|{"HOLD_"+str(s["res"]["item"]) for s in ALLSC.values() if s["res"]}|{"POSE_"+s["res"]["pose"] for s in ALLSC.values() if s["res"]}|{n for o in ADD.rules for n in o["names"]}|{"HOLD_"+o["hold"] for o in ADD.rules if o["hold"]}
+    unused=sorted(n for n in set(SUB)|set(ACT)|set(ALLPROP) if n.startswith(("WEAR_","HOLD_","POSE_","PROP_")) and n not in known)
+    json.dump({"撮影を止めた、足りない名前":miss,"使えなかった行":ADD.bad,"使った足し物":use,"条件に合わず今回は出なかった":sorted(names-set(use)),"モデルにあるのに、どこでも使われていない名前":unused},open(f"{OUT}/report.json","w"),ensure_ascii=False,indent=1)
 if __name__=="__main__":
-    P=json.load(open(JOBS)); check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
+    P=json.load(open(JOBS)); ALLSC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"scenes.json"))); miss=check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
+    if SHARD[0]==0: report(miss)
+    if miss: sys.exit("モデルに無い名前: "+", ".join(miss))
     for i,(d,shot) in enumerate(todo):
-        n,_,slot=shot.partition("~"); t=time.time(); p=f"{OUT}/{d}/{shot}.png"
+        t=time.time(); p=f"{OUT}/{d}/{shot}.png"
         if os.path.exists(p): continue
-        day=P["days"][d]; sc=json.loads(json.dumps(P["scenes"][n])); act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
-        if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
-        if slot and sc.get("tv") in TVS: sc["tv"]=TVS[(int(slot)//8+len(d+act)+int(d[-2:]))%4]   # 番組は24分ごとに変わる
-        setup(sc,day)
+        sc,used,day,slot,act=scene_of(d,shot); setup(sc,day)
         if slot and sc["res"]: fidget(sc,f"{d}/{slot}/{act}")
-        S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),flush=True)
+        S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True)
