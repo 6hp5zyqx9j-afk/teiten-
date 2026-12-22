@@ -132,7 +132,8 @@ const view = (now, zone) => {   // このカメラに今映るもの
 
 // 日替わりの写真には「場面~時間帯」という名前の、数分ごとに仕草の違う写真がある（起きているとき 3 分、寝ているとき 15 分）
 const isoOf = day => new Date(day * DAY).toISOString().slice(0, 10);
-const srcOf = (ctx, v, kind) => { const d = ctx.state.days?.[isoOf(v.day)]; const n = d && [v.take, v.frame].find(x => d.f.includes(x)); return n ? DAYS + d.p + "/" + kind + "/" + n + ".jpg" : ASSETS + kind + "/" + v.sea + v.frame + ".jpg"; };
+const NOSTOCK = new Set(__NEW__);   // 撮り置きの無い場面（日替わりの写真だけにある）
+const srcOf = (ctx, v, kind) => { const d = ctx.state.days?.[isoOf(v.day)]; const n = d && [v.take, v.frame].find(x => d.f.includes(x)); return n ? DAYS + d.p + "/" + kind + "/" + n + ".jpg" : ASSETS + kind + "/" + v.sea + (NOSTOCK.has(v.frame) ? ME + "_empty_" + (ME === "c5" ? "lit" : "dark") : v.frame) + ".jpg"; };
 const pic = (ctx, v, w, h, square) => Image(srcOf(ctx, v, square ? "s" : "w"), { mode: "fill", width: w, height: h, media: true, label: "CAM" + CAM + " の映像、" + (v.here ? "住人がいる" : "無人") });
 const history = (ctx, n) => {   // 動体検知の録画: 住人が映った場面だけ、新しい順にさかのぼって n 本
   const k = clockOf(ctx.now, ctx.timeZone), base = ctx.now - (k.min * 60 + k.sec) * 1000 - (ctx.now % 1000), cur = view(ctx.now, ctx.timeZone), seen = [];
