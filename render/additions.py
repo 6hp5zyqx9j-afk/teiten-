@@ -25,6 +25,11 @@ class Additions:
             try:
                 assert os.path.getsize(path)<200000; data=json.load(open(path,encoding="utf-8-sig")); data=data["additions"] if isinstance(data,dict) else data; assert isinstance(data,list); mine=data[:300]
             except Exception as e: s.bad.append(["Additions.json","読めません: "+type(e).__name__])
+        import glob
+        for f in sorted(glob.glob(os.path.join(os.path.dirname(path),"Props_*.json"))):   # 小物のファイルに添えたメモ
+            try:
+                assert os.path.getsize(f)<200000; d=json.load(open(f,encoding="utf-8-sig")); d=d["additions"] if isinstance(d,dict) else d; assert isinstance(d,list); mine=mine+d[:100]
+            except Exception as e: s.bad.append([os.path.basename(f)[:60],"読めません: "+type(e).__name__])
         names={str(r.get("name")) for r in mine if isinstance(r,dict)}
         base=[r for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"additions_base.json"),encoding="utf-8"))["additions"] if r["name"] not in names]   # 元からある分。同じ名前がメモにあれば、メモを優先する
         for i,r in enumerate(mine+base):

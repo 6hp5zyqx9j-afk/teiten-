@@ -29,6 +29,22 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
+# 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
+def add_parts():
+    import glob
+    for f in sorted(glob.glob(R+"Props_*.blend")):
+        n=os.path.basename(f)
+        try:
+            with D.libraries.load(f,link=False) as (a,b): b.collections=[c for c in a.collections if (c.startswith("PROP_") or c=="来客") and c not in D.collections]; names=list(b.collections)
+            for c in b.collections:
+                for o in list(c.all_objects):
+                    if o.type in("LIGHT","CAMERA","SPEAKER"): D.objects.remove(o,do_unlink=True)
+                (D.collections["PROPS"] if c.name=="来客" else S.collection).children.link(c)
+            PARTS[n]=names
+        except Exception as e: PARTS[n]="読めません: "+type(e).__name__
+    for l in list(D.libraries): D.libraries.remove(l)
+    if PARTS: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("足した小物:",PARTS,flush=True)
+PARTS={}; add_parts()
 PROPS=[c.name for c in D.collections["PROPS"].children]
 DEF=["掛布団・通常","玄関ドア・閉","冷蔵庫・閉","窓辺・平常","壁の半纏","踏み台","冬_みかん"]
 SUB=[c.name for c in RES.children]
@@ -182,7 +198,7 @@ def report(miss):
     names={o["name"] for o in ADD.rules}; kids={"PROP_"+n if not n.startswith("PROP_") else n for o in ADD.rules if o["type"]=="prop" for n in o["names"]}
     known={"WEAR_"+str(s["res"]["wear"]) for s in ALLSC.values() if s["res"]}|{"HOLD_"+str(s["res"]["item"]) for s in ALLSC.values() if s["res"]}|{"POSE_"+s["res"]["pose"] for s in ALLSC.values() if s["res"]}|{n for o in ADD.rules for n in o["names"]}|{"HOLD_"+o["hold"] for o in ADD.rules if o["hold"]}
     unused=sorted(n for n in set(SUB)|set(ACT)|set(ALLPROP) if n.startswith(("WEAR_","HOLD_","POSE_","PROP_")) and n not in known)
-    json.dump({"撮影を止めた、足りない名前":miss,"使えなかった行":ADD.bad,"使った足し物":use,"条件に合わず今回は出なかった":sorted(names-set(use)),"モデルにあるのに、どこでも使われていない名前":unused},open(f"{OUT}/report.json","w"),ensure_ascii=False,indent=1)
+    json.dump({"撮影を止めた、足りない名前":miss,"足した小さいファイル":PARTS,"使えなかった行":ADD.bad,"使った足し物":use,"条件に合わず今回は出なかった":sorted(names-set(use)),"モデルにあるのに、どこでも使われていない名前":unused},open(f"{OUT}/report.json","w"),ensure_ascii=False,indent=1)
 if __name__=="__main__":
     P=json.load(open(JOBS)); ALLSC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"scenes.json"))); miss=check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
     if SHARD[0]==0: report(miss)
