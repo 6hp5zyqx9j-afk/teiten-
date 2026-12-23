@@ -20,6 +20,7 @@ def sunset(iso):   # ウィジェットの sun() と同じ式
     d=datetime.date.fromisoformat(iso); n=d.timetuple().tm_yday-1; c=math.cos(2*math.pi*(n-172)/365); return round((5.55-1.2*c)*60),round((17.75+1.2*c)*60),n
 def apply(iso,minute,cloud,sky,cam="CAM01"):
     """minute が None なら真昼。返り値は、部屋の明かりをつけたくなる暗さかどうか"""
+    cloud=max(cloud or 0,{"雨":1,"台風":1,"雪":.95}.get(sky,0))   # 雨や雪の日は、予報の雲量が少なくても日は差さない
     S=bpy.context.scene; rise,sett,n=sunset(iso); noon=(rise+sett)/2; t=noon if minute is None else clip(minute,rise+2,sett-2); h=(t-noon)/((sett-rise)/2)   # -1 日の出 … 1 日の入り
     top=54.3+23.4*math.cos(2*math.pi*(n-172)/365); el=max(2.5,top*math.cos(h*math.pi/2)); bright=clip(math.sin(math.radians(el))/math.sin(math.radians(top)))**.55
     gold=clip(1-(el-2.5)/15)**1.2*(1-cloud); dusk=clip(1-(el-2.5)/7)
