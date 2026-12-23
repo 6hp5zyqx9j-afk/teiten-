@@ -18,6 +18,17 @@ def vis(n,on):
     c=D.collections[n]; c.hide_render=c.hide_viewport=not on
     if n in LC: LC[n].exclude=False; LC[n].hide_viewport=not on
 for o in D.objects: o.hide_viewport=o.hide_viewport and o.hide_render
+# 201号室から見えない場所（WORLD_202 など）は同じファイルに入っていてよい。撮影では外して軽くする
+def drop_world():
+    ws=[c for c in D.collections if c.name.startswith("WORLD_")]
+    inside={o for c in ws for o in c.all_objects}; keep={o for c in D.collections if not c.name.startswith("WORLD_") and not any(c in set(w.children_recursive) for w in ws) for o in c.objects}|set(S.collection.objects)
+    for o in inside-keep: D.objects.remove(o,do_unlink=True)
+    for c in ws:
+        for k in list(c.children_recursive)+[c]:
+            try: D.collections.remove(k)
+            except ReferenceError: pass
+    if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
+drop_world()
 PROPS=[c.name for c in D.collections["PROPS"].children]
 DEF=["掛布団・通常","玄関ドア・閉","冷蔵庫・閉","窓辺・平常","壁の半纏","踏み台","冬_みかん"]
 SUB=[c.name for c in RES.children]
