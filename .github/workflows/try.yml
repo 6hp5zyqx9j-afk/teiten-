@@ -1,0 +1,30 @@
+name: 試し撮り
+on:
+  workflow_dispatch:
+    inputs:
+      shots: { description: "日付/場面 を空白区切りで", required: true, default: "2027-01-19/c5_visitor_day" }
+      sky: { description: "天気（空、雨、雪）", required: false, default: "" }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+        run: python render/fetch_model.py model
+      - env: { SHOTS: "${{ inputs.shots }}", SKY: "${{ inputs.sky }}" }
+        run: |
+          python - <<'PY'
+          import json,os
+          S=json.load(open("render/scenes.json")); T=[s.split("/") for s in os.environ["SHOTS"].split()]; sky=os.environ["SKY"]
+          day=lambda d: {"month":int(d[5:7]),"newyear":False,"ripe":.55,"mess":0,"sky":sky,"story":"plain","show":["植物_1","段ボール_引越し","家族写真"]+(["WEATHER_"+sky] if sky else []),"gone":[]}
+          json.dump({"days":{d:day(d) for d,_ in T},"shots":T,"scenes":S},open("plan.json","w"))
+          PY
+          set -o pipefail; python render/shoot.py raw plan.json model 0/1 | grep -E "^done|無い名前|足した|Error"; cat raw/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: try, path: raw, retention-days: 1 }
