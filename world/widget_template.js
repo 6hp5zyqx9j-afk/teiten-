@@ -166,7 +166,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
   const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
-  const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
+  const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f.endsWith("_day") ? f + "~" + Math.floor(k.min / 30) * 10 : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
   if (place === "c6" && (ME === "c2" || ME === "c4")) {   // 浴室にカメラは無い。入浴中は、すりガラスの戸から明かりだけが漏れる
     const f = pickFrame([ME + "_x_c6_bath_" + (!night ? "day" : b0 === "toilet" ? "lit" : "glow")]); if (f) return seen(f, false);

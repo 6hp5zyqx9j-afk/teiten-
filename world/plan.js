@@ -6,9 +6,10 @@ const cams = [1, 2, 3, 4, 5].map(c => new Function(tpl.replaceAll("__CAM__", "0"
 const W = cams[0], jst = iso => Date.parse(iso + "T00:00:00+09:00"), dayNo = iso => Date.parse(iso + "T00:00:00Z") / DAY, START = dayNo("2026-12-22");
 
 const done = async () => { try { return (await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json()).days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
+const CLOUD = {};   // 0 快晴 … 1 本曇り
 const weather = async (left = 5) => {   // 東京の予報（Open-Meteo）。混んでいたら間をあけて取り直す。だめなら晴れ扱い
-  try { const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&daily=rain_sum,snowfall_sum&timezone=Asia%2FTokyo&forecast_days=5"); if (!r.ok) throw Error(r.status);
-    const d = (await r.json()).daily, out = {}; d.time.forEach((t, i) => { out[t] = d.snowfall_sum[i] >= 1 ? "雪" : d.rain_sum[i] >= 60 && +t.slice(5, 7) >= 7 && +t.slice(5, 7) <= 10 ? "台風" : d.rain_sum[i] >= 3 ? "雨" : ""; }); return out; }
+  try { const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&daily=rain_sum,snowfall_sum,cloud_cover_mean&timezone=Asia%2FTokyo&forecast_days=5"); if (!r.ok) throw Error(r.status);
+    const d = (await r.json()).daily, out = {}; d.time.forEach((t, i) => { CLOUD[t] = Math.max(0, Math.min(1, ((d.cloud_cover_mean?.[i] ?? 0) - 35) / 60)); out[t] = d.snowfall_sum[i] >= 1 ? "雪" : d.rain_sum[i] >= 60 && +t.slice(5, 7) >= 7 && +t.slice(5, 7) <= 10 ? "台風" : d.rain_sum[i] >= 3 ? "雨" : ""; }); return out; }
   catch (e) { if (left > 1) { await new Promise(r => setTimeout(r, 20000)); return weather(left - 1); } console.log("天気なし:", String(e)); return {}; } };
 const stateOf = (iso, sky) => {   // その日の部屋と住人
   const n = dayNo(iso), age = n - START, mo = +iso.slice(5, 7), dd = +iso.slice(8), wd = W.weekdayOf(n), st = W.STORY(n), late = wd === 0 || wd >= 5;
@@ -22,7 +23,7 @@ const stateOf = (iso, sky) => {   // その日の部屋と住人
   add(mo * 100 + dd >= 326 && mo * 100 + dd <= 412, "春_花びら"); add(W.hash(n * 37 + 1) < 0.09, "向かい_人影"); add(newyear, "正月_年賀状"); add(st === "cold" && wd >= 2 && wd <= 5, "枕元の皿"); add(mo === 1 && dd > 7 || mo === 2, "冬_カイロ"); add((mo === 7 || mo === 8) && wd === 6, "夏_そうめん"); add((mo === 10 || mo === 11) && wd === 6 && st !== "gone", "秋_鍋");
   const sold = life.w < 44 && iso >= "2027-07-22" && iso < "2027-09-08";   // テレビを手放している夏
   const ripe = moved ? 0 : life.w < 44 ? Math.min(1, 0.5 + 0.5 * Math.max(0, age) / 300) : Math.min(1, Math.max(0, sinceIn) / span);
-  return { month: mo, newyear, ripe: +ripe.toFixed(4), mess, sky, story: st, show, gone: sold ? ["家具_テレビ"] : [] }; };
+  return { cloud: sky ? 1 : +(CLOUD[iso] ?? 0).toFixed(2), month: mo, newyear, ripe: +ripe.toFixed(4), mess, sky, story: st, show, gone: sold ? ["家具_テレビ"] : [] }; };
 
 (async () => {
   const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, day = i => new Date(now + i * DAY).toISOString().slice(0, 10), have = args.length ? {} : await done(), again = !process.env.SKIP_DONE, sky = await weather();
@@ -33,7 +34,7 @@ const stateOf = (iso, sky) => {   // その日の部屋と住人
     // GitHub の開始は何時間も遅れて日付をまたぐことがある。今日の分と控えの回は、足りない写真があるときだけ撮る。明日と明後日は、毎日の回で新しい予報とモデルで撮り直す
     if (!args.length && (iso === day(0) || !again || !(iso in sky)) && have[iso]) { const got = new Set(have[iso].frames), lack = [...used].filter(f => !got.has(f)).length; if (!lack) { console.log(iso, "撮影ずみ"); continue; } console.log(iso, "足りない写真:", lack); }
     plan.days[iso] = s; for (const f of [...used].sort()) { plan.shots.push([iso, f]); const b = f.split("~")[0]; plan.scenes[b] = scenes[b]; }
-    console.log(iso, s.story, "天気:" + (s.sky || "晴れか曇り"), "熟れ:" + s.ripe, "散らかり:" + s.mess, "植物:" + s.show[0], used.size + "枚"); }
+    console.log(iso, s.story, "天気:" + (s.sky || (s.cloud > 0.6 ? "曇り" : s.cloud > 0.2 ? "晴れ時々曇り" : "晴れ")), "熟れ:" + s.ripe, "散らかり:" + s.mess, "植物:" + s.show[0], used.size + "枚"); }
   fs.writeFileSync(out, JSON.stringify(plan));
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `any=${plan.shots.length > 0}\n`);
 })();
