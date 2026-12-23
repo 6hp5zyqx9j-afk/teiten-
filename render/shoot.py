@@ -21,6 +21,7 @@ for o in D.objects: o.hide_viewport=o.hide_viewport and o.hide_render
 PROPS=[c.name for c in D.collections["PROPS"].children]
 DEF=["掛布団・通常","玄関ドア・閉","冷蔵庫・閉","窓辺・平常","壁の半纏","踏み台","冬_みかん"]
 SUB=[c.name for c in RES.children]
+GONE=["家具_テレビ"]
 ALLPROP=[c.name for c in D.collections if c.name.startswith("PROP_")]
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import additions
 ADD=additions.Additions(R+"Additions.json",set(SUB),set(ACT),set(ALLPROP))
@@ -67,6 +68,7 @@ def setup(j,day=None):
     for n in ["CLUTTER_0","CLUTTER_1"]: vis(n,not mess)
     for n in ["OCCUPIED","FURNITURE","PROPS"]: vis(n,True)
     vis("RESIDENT_201",False)
+    for n in GONE: n in D.collections and vis(n,n not in day.get("gone",()))   # 手放した家具
     show=(set(DEF)|set(j["show"])|set(extra))-set(j["hide"])
     if season!="WINTER":
         show-={"冬_みかん","壁の半纏"}
@@ -110,10 +112,12 @@ def check():
             if r["pose"]!="TEA" and "POSE_"+r["pose"] not in ACT: miss.add("POSE_"+r["pose"])
             for k,p in(("item","HOLD_"),("wear","WEAR_")):
                 if r[k] and p+r[k] not in SUB: miss.add(p+r[k])
-    return sorted(miss)
+    return sorted(set(miss)-{"来客"})   # 「来客」はまだ無くてもよい（作られた日から映る）
 def scene_of(d,shot):
     """撮る 1 枚の設定: 元の場面に、天気とメモの足し物を重ねる"""
     n,_,slot=shot.partition("~"); day=P["days"][d]; sc=json.loads(json.dumps(P["scenes"][n])); act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
+    if any(x.startswith("郵便受け_") for x in sc["show"]): day={**day,"show":[x for x in day["show"] if not x.startswith("郵便受け_")]}
+    if set(day.get("gone",()))&{c.name for c in D.collections}: sc["tv"]=None   # テレビが無いので、台だけを見ている
     if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
     if slot and sc.get("tv") in TVS: sc["tv"]=TVS[(int(slot)//8+len(d+act)+int(d[-2:]))%4]   # 番組は24分ごとに変わる
     return sc,ADD.apply(sc,n,int(slot) if slot else None,d,day),day,slot,act

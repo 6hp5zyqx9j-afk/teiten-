@@ -5107,5 +5107,45 @@
    "frame": 1
   },
   "new": true
+ },
+ "c5_visitor_day": {
+  "cam": "CAM05",
+  "light": "day",
+  "show": [
+   "来客"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "new": true
+ },
+ "c5_visitor_lit": {
+  "cam": "CAM05",
+  "light": "lit",
+  "show": [
+   "来客"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "new": true
+ },
+ "c1_outage_dark": {
+  "cam": "CAM01",
+  "light": "dark",
+  "show": [
+   "停電・懐中電灯"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": {
+   "spot": "SPOT_CAM01_center",
+   "pose": "膝を抱える",
+   "item": null,
+   "wear": null,
+   "shut": false,
+   "frame": 1
+  },
+  "new": true
  }
 }

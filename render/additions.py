@@ -7,7 +7,7 @@ DO={"寝る":["sleep"],"風邪で寝込む":["sick"],"テレビ":["tv"],"お茶�
 "手すり":["rail"],"ベランダで座る":["sit"],"洗濯物":["laundry"],"外出":["leave","go","walk","door","home"],"帰ってドアの前":["door"],"荷物の受け取り":["box"],"郵便を見る":["paper"],"玄関に立つ":["stand"],"入浴":["bath"],"湯上がり":["towel"]}
 PLACE={"六畳":"c1","台所":"c2","ベランダ":"c3","玄関":"c4","外廊下":"c5","浴室":"c6"}
 SEASON={"冬":(12,1,2),"春":(3,4,5),"夏":(6,7,8,9),"秋":(10,11)}
-STORY={"ふつう":"plain","就活":"job","連絡待ち":"wait","督促状":"bill","風邪":"cold","夜勤":"night"}
+STORY={"ふつう":"plain","就活":"job","連絡待ち":"wait","督促状":"bill","風邪":"cold","夜勤":"night","勤め":"work","旅立ちの前":"last","無人":"gone"}
 KEEP={"ネクタイ","ネクタイ_ゆるめ","反射ベスト","冷却シート","タオル"}   # 話の筋に関わる服は上書きしない
 PRE={"wear":"WEAR_","hold":"HOLD_","pose":"POSE_","prop":"PROP_"}
 def rnd(*k): return zlib.crc32("|".join(map(str,k)).encode())/4294967296
@@ -54,7 +54,7 @@ class Additions:
     def today(s,o,iso,day):
         d=datetime.date.fromisoformat(iso); md=iso[5:]
         if o["month"] and d.month not in o["month"]: return False
-        if o["weather"] and (day.get("sky") or "") not in o["weather"]: return False
+        if o["weather"] and (day.get("sky") or "").replace("台風","雨") not in o["weather"]: return False
         if o["story"] and day.get("story") not in o["story"]: return False
         if o["weekday"] and d.weekday() not in o["weekday"]: return False
         if o["dates"]:

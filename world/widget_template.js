@@ -19,9 +19,27 @@ const DOY = day => day - dayAt(new Date(day * DAY).getUTCFullYear(), 1, 1);
 const sun = day => { const c = Math.cos(2 * Math.PI * (DOY(day) - 172) / 365); return { rise: Math.round((5.55 - 1.2 * c) * 60), set: Math.round((17.75 + 1.2 * c) * 60) }; };   // 東京、季節で変わる
 
 // ---- 住人の一日: [開始分, 場所 c1..c5 | "out", 行動]
-const STORY = day => { const w = Math.floor((day + 3) / 7), r = hash(w * 7 + 11), mon = new Date((w * 7 - 3) * DAY), md = (mon.getUTCMonth() + 1) * 100 + mon.getUTCDate(); if (md >= 1226 || md <= 103) return "plain"; return r < 0.18 ? "job" : r < 0.32 ? "wait" : r < 0.44 ? "bill" : r < 0.54 ? "cold" : r < 0.62 ? "night" : "plain"; };
-const bedOf = day => (STORY(day) === "night" && weekdayOf(day) >= 1 && weekdayOf(day) <= 5) ? H(30) : H(22, 30) + Math.floor(rng(day * 977 + 13)() * 180);
-const wakeOf = day => (STORY(day) === "night" && weekdayOf(day) >= 2 && weekdayOf(day) <= 6) ? H(14) + Math.floor(rng(day * 31)() * 90) : H(6) + Math.floor(rng(day * 733 + 7)() * 270);
+// 週ごとの出来事。第0週は 2026-12-21 の月曜。最初の住人の分は筋書きどおり、次の住人からは前の週の続きとして決まる
+const WEEK0 = Math.floor((dayAt(2026, 12, 21) + 3) / 7), NEWLIFE = dayAt(2026, 12, 26);
+const SCRIPT = "night plain plain job wait cold plain job wait bill night night job wait work work work work plain plain work cold wait plain bill bill night night plain night bill plain plain cold plain night night plain plain job wait plain last last".split(" ");
+const NEXT = { job: ["wait"], wait: ["work", "bill", "job", "plain"], work: ["work", "work", "work", "cold", "plain"], bill: ["night", "bill", "job"], night: ["night", "plain", "cold"], cold: ["plain", "bill", "wait"], plain: ["job", "bill", "night", "plain", "cold"] };
+const WEEKS = SCRIPT.slice(), LONG = 46;
+const weekOf = w => { while (WEEKS.length <= w) { const n = WEEKS.length, k = (n - 44) % LONG, l = NEXT[WEEKS[n - 1]]; WEEKS.push(k >= LONG - 2 ? "last" : k < 1 ? "plain" : l[Math.floor(hash(n * 7 + 11) * l.length)]); } return WEEKS[w] || "plain"; };
+const lifeOf = day => { const w = Math.floor((day + 3) / 7) - WEEK0, first = w < 44, k = first ? w : (w - 44) % LONG, len = first ? 44 : LONG; return { w, k, len, end: k === len - 1 }; };
+// 住人がいなくなる週: 火曜の明け方に出ていき、木曜まで無人。金曜に次の住人が来る
+const STORY = day => { const { w, end } = lifeOf(day), wd = weekdayOf(day); if (end && wd >= 2 && wd <= 4) return "gone"; if (end && wd !== 1) return "plain"; const mon = new Date((Math.floor((day + 3) / 7) * 7 - 3) * DAY), md = (mon.getUTCMonth() + 1) * 100 + mon.getUTCDate(), st = weekOf(w); return st !== "last" && (md >= 1226 || md <= 103) ? "plain" : st; };
+const arrives = day => lifeOf(day).end && weekdayOf(day) === 5, quiet = day => day < NEWLIFE || ["night", "work", "last", "gone"].includes(STORY(day)) || lifeOf(day).end || (STORY(day) === "cold" && weekdayOf(day) >= 2 && weekdayOf(day) <= 4);
+// 12日に一度だけの、めずらしい日
+const RARES = ["visit", "locked", "outage", "vigil", "longbath", "overnight"];
+const RAREDAYS = new Map(), rareDay = b => { if (!RAREDAYS.has(b)) { const o = Math.floor(hash(b * 41 + 3) * 11); RAREDAYS.set(b, [...Array(12).keys()].map(i => b * 12 + ((o + i) % 12)).find(d => !quiet(d)) ?? -1); } return RAREDAYS.get(b); };
+const RARE = day => { const b = Math.floor(day / 12); return quiet(day) || rareDay(b) !== day ? "" : RARES[(b * 5 + Math.floor(hash(Math.floor(b / 6) * 9 + 1) * 6)) % 6]; };
+// その日の過ごし方と、17日ごとに変わるお気に入り
+const KIND = day => { if (quiet(day) || RARE(day)) return ""; const r = hash(day * 53 + 7); return r < 0.07 ? "lazy" : r < 0.13 ? "sleepless" : r < 0.21 ? "clean" : r < 0.27 ? "away" : r < 0.32 ? "still" : ""; };
+const BOOMS = ["window", "squat", "laundry", "ceiling", "walk", "curl", "sit", "corner", "phone", "roll", "rail", "tea"];
+const BOOM = day => (day < NEWLIFE ? "" : BOOMS[(Math.floor(day / 17) * 5) % 12]);
+const nightOut = day => (STORY(day) === "night" && weekdayOf(day) >= 1 && weekdayOf(day) <= 5 ? "vest" : RARE(day) === "overnight" ? "muf" : "");
+const bedOf = day => nightOut(day) ? H(30) : KIND(day) === "sleepless" ? H(27, 30) + Math.floor(hash(day * 3 + 1) * 100) : H(22, 30) + Math.floor(rng(day * 977 + 13)() * 180);
+const wakeOf = day => nightOut(day - 1) ? H(14) + Math.floor(rng(day * 31)() * 90) : STORY(day) === "work" && weekdayOf(day) >= 1 && weekdayOf(day) <= 5 ? H(6) + Math.floor(rng(day * 733 + 7)() * 50) : KIND(day) === "lazy" || KIND(day - 1) === "sleepless" ? H(11) + Math.floor(rng(day * 733 + 7)() * 200) : H(6) + Math.floor(rng(day * 733 + 7)() * 270);
 const ACTS = [[26, "c1", "tv"], [18, "c1", "tea"], [12, "c1", "phone"], [7, "c1", "window"], [3, "c1", "corner"], [6, "c1", "curl"], [6, "c1", "roll"], [3, "c1", "ceiling"], [8, "c2", "sink"], [4, "c2", "fridge"], [2, "c2", "squat"], [7, "c3", "rail"], [4, "c3", "sit"], [2, "c3", "tea"], [2, "c3", "phone"], [3, "c3", "laundry"], [2, "c5", "walk"], [2, "c4", "home"]];
 // 長居すると不自然な行動の、最長の分数。ベランダは 20 分まで
 const CAP = { home: 5, fridge: 5, squat: 10, laundry: 15, sink: 15, window: 25, corner: 40, ceiling: 40 }, capOf = (p, a) => Math.min(CAP[a] ?? 999, p === "c3" ? 20 : 999);
@@ -33,11 +51,14 @@ const pick = (R, list) => { let v = R() * list.reduce((a, x) => a + x[0], 0); fo
 const PLANS = new Map();
 const plan = day => {
   if (PLANS.has(day)) return PLANS.get(day);
+  if (STORY(day) === "gone") { const p = weekdayOf(day) === 2 ? [[0, "c1", "sleep"], [H(4, 38), "c1", "window"], [H(4, 47), "c4", "leave-muf"], [H(4, 55), "c5", "go-muf"], [H(4, 58), "out", ""]] : [[0, "out", ""]]; PLANS.set(day, p); return p; }
+  const kind = KIND(day), rare = RARE(day), boom = BOOM(day), acts = kind || boom ? ACTS.map(([w, p, a]) => [w * (a === boom ? (w < 5 ? 6 : 2.5) : 1) * (kind === "still" ? (["corner", "ceiling", "window"].includes(a) ? 7 : 0.3) : 1), p, a]) : ACTS;
   const R = rng(day * 101 + 1), wd = weekdayOf(day), story = STORY(day), s = sun(day), segs = [], between = (a, b) => a + Math.floor(R() * (b - a));
   const prev = bedOf(day - 1), wake = wakeOf(day), bed = bedOf(day), sick = story === "cold" && wd >= 2 && wd <= 4;
   let t = 0;
   if (prev > 1440) {   // 夜勤明け、または夜更かし
-    if (STORY(day - 1) === "night") { segs.push([0, "out", ""], [prev - 1440 - 14, "c5", "walk-vest"], [prev - 1440 - 10, "c5", "door-vest"], [prev - 1440 - 7, "c4", "home-vest"]); }
+    const kit = nightOut(day - 1);
+    if (kit) segs.push([0, "out", ""], [prev - 1440 - 14, "c5", "walk-" + kit], [prev - 1440 - 10, "c5", "door-" + kit], [prev - 1440 - 7, "c4", "home-" + kit]);
     else segs.push([0, "c1", R() < 0.5 ? "tv" : "tea"]);
     t = prev - 1440;
   }
@@ -66,25 +87,41 @@ const plan = day => {
   } else if (story === "cold") {
     if (wd === 1) beat(H(19), H(21), { place: "c1", act: "curl", len: between(60, 120) });
   }
+  else if (story === "work") {   // 勤め人。金曜は飲んで帰る。最後の週の金曜は昼に帰される
+    if (wd >= 1 && wd <= 5) beat(H(7), H(7, 40), { out: true, suit: true, dress: true, len: wd === 5 && STORY(day + 7) !== "work" ? between(200, 260) : wd === 5 ? between(800, 860) : between(600, 720), after: R() < 0.5 ? ["c2", "bag", 8] : null });
+    if (wd === 6) beat(H(12), H(14), { place: "c1", act: "roll", len: between(150, 300) });
+    if (wd === 0) beat(H(17), H(19), { place: "c1", act: "ceiling", len: between(40, 90) });
+  } else if (story === "last") {   // いなくなる前の片付け
+    if (wd % 2) beat(H(10), H(13), { place: "c2", act: "trash", len: between(20, 40) }); else beat(H(11), H(14), { place: "c3", act: "laundry", len: between(12, 20) });
+    if (wd === 4) beat(H(15), H(16), { place: "c1", act: "write", len: between(60, 120) });
+    if (wd === 0 || wd === 1) beat(H(15), H(16), { place: "c1", act: "window", len: between(120, 200) });
+  }
+  if (kind === "clean") { beat(H(10), H(11), { place: "c3", act: "laundry", len: between(12, 25) }); beat(H(11), H(12), { place: "c2", act: "trash", len: between(15, 30) }); beat(H(13), H(14), { place: "c2", act: "sink", len: between(20, 40) }); }
+  if (kind === "away") beat(H(9), H(11), { out: true, len: between(300, 540), after: ["c1", "roll", between(30, 70)] });
+  if (kind === "lazy") beat(H(14), H(15), { place: "c1", act: "roll", len: between(90, 200) });
+  if (rare === "locked") beat(H(13), H(16), { out: true, len: between(60, 120), locked: between(35, 75) });   // 鍵をなくして、ドアの前にいる
+  if (rare === "longbath") beat(H(17), H(18), { place: "c6", act: "bath", len: between(150, 200), then: ["c6", "towel", between(4, 9)] });
+  if (rare === "vigil") beat(H(21), H(22), { place: "c3", act: "rail", len: between(100, 170) });
   if (story !== "night" && R() < 0.06) beat(H(11), H(15), { place: "c4", act: "box", len: between(4, 9), then: ["c1", "boxopen", between(20, 50)] });   // 実家から段ボール
   let outs = sick ? 0 : R() < 0.5 ? 1 : 0, meals = 0, bathed = false;
-  const outing = (len, kit, after, dress) => { if (dress) { segs.push([t, "c1", "suit"]); t += between(6, 15); }
+  const outing = (len, kit, after, dress, locked) => { if (dress) { segs.push([t, "c1", "suit"]); t += between(6, 15); }
     segs.push([t, "c4", "leave-" + kit]); t += between(4, 10); segs.push([t, "c5", "go-" + kit]); t += between(2, 5);
     segs.push([t, "out", ""]); t += len; segs.push([t, "c5", "walk-" + kit]); t += between(2, 5);
-    segs.push([t, "c5", "door-" + kit]); t += between(2, 6); segs.push([t, "c4", "home-" + kit]); t += between(4, 12);
+    segs.push([t, "c5", "door-" + kit]); t += locked || between(2, 6); segs.push([t, "c4", "home-" + kit]); t += between(4, 12);
     if (after) { segs.push([t, after[0], after[1]]); t += after[2]; } };
   t = wake;
   const end = Math.min(bed, 1440);
-  if (story === "night" && wd >= 1 && wd <= 5) { const go = H(21) + between(0, 40); while (t < go) { const [, p, a] = pick(R, ACTS); if (a === "walk") { if (t < go - 60) outing(between(8, 25), "muf"); continue; } segs.push([t, p, a]); t += Math.min(between(15, 70), capOf(p, a) - Math.floor(R() * 3)); } t = go; outing(1440 - go + 600, "vest"); }
+  if (arrives(day)) { segs.length = 0; segs.push([0, "out", ""], [H(13, 6), "c5", "walk-muf"], [H(13, 10), "c5", "door-muf"], [H(13, 14), "c4", "home-muf"], [H(13, 24), "c1", "boxopen"], [H(14, 10), "c1", "window"]); t = H(14, 40); }
+  if (nightOut(day)) { const go = H(21) + between(0, 40); while (t < go) { const [, p, a] = pick(R, acts); if (a === "walk") { if (t < go - 60) outing(between(8, 25), "muf"); continue; } segs.push([t, p, a]); t += Math.min(between(15, 70), capOf(p, a) - Math.floor(R() * 3)); } t = go; outing(1440 - go + 600, nightOut(day)); }
   while (t < end) {
     const hr = t / 60, light = t > s.rise + 20 && t < s.set - 20, b = beats.find(x => !x.done && t >= x.from);
     if (sick) { segs.push([t, "c1", "sick"]); t += between(60, 200); if (t < end && R() < 0.5) { segs.push([t, "c2", "sink"]); t += between(5, 12); } continue; }
-    if (b) { b.done = true; if (b.out) { outing(b.len, b.suit ? "tie" : "muf", b.after, b.dress); continue; } segs.push([t, b.place, b.act]); t += b.len; if (b.then) { segs.push([t, b.then[0], b.then[1]]); t += b.then[2]; } continue; }
+    if (b) { b.done = true; if (b.out) { outing(b.len, b.suit ? "tie" : "muf", b.after, b.dress, b.locked); continue; } segs.push([t, b.place, b.act]); t += b.len; if (b.then) { segs.push([t, b.then[0], b.then[1]]); t += b.then[2]; } continue; }
     if (outs > 0 && hr > 10 && hr < 18 && R() < 0.1) { outs--; outing(between(30, 180), "muf", R() < 0.6 ? ["c2", "bag", between(5, 12)] : null); continue; }
     if (((hr >= 7 && hr < 10 && meals < 1) || (hr >= 11.5 && hr < 14 && meals < 2) || (hr >= 18 && hr < 21.5 && meals < 3)) && R() < 0.5) {
       meals = hr < 10.5 ? 1 : hr < 15 ? 2 : 3; segs.push([t, "c2", "cook"]); t += between(10, 25); segs.push([t, "c1", "tea"]); t += between(10, 25); continue; }
     if (hr >= 20 && !bathed && t < end - 60 && R() < 0.22) { bathed = true; segs.push([t, "c6", "bath"]); t += between(18, 50); segs.push([t, "c6", "towel"]); t += between(3, 8); segs.push([t, "c1", "tea"]); t += between(10, 25); continue; }
-    const [, place, act] = pick(R, ACTS.filter(a => (a[1] !== "c3" || light || R() < 0.15)));
+    const [, place, act] = pick(R, acts.filter(a => (a[1] !== "c3" || light || R() < 0.15)));
     if (act === "walk") { if (t < end - 60) outing(between(8, 25), "muf"); continue; }   // 廊下に出るのは、近所まで行って帰るとき
     segs.push([t, place, act]); t += Math.min(8 + Math.floor(R() * R() * 120), capOf(place, act) - Math.floor(R() * 3));
   }
@@ -96,6 +133,10 @@ const plan = day => {
   out.forEach((x, i) => { const end = i + 1 < out.length ? out[i + 1][0] : 1440, n = VAR[baseOf(x[2])] || 1; if (n < 2 || x[1] === "out") { fine.push(x); return; }
     let t = x[0], last = -1; const slow = x[2] === "sleep";
     while (t < end) { let v = Math.floor(R() * n); if (v === last) v = (v + 1) % n; fine.push([t, x[1], vary(x[2], v)]); last = v; t += slow ? between(25, 70) : between(4, 14); } });
+  const cut = (t0, len, x) => { const at = t0 + len, back = fine.reduce((q, y) => (y[0] <= at ? y : q), fine[0]), rest = fine.filter(y => y[0] < t0 || y[0] > at); rest.push([t0, ...x], [at, back[1], back[2]]); rest.sort((a, b) => a[0] - b[0]); fine.length = 0; fine.push(...rest); };
+  if (rare === "visit" || rare === "outage") {   // 居間にいるときに、誰かが来る / ブレーカーが落ちる
+    const from = rare === "visit" ? H(14) : Math.max(H(19), s.set + 20), n = fine.findIndex(x => x[1] === "c1" && x[0] >= from && x[0] < H(22) && !["sleep", "sick"].includes(baseOf(x[2])));
+    if (n >= 0) { const t0 = fine[n][0] + 1, len = rare === "visit" ? 11 : 16 + Math.floor(R() * 20); cut(t0, len, ["c1", rare === "visit" ? "corner" : "outage"]); fine.event = [rare, t0, len]; } }
   PLANS.set(day, fine); return fine;
 };
 const BIRTHDAY = [2, 3];   // 住人の誕生日（2月3日）。夜、小さなケーキ
@@ -109,7 +150,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const act = relax && eve ? (on(...BIRTHDAY) ? "cake" : on(12, 24) ? "xmas" : on(12, 31) ? "soba" : act0) : act0;
   const b0 = baseOf(act), asleep = b0 === "sleep" || b0 === "sick", wander = (b0 === "fridge" || b0 === "stand") && k.min < H(5), late = k.min >= H(22) || k.min < H(5);
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
-  const house = !night ? (wander ? "dark" : "day") : asleep || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
+  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
   const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
@@ -124,6 +165,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const slot = hash(k.day * 97 + Math.floor(k.min / 20) * 13 + code * 5), extra = [];   // 無人のときにだけ起きる、まれなこと
   if (ME === "c3" && (k.min >= H(5) || k.min < 30) && hash(k.day * 1440 + k.min) < 0.05) extra.push("train");
   if (ME === "c5" && slot < 0.012) extra.push("cat");
+  const ev = plan(k.day).event; if (ME === "c5" && ev && ev[0] === "visit" && k.min >= ev[1] - 2 && k.min < ev[1] + 7) extra.push("visitor");
   if (ME === "c5" && billOn(k.day, k.min)) extra.push("notice"); else if (ME === "c5" && hash(k.day * 19 + 3) < 0.08 && k.min >= H(13) && k.min < H(17)) extra.push("parcel");
   if (ME === "c4" && STORY(k.day) === "job" && ((wd === 6 && k.min >= H(15)) || (wd === 0 && k.min < H(9)))) extra.push("tiebag");
   if (ME === "c1" && place === "c3") extra.push("emptyh");   // 半纏を着て出ているので、壁に無い
