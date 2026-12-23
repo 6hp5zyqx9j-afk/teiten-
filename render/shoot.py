@@ -110,6 +110,10 @@ def bathdoor():
         for p in ps: p.data.materials[0]=m if v else old
     on(False); return on
 BATH=[float(x) for x in os.environ.get("BATH","0.42,6").split(",")]; BATHDOOR=bathdoor()
+import dress
+for n in ["家族写真"]+[f"植物_{i}" for i in range(5)]:
+    if n in D.collections: vis(n,True)   # 隠れたままだと位置が計算されない
+bpy.context.view_layer.update(); dress.dress()
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
     import random

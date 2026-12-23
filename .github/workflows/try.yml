@@ -24,7 +24,7 @@ jobs:
           day=lambda d: {"month":int(d[5:7]),"newyear":False,"ripe":.55,"mess":0,"sky":sky,"story":"plain","show":["植物_1","段ボール_引越し","家族写真"]+(["WEATHER_"+sky] if sky else []),"gone":[]}
           json.dump({"days":{d:day(d) for d,_ in T},"shots":T,"scenes":S},open("plan.json","w"))
           PY
-          set -o pipefail; python render/shoot.py raw plan.json model 0/1 | grep -E "^done|無い名前|足した|Error"; cat raw/report.json
+          set -o pipefail; python render/shoot.py raw plan.json model 0/1 | grep -E "^done|無い名前|足した|仕上げ|Error"; cat raw/report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: try, path: raw, retention-days: 1 }
