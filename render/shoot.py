@@ -43,6 +43,18 @@ bg=S.world.node_tree.nodes["Background"]; prog=D.objects["番組映像"]
 SEAS={12:"WINTER",1:"WINTER",2:"WINTER",3:"SPRING",4:"SPRING",5:"SPRING",6:"SUMMER",7:"SUMMER",8:"SUMMER",9:"SUMMER",10:"AUTUMN",11:"AUTUMN"}
 STEM={"WINTER":"冬","SPRING":"春","SUMMER":"夏","AUTUMN":"秋"}
 BODY=next(o for o in RES.all_objects if o.name.startswith("胴"))
+def lamp():
+    """夜の街灯の柱が車を突き抜けているので、車の後ろへずらす。モデル側で動かされたら何もしない"""
+    if "NIGHT_CITY" not in D.collections: return
+    vis("NIGHT_CITY",True); bpy.context.view_layer.update()   # 隠れたままだと位置が計算されない
+    mid=lambda o: sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8
+    c=next((mid(o) for o in D.collections["NIGHT_CITY"].all_objects if o.name.startswith("灯柱") and abs(mid(o).x+3)<.08 and abs(mid(o).y+8)<.08),None)
+    if c is None: return
+    near=[o for o in D.collections["NIGHT_CITY"].all_objects if ((sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8 if o.type=="MESH" else o.matrix_world.translation)-c).xy.length<.35]
+    for o in near:
+        if o.parent not in near: o.matrix_world=mathutils.Matrix.Translation((-2.05,0,0))@o.matrix_world
+    print("街灯をずらした:",[o.name for o in near],flush=True)
+bpy.context.view_layer.update(); lamp()
 def damp():
     """雨の床が青い敷物に見えるのを、濡れて暗くなったコンクリートにする。モデル側で色が直されたら何もしない"""
     m=D.materials.get("濡れ面"); b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None) if m and m.node_tree else None
