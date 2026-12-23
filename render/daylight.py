@@ -8,7 +8,8 @@ def keep():
     c=D.collections.get("LIGHTS_DAY")
     for o in D.objects:   # 窓ガラスが日差しの影を作ってしまうので、ガラスだけ影を落とさない
         if o.type=="MESH" and o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name.startswith("窓ガラス"): o.visible_shadow=False
-    for o in c.all_objects if c else []: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
+    L=[o for o in c.all_objects if o.type=="LIGHT"] if c else []; print("done 昼の明かり",[(o.name,round(o.data.energy,1)) for o in L],"明かり以外",[o.name for o in c.all_objects if o.type!="LIGHT"] if c else None)
+    for o in L: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
 def beam():
     """向かいの建物に隠れて部屋まで届かない日差しの代わり。窓の外の近くから、太陽の向きに合わせて差し込む"""
     o=D.objects.get("差し込む日")
