@@ -18,11 +18,13 @@ const stateOf = (iso, sky) => {   // その日の部屋と住人
   return { month: mo, newyear, ripe: +Math.min(1, 0.5 + 0.5 * Math.max(0, age) / 300).toFixed(4), mess, sky, story: st, show }; };
 
 (async () => {
-  const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, want = args.length ? args : [1, 2].map(i => new Date(now + i * DAY).toISOString().slice(0, 10)), have = process.env.SKIP_DONE ? await done() : {}, dates = want.filter((d, i) => !have[d] || (i === 0 && !have[d].frames.some(f => f.includes("~")))), sky = await weather();
+  const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, day = i => new Date(now + i * DAY).toISOString().slice(0, 10), have = args.length ? {} : await done(), again = !process.env.SKIP_DONE, sky = await weather();
   const plan = { days: {}, shots: [], scenes: {} };
-  for (const iso of dates) { const s = stateOf(iso, sky[iso] || ""), used = new Set(), t0 = jst(iso);
-    const full = args.length > 0 || iso === want[0];   // 明日の分は数分ごとの仕草まで。明後日の分は控えなので場面ごとに1枚
+  for (const iso of args.length ? args : [0, 1, 2].map(day)) { const s = stateOf(iso, sky[iso] || ""), used = new Set(), t0 = jst(iso);
+    const full = args.length > 0 || iso !== day(2);   // 今日と明日の分は数分ごとの仕草まで。明後日の分は控えなので場面ごとに1枚
     for (let m = 0; m < 1440; m++) for (const c of cams) { const v = c.view(t0 + m * 60000, ZONE); used.add(v.frame); if (full) used.add(v.take); }
+    // GitHub の開始は何時間も遅れて日付をまたぐことがある。今日の分と控えの回は、足りない写真があるときだけ撮る。明日と明後日は、毎日の回で新しい予報とモデルで撮り直す
+    if (!args.length && (iso === day(0) || !again) && have[iso]) { const got = new Set(have[iso].frames), lack = [...used].filter(f => !got.has(f)).length; if (!lack) { console.log(iso, "撮影ずみ"); continue; } console.log(iso, "足りない写真:", lack); }
     plan.days[iso] = s; for (const f of [...used].sort()) { plan.shots.push([iso, f]); const b = f.split("~")[0]; plan.scenes[b] = scenes[b]; }
     console.log(iso, s.story, "天気:" + (s.sky || "晴れか曇り"), "熟れ:" + s.ripe, "散らかり:" + s.mess, "植物:" + s.show[0], used.size + "枚"); }
   fs.writeFileSync(out, JSON.stringify(plan));

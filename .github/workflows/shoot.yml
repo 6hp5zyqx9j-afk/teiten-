@@ -1,8 +1,9 @@
 name: 毎日の撮影
 on:
   schedule:
-    - cron: "23 8 * * *"    # 17:23 JST 明日と明後日を撮る
-    - cron: "41 13 * * *"   # 22:41 JST 控え。撮れていない日だけ
+    - cron: "23 4 * * *"    # 13:23 JST 明日と明後日を撮る（開始は数時間遅れることがある）
+    - cron: "43 8 * * *"    # 17:43 JST 控え。足りない日だけ
+    - cron: "41 13 * * *"   # 22:41 JST 控え。足りない日だけ
   workflow_dispatch:
     inputs:
       dates: { description: "撮る日（空なら明日と明後日）例: 2026-12-23 2026-12-24", required: false, default: "" }
@@ -17,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - id: p
-        env: { DATES: "${{ inputs.dates }}", SKIP_DONE: "${{ github.event.schedule == '41 13 * * *' && '1' || '' }}" }
+        env: { DATES: "${{ inputs.dates }}", SKIP_DONE: "${{ (github.event.schedule == '41 13 * * *' || github.event.schedule == '43 8 * * *') && '1' || '' }}" }
         run: node world/plan.js plan.json $DATES
       - uses: actions/upload-artifact@v4
         with: { name: plan, path: plan.json, retention-days: 3 }
