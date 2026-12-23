@@ -37,6 +37,11 @@ const RARE = day => { const b = Math.floor(day / 12); return quiet(day) || rareD
 const KIND = day => { if (quiet(day) || RARE(day)) return ""; const r = hash(day * 53 + 7); return r < 0.07 ? "lazy" : r < 0.13 ? "sleepless" : r < 0.21 ? "clean" : r < 0.27 ? "away" : r < 0.32 ? "still" : ""; };
 const BOOMS = ["window", "squat", "laundry", "ceiling", "walk", "curl", "sit", "corner", "phone", "roll", "rail", "tea"];
 const BOOM = day => (day < NEWLIFE ? "" : BOOMS[(Math.floor(day / 17) * 5) % 12]);
+// 隣の明かり。ついている夜は、ベランダに出ることが少し増える。季節に一度、9日ほど留守にする
+const nextAway = day => { const b = Math.floor(day / 97), s = b * 97 + 20 + Math.floor(hash(b * 7 + 3) * 60); return day >= NEWLIFE && day >= s && day < s + 9; };
+const nextLit = day => !nextAway(day) && hash(day * 23 + 5) < 0.6;
+const APPLE = day => { const b = Math.floor(day / 38); return day >= NEWLIFE && b * 38 + Math.floor(hash(b * 17 + 5) * 38) === day && nextLit(day); };   // 隣の人が帰ってくるところが映る夜
+const PASS = new Set([20931,21412,21602,22022,22447,22546]);
 const nightOut = day => (STORY(day) === "night" && weekdayOf(day) >= 1 && weekdayOf(day) <= 5 ? "vest" : RARE(day) === "overnight" ? "muf" : "");
 const bedOf = day => nightOut(day) ? H(30) : KIND(day) === "sleepless" ? H(27, 30) + Math.floor(hash(day * 3 + 1) * 100) : H(22, 30) + Math.floor(rng(day * 977 + 13)() * 180);
 const wakeOf = day => nightOut(day - 1) ? H(14) + Math.floor(rng(day * 31)() * 90) : STORY(day) === "work" && weekdayOf(day) >= 1 && weekdayOf(day) <= 5 ? H(6) + Math.floor(rng(day * 733 + 7)() * 50) : KIND(day) === "lazy" || KIND(day - 1) === "sleepless" ? H(11) + Math.floor(rng(day * 733 + 7)() * 200) : H(6) + Math.floor(rng(day * 733 + 7)() * 270);
@@ -53,6 +58,7 @@ const plan = day => {
   if (PLANS.has(day)) return PLANS.get(day);
   if (STORY(day) === "gone") { const p = weekdayOf(day) === 2 ? [[0, "c1", "sleep"], [H(4, 38), "c1", "window"], [H(4, 47), "c4", "leave-muf"], [H(4, 55), "c5", "go-muf"], [H(4, 58), "out", ""]] : [[0, "out", ""]]; PLANS.set(day, p); return p; }
   const kind = KIND(day), rare = RARE(day), boom = BOOM(day), acts = kind || boom ? ACTS.map(([w, p, a]) => [w * (a === boom ? (w < 5 ? 6 : 2.5) : 1) * (kind === "still" ? (["corner", "ceiling", "window"].includes(a) ? 7 : 0.3) : 1), p, a]) : ACTS;
+  const near = day < NEWLIFE ? 0.15 : nextLit(day) ? 0.4 : nextAway(day) ? 0.3 : 0.08;
   const R = rng(day * 101 + 1), wd = weekdayOf(day), story = STORY(day), s = sun(day), segs = [], between = (a, b) => a + Math.floor(R() * (b - a));
   const prev = bedOf(day - 1), wake = wakeOf(day), bed = bedOf(day), sick = story === "cold" && wd >= 2 && wd <= 4;
   let t = 0;
@@ -121,7 +127,7 @@ const plan = day => {
     if (((hr >= 7 && hr < 10 && meals < 1) || (hr >= 11.5 && hr < 14 && meals < 2) || (hr >= 18 && hr < 21.5 && meals < 3)) && R() < 0.5) {
       meals = hr < 10.5 ? 1 : hr < 15 ? 2 : 3; segs.push([t, "c2", "cook"]); t += between(10, 25); segs.push([t, "c1", "tea"]); t += between(10, 25); continue; }
     if (hr >= 20 && !bathed && t < end - 60 && R() < 0.22) { bathed = true; segs.push([t, "c6", "bath"]); t += between(18, 50); segs.push([t, "c6", "towel"]); t += between(3, 8); segs.push([t, "c1", "tea"]); t += between(10, 25); continue; }
-    const [, place, act] = pick(R, acts.filter(a => (a[1] !== "c3" || light || R() < 0.15)));
+    const [, place, act] = pick(R, acts.filter(a => (a[1] !== "c3" || light || R() < near)).map(a => (a[2] === "rail" && !light && near > 0.15 ? [a[0] * 2.2, a[1], a[2]] : a)));
     if (act === "walk") { if (t < end - 60) outing(between(8, 25), "muf"); continue; }   // 廊下に出るのは、近所まで行って帰るとき
     segs.push([t, place, act]); t += Math.min(8 + Math.floor(R() * R() * 120), capOf(place, act) - Math.floor(R() * 3));
   }
@@ -137,6 +143,14 @@ const plan = day => {
   if (rare === "visit" || rare === "outage") {   // 居間にいるときに、誰かが来る / ブレーカーが落ちる
     const from = rare === "visit" ? H(14) : Math.max(H(19), s.set + 20), n = fine.findIndex(x => x[1] === "c1" && x[0] >= from && x[0] < H(22) && !["sleep", "sick"].includes(baseOf(x[2])));
     if (n >= 0) { const t0 = fine[n][0] + 1, len = rare === "visit" ? 11 : 16 + Math.floor(R() * 20); cut(t0, len, ["c1", rare === "visit" ? "corner" : "outage"]); fine.event = [rare, t0, len]; } }
+  if (day >= NEWLIFE) {   // 短い用事: トイレ（明かりだけが見える）と、廊下に来た猫
+    const Q = rng(day * 313 + 5), at = m => fine.reduce((q, y) => (y[0] <= m ? y : q), fine[0]), ev = fine.event, clear = m => !ev || m + 6 < ev[1] || m > ev[1] + ev[2] + 2, near0 = m => fine.every(y => Math.abs(y[0] - m) > 1 || y[1] === at(m)[1]);
+    for (let m = 60 + Math.floor(Q() * 160); m < 1430; m += 110 + Math.floor(Q() * 190)) {
+      const s0 = at(m), len = 2 + Math.floor(Q() * 3), s1 = at(m + len), b = baseOf(s0[2]), asleep = b === "sleep" || b === "sick"; if (asleep && Q() < 0.6) continue;
+      if ((s0[1] === "c1" || s0[1] === "c2") && (s1[1] === "c1" || s1[1] === "c2") && !["outage", "suit", "fridge"].includes(b) && clear(m) && m + len < 1439) cut(m, len, ["c6", asleep ? "toiletn" : "toilet"]);
+    }
+    if (hash(day * 59 + 21) < 0.07 && !sick) { const m = H(12) + Math.floor(Q() * 330), s0 = at(m), len = 5 + Math.floor(Q() * 6), s1 = at(m + len + 1); if (s0[1] === "c1" && s1[1] === "c1" && baseOf(s0[2]) !== "sleep" && clear(m)) { cut(m, len, ["c5", "petcat"]); } }
+  }
   PLANS.set(day, fine); return fine;
 };
 const BIRTHDAY = [2, 3];   // 住人の誕生日（2月3日）。夜、小さなケーキ
@@ -150,13 +164,14 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const act = relax && eve ? (on(...BIRTHDAY) ? "cake" : on(12, 24) ? "xmas" : on(12, 31) ? "soba" : act0) : act0;
   const b0 = baseOf(act), asleep = b0 === "sleep" || b0 === "sick", wander = (b0 === "fridge" || b0 === "stand") && k.min < H(5), late = k.min >= H(22) || k.min < H(5);
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
-  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || place === "c6" || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
+  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
   const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
   if (place === "c6" && (ME === "c2" || ME === "c4")) {   // 浴室にカメラは無い。入浴中は、すりガラスの戸から明かりだけが漏れる
-    const f = pickFrame([ME + "_x_c6_bath_" + (night ? "glow" : "day")]); if (f) return seen(f, false);
+    const f = pickFrame([ME + "_x_c6_bath_" + (!night ? "day" : b0 === "toilet" ? "lit" : "glow")]); if (f) return seen(f, false);
   }
+  if (ME === "c5" && place === "c5" && b0 === "go" && PASS.has(k.day)) { const f = pickFrame(["c5_pass_" + L]); if (f) return seen(f, true); }
   if (place === ME) {
     const stare = IDLE[ME].includes(b0) && hash(k.day * 72 + Math.floor(k.min / 20) * 7 + code) < 0.025;
     const more = L === "glow" || L === "dark" ? ["lit", "day"] : L === "lit" ? ["dark", "day"] : ["lit"];
@@ -167,6 +182,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   }
   const slot = hash(k.day * 97 + Math.floor(k.min / 20) * 13 + code * 5), extra = [];   // 無人のときにだけ起きる、まれなこと
   if (ME === "c3" && (k.min >= H(5) || k.min < 30) && hash(k.day * 1440 + k.min) < 0.05) extra.push("train");
+  if (ME === "c5" && APPLE(k.day)) { const t0 = H(21, 40) + Math.floor(hash(k.day * 3 + 8) * 110); if (k.min >= t0 && k.min < t0 + 4) extra.push("apple"); }
   if (ME === "c5" && slot < 0.012) extra.push("cat");
   const ev = plan(k.day).event; if (ME === "c5" && ev && ev[0] === "visit" && k.min >= ev[1] - 2 && k.min < ev[1] + 7) extra.push("visitor");
   if (ME === "c5" && billOn(k.day, k.min)) extra.push("notice"); else if (ME === "c5" && hash(k.day * 19 + 3) < 0.08 && k.min >= H(13) && k.min < H(17)) extra.push("parcel");

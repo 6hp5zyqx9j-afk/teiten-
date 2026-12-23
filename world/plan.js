@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const scenes = JSON.parse(fs.readFileSync(path.join(root, "render/scenes.json"), "utf8")), names = Object.keys(scenes), ZONE = "Asia/Tokyo", DAY = 86400000;
 const tpl = fs.readFileSync(path.join(__dirname, "widget_template.js"), "utf8").replace(/^widget = /m, "var widget = ");
-const cams = [1, 2, 3, 4, 5].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__NEW__", "[]").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, RARE, lifeOf, arrives, weekdayOf, hash, isoOf };")());
+const cams = [1, 2, 3, 4, 5].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__NEW__", "[]").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, RARE, lifeOf, nextLit, nextAway, arrives, weekdayOf, hash, isoOf };")());
 const W = cams[0], jst = iso => Date.parse(iso + "T00:00:00+09:00"), dayNo = iso => Date.parse(iso + "T00:00:00Z") / DAY, START = dayNo("2026-12-22");
 
 const done = async () => { try { return (await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json()).days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
@@ -16,7 +16,7 @@ const stateOf = (iso, sky) => {   // その日の部屋と住人
   const moved = life.end && wd >= 5 || life.end && wd === 0, plantAge = moved ? 0 : Math.max(0, sinceIn) / span, plant = plantAge < 0.04 ? 0 : plantAge < 0.15 ? 1 : plantAge < 0.5 ? 2 : plantAge < 0.8 ? 3 : 4;   // 鉢は住人と同じだけ生きる: 芽が出て、育って、咲いて、しおれて、空の鉢。次の住人が来ると芽が出ている
   const back = k => W.STORY(n - k), ran = k => { let c = 0; while (c < k && back(c) === st) c++; return c; };   // 同じ暮らしが続いた日数
   const mess = st === "gone" || st === "last" || moved ? 0 : st === "wait" ? (late ? 2 : wd >= 3 ? 1 : 0) : st === "job" && (wd === 0 || wd === 6) ? 2 : st === "cold" && wd >= 3 ? 1 : st === "bill" ? (ran(14) > 9 ? 3 : ran(14) > 4 ? 2 : 1) : (st === "night" || st === "work") && ran(21) > 9 ? (ran(21) > 16 ? 2 : 1) : 0;
-  const newyear = mo === 1 && dd <= 7, show = ["植物_" + plant, "段ボール_引越し"]; if (!newyear) show.push("家族写真"); if (sky) show.push("WEATHER_" + sky); if (W.hash(n * 23 + 5) < 0.6) show.push("隣_灯り"); if (W.hash(n * 29 + 9) < 0.3) show.push("隣_荷物");
+  const newyear = mo === 1 && dd <= 7, show = ["植物_" + plant, "段ボール_引越し"]; if (!newyear) show.push("家族写真"); if (sky) show.push("WEATHER_" + sky); if (W.nextLit(n)) show.push("隣_灯り"); if ((W.nextAway(n) || W.hash(n * 29 + 9) < 0.3)) show.push("隣_荷物");
     const old = age >= 4, add = (c, x) => { if (old && c) show.push(x); };   // 2026-12-26 から
   add(st === "gone" || st === "bill", "郵便受け_" + (st === "gone" ? wd - 1 : Math.min(3, 1 + Math.floor(ran(14) / 4)))); add(st === "job" && wd >= 3 && wd <= 6, "証明写真"); add(st === "work" || back(3) === "work", "スーツ・ハンガー");
   add(mo * 100 + dd >= 326 && mo * 100 + dd <= 412, "春_花びら"); add(W.hash(n * 37 + 1) < 0.09, "向かい_人影"); add(newyear, "正月_年賀状"); add(st === "cold" && wd >= 2 && wd <= 5, "枕元の皿"); add(mo === 1 && dd > 7 || mo === 2, "冬_カイロ"); add((mo === 7 || mo === 8) && wd === 6, "夏_そうめん"); add((mo === 10 || mo === 11) && wd === 6 && st !== "gone", "秋_鍋");

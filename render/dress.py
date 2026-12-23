@@ -72,10 +72,39 @@ def skin():
             l=b.inputs["Base Color"].links
             if l: t=m.node_tree; s=l[0].from_socket; no=t.nodes.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value=2.6; no.inputs["Detail"].default_value=5; hs=t.nodes.new("ShaderNodeHueSaturation"); mr=t.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value=.3; mr.inputs["From Max"].default_value=.7; mr.inputs["To Min"].default_value=.84; mr.inputs["To Max"].default_value=1.10; tc=t.nodes.get("Texture Coordinate"); tc and t.links.new(tc.outputs["Object"],no.inputs["Vector"]); t.links.new(no.outputs[0],mr.inputs["Value"]); t.links.new(mr.outputs["Result"],hs.inputs["Value"]); t.links.new(s,hs.inputs["Color"]); t.links.new(hs.outputs[0],b.inputs["Base Color"])
     return ok
+def neighbor():
+    """202号室のりんご。ふだんは隠れていて、ごくまれに廊下の奥に映る。三輪車は一人暮らしに合わないので外す"""
+    c=D.collections.get("隣_荷物")
+    for o in list(c.all_objects) if c else []:
+        if o.name.split(".")[0] in("タイヤ","ホイール","三輪車","フレーム","ハンドル","バー","サドル"): D.objects.remove(o,do_unlink=True)
+    if "隣の人" in D.collections: return "モデルのものを使う"
+    A=D.collections.new("隣の人"); D.collections["PROPS"].children.link(A); H=.60; N,M=48,40; v=[]; f=[]
+    for i in range(M+1):   # りんごの断面: 上と下がへこみ、肩が張る
+        t=math.pi*i/M; r=.335*math.sin(t)**.82*(1+.10*math.cos(t)); z=.29*math.cos(t)*(1+.05*math.cos(2*t)); r=max(r,.0)
+        z-=.075*math.exp(-(r/.085)**2)*(1 if t<math.pi/2 else -.6)
+        for j in range(N): a=2*math.pi*j/N; k=1+.022*math.cos(5*a+.4)*(.35+.65*(math.cos(t)<0))+.012*math.sin(2*a); v.append((r*k*math.cos(a),r*k*math.sin(a),z+.10+H/2))
+    for i in range(M):
+        for j in range(N): f.append((i*N+j,(i+1)*N+j,(i+1)*N+(j+1)%N,i*N+(j+1)%N))
+    me=D.meshes.new("りんごの体"); me.from_pydata(v,[],f); [setattr(p,"use_smooth",True) for p in me.polygons]; me.validate()
+    m,T,b=mat("りんごの皮",(.45,.03,.02),.36); K=T.links.new; tc=T.nodes.new("ShaderNodeTexCoord"); mp=T.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value=(9,9,.9); n=T.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value=2.6; n.inputs["Detail"].default_value=5; q=T.nodes.new("ShaderNodeValToRGB"); e=q.color_ramp.elements; e[0].position=.36; e[0].color=(.30,.012,.012,1); e[1].position=.74; e[1].color=(.62,.24,.055,1); x=e.new(.55); x.color=(.46,.03,.02,1)
+    K(tc.outputs["Object"],mp.inputs["Vector"]); K(mp.outputs[0],n.inputs["Vector"]); K(n.outputs[0],q.inputs[0]); K(q.outputs[0],b.inputs["Base Color"]); me.materials.append(m)
+    root=D.objects.new("隣の人",None); A.objects.link(root); body=D.objects.new("りんごの体",me); A.objects.link(body); body.parent=root
+    skinm,_,_=mat("りんごの手足",(.60,.33,.17),.6); eye,_,_=mat("りんごの目",(.006,.006,.006),.12); stem,_,_=mat("りんごの軸",(.10,.055,.025),.8)
+    def limb(n,pts,rad,mt):
+        cu=D.curves.new(n,"CURVE"); cu.dimensions="3D"; cu.bevel_depth=rad; cu.bevel_resolution=6; cu.use_fill_caps=True; sp=cu.splines.new("BEZIER"); sp.bezier_points.add(len(pts)-1)
+        for p,w in zip(sp.bezier_points,pts): p.co=w; p.handle_left_type=p.handle_right_type="AUTO"
+        cu.materials.append(mt); o=D.objects.new(n,cu); A.objects.link(o); o.parent=root; return o
+    def ball(n,at,s,mt):
+        g=D.meshes.new(n); import bmesh; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=24,v_segments=16,radius=1); bm.to_mesh(g); bm.free(); [setattr(p,"use_smooth",True) for p in g.polygons]; g.materials.append(mt); o=D.objects.new(n,g); A.objects.link(o); o.parent=root; o.location=at; o.scale=s
+    for s in(-1,1):
+        limb("りんごの腕",[(.27*s,-.02,.47),(.37*s,-.05,.36),(.375*s,-.09,.24)],.043,skinm); ball("りんごの手",(.375*s,-.092,.225),(.05,.05,.052),skinm)
+        limb("りんごの脚",[(.12*s,-.02,.17),(.125*s,-.03,.05)],.055,skinm); ball("りんごの足",(.125*s,-.075,.045),(.068,.10,.045),skinm)
+        ball("りんごの目",(.085*s,-.318,.46),(.026,.014,.022),eye)
+    limb("りんごの軸",[(0,0,.60),(.012,.01,.70),(.04,.015,.76)],.011,stem); return True
 SK=[float(x) for x in os.environ.get("SKIN","42,.62,.16,.25").split(",")]
 def dress():
     r={}
-    for n,f in(("家族写真",photo),("鉢植え",plants),("肌",skin)):
+    for n,f in(("家族写真",photo),("鉢植え",plants),("肌",skin),("隣の人",neighbor)):
         try: r[n]=f()
         except Exception as e: r[n]="できず: "+type(e).__name__+" "+str(e)[:80]
     print("仕上げ:",r,flush=True); return r

@@ -5097,5 +5097,167 @@
   "res": null,
   "bath": true,
   "new": true
+ },
+ "c5_apple_day": {
+  "cam": "CAM05",
+  "light": "day",
+  "show": [
+   "隣の人"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "apple": [
+   -2.55,
+   -4.46,
+   0,
+   3.05
+  ],
+  "new": true
+ },
+ "c5_pass_day": {
+  "cam": "CAM05",
+  "light": "day",
+  "show": [
+   "隣の人"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": {
+   "spot": "SPOT_CAM05_walk",
+   "pose": "歩く_右足",
+   "item": null,
+   "wear": "マフラー",
+   "shut": false,
+   "frame": 1,
+   "pos": [
+    -0.82,
+    -5.0,
+    0
+   ],
+   "rot": -1.5
+  },
+  "apple": [
+   -0.3,
+   -4.4,
+   0,
+   1.62
+  ],
+  "new": true
+ },
+ "c5_petcat_day": {
+  "cam": "CAM05",
+  "light": "day",
+  "show": [
+   "野良猫"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": {
+   "spot": "SPOT_CAM05_walk",
+   "pose": "しゃがむ",
+   "item": null,
+   "wear": null,
+   "shut": false,
+   "frame": 1,
+   "pos": [
+    0.0,
+    -4.55,
+    0
+   ],
+   "rot": -1.75
+  },
+  "new": true
+ },
+ "c5_apple_lit": {
+  "cam": "CAM05",
+  "light": "lit",
+  "show": [
+   "隣の人"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "apple": [
+   -2.55,
+   -4.46,
+   0,
+   3.05
+  ],
+  "new": true
+ },
+ "c5_pass_lit": {
+  "cam": "CAM05",
+  "light": "lit",
+  "show": [
+   "隣の人"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": {
+   "spot": "SPOT_CAM05_walk",
+   "pose": "歩く_右足",
+   "item": null,
+   "wear": "マフラー",
+   "shut": false,
+   "frame": 1,
+   "pos": [
+    -0.82,
+    -5.0,
+    0
+   ],
+   "rot": -1.5
+  },
+  "apple": [
+   -0.3,
+   -4.4,
+   0,
+   1.62
+  ],
+  "new": true
+ },
+ "c5_petcat_lit": {
+  "cam": "CAM05",
+  "light": "lit",
+  "show": [
+   "野良猫"
+  ],
+  "hide": [],
+  "tv": null,
+  "res": {
+   "spot": "SPOT_CAM05_walk",
+   "pose": "しゃがむ",
+   "item": null,
+   "wear": null,
+   "shut": false,
+   "frame": 1,
+   "pos": [
+    0.0,
+    -4.55,
+    0
+   ],
+   "rot": -1.75
+  },
+  "new": true
+ },
+ "c2_x_c6_bath_lit": {
+  "cam": "CAM02",
+  "light": "lit",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
+ },
+ "c4_x_c6_bath_lit": {
+  "cam": "CAM04",
+  "light": "lit",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
  }
 }

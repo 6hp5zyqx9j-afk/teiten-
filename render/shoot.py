@@ -113,7 +113,7 @@ BATH=[float(x) for x in os.environ.get("BATH","0.42,6").split(",")]; BATHDOOR=ba
 import dress
 for n in ["家族写真"]+[f"植物_{i}" for i in range(5)]:
     if n in D.collections: vis(n,True)   # 隠れたままだと位置が計算されない
-bpy.context.view_layer.update(); dress.dress()
+bpy.context.view_layer.update(); dress.dress(); LC.clear(); walk(bpy.context.view_layer.layer_collection); PROPS=[c.name for c in D.collections["PROPS"].children]
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
     import random
@@ -157,6 +157,7 @@ def setup(j,day=None):
     bg.inputs[1].default_value={"day":.38,"lit":.015,"glow":.03,"dark":.004}[L]
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()
+    if "隣の人" in show and "隣の人" in D.objects: o=D.objects["隣の人"]; o.location=j["apple"][:3]; o.rotation_euler=(0,0,j["apple"][3])
     r=j["res"]; vis("RESIDENT",bool(r))
     if r:
         rig.animation_data.action=ACT["湯のみを引き寄せ、間を置く | seated tea beat"] if r["pose"]=="TEA" else ACT["POSE_"+r["pose"]]
@@ -184,7 +185,7 @@ def check():
             if r["pose"]!="TEA" and "POSE_"+r["pose"] not in ACT: miss.add("POSE_"+r["pose"])
             for k,p in(("item","HOLD_"),("wear","WEAR_")):
                 if r[k] and p+r[k] not in SUB: miss.add(p+r[k])
-    return sorted(set(miss)-{"来客"})   # 「来客」はまだ無くてもよい（作られた日から映る）
+    return sorted(set(miss)-{"来客","隣の人"})   # 「来客」はまだ無くてもよい（作られた日から映る）
 def scene_of(d,shot):
     """撮る 1 枚の設定: 元の場面に、天気とメモの足し物を重ねる"""
     n,_,slot=shot.partition("~"); day=P["days"][d]; sc=json.loads(json.dumps(P["scenes"][n])); act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
