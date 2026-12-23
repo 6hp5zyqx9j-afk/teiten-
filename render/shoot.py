@@ -42,6 +42,23 @@ def damp():
     n.inputs["Scale"].default_value=3.2; n.inputs["Detail"].default_value=5; r.inputs["From Min"].default_value=.4; r.inputs["From Max"].default_value=.7; r.inputs["To Min"].default_value=.12; r.inputs["To Max"].default_value=.6
     T.links.new(g.outputs["Position"],n.inputs["Vector"]); T.links.new(n.outputs[0],r.inputs["Value"]); T.links.new(r.outputs["Result"],b.inputs["Alpha"])
 damp()
+def bathdoor():
+    """浴室の明かりが、すりガラスの折戸から漏れるようにする。住人は映さない"""
+    ps=[o for o in D.objects if o.type=="MESH" and "浴室" in o.name and "外折戸" in o.name and "ガラス" in o.name and o.data.materials]
+    if not ps: return None
+    old=ps[0].data.materials[0]; m=old.copy(); m.name="浴室の明かり"; T=m.node_tree; out=next(n for n in T.nodes if n.type=="OUTPUT_MATERIAL" and n.is_active_output); src=out.inputs["Surface"].links[0].from_socket
+    N=T.nodes.new; L=T.links.new; g=N("ShaderNodeNewGeometry"); x=N("ShaderNodeSeparateXYZ"); r=N("ShaderNodeMapRange"); n=N("ShaderNodeTexNoise"); k=N("ShaderNodeMath"); e=N("ShaderNodeEmission"); add=N("ShaderNodeAddShader")
+    L(g.outputs["Position"],x.inputs[0]); L(x.outputs["Z"],r.inputs["Value"]); r.inputs["From Min"].default_value=.7; r.inputs["From Max"].default_value=2.0; r.inputs["To Min"].default_value=.32; r.inputs["To Max"].default_value=1.0   # 上の灯りに近いほど明るい
+    n.inputs["Scale"].default_value=2.2; L(g.outputs["Position"],n.inputs["Vector"]); k.operation="MULTIPLY_ADD"; L(n.outputs[0],k.inputs[0]); k.inputs[1].default_value=.35; k.inputs[2].default_value=.0
+    q=N("ShaderNodeMath"); q.operation="MULTIPLY"; L(r.outputs["Result"],q.inputs[0]); w=N("ShaderNodeMath"); w.operation="ADD"; L(k.outputs[0],w.inputs[0]); w.inputs[1].default_value=.8; L(w.outputs[0],q.inputs[1]); p=N("ShaderNodeMath"); p.operation="MULTIPLY"; L(q.outputs[0],p.inputs[0]); p.inputs[1].default_value=BATH[0]
+    e.inputs["Color"].default_value=(1,.73,.40,1); L(p.outputs[0],e.inputs["Strength"]); L(src,add.inputs[0]); L(e.outputs[0],add.inputs[1]); L(add.outputs[0],out.inputs["Surface"])
+    l=D.lights.new("浴室の漏れ光","AREA"); l.shape="RECTANGLE"; l.size,l.size_y=1.45,.8; l.energy=BATH[1]; l.color=(1,.73,.40); o=D.objects.new(l.name,l); S.collection.objects.link(o)
+    c=sum((p.matrix_world@Vector(b) for p in ps for b in p.bound_box),Vector())/(8*len(ps)); o.location=(c.x-.03,c.y,c.z); o.rotation_euler=(0,math.pi/2,0); o.visible_camera=False
+    def on(v):
+        o.hide_render=not v
+        for p in ps: p.data.materials[0]=m if v else old
+    on(False); return on
+BATH=[float(x) for x in os.environ.get("BATH","0.42,6").split(",")]; BATHDOOR=bathdoor()
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
     import random
@@ -81,7 +98,7 @@ def setup(j,day=None):
     for n in ALLPROP: vis(n,n in j.get("props",()))   # メモで足された小物
     vis("TV_ON",bool(tv)); prog.hide_render=prog.hide_viewport=True
     vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day")
-    vis("LIGHTS_BATH_201",j["cam"]=="CAM06" and L=="lit")
+    vis("LIGHTS_BATH_201",bool(j.get("bath"))); BATHDOOR and BATHDOOR(bool(j.get("bath")))
     bg.inputs[1].default_value={"day":.38,"lit":.015,"glow":.03,"dark":.004}[L]
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()

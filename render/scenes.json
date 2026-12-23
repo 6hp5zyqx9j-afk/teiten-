@@ -2733,96 +2733,6 @@
    "face": 1
   }
  },
- "c6_empty_day": {
-  "cam": "CAM06",
-  "light": "day",
-  "show": [],
-  "hide": [],
-  "tv": null,
-  "res": null
- },
- "c6_empty_dark": {
-  "cam": "CAM06",
-  "light": "dark",
-  "show": [],
-  "hide": [],
-  "tv": null,
-  "res": null
- },
- "c6_empty_lit": {
-  "cam": "CAM06",
-  "light": "lit",
-  "show": [],
-  "hide": [],
-  "tv": null,
-  "res": null
- },
- "c6_bath_lit": {
-  "cam": "CAM06",
-  "light": "lit",
-  "show": [
-   "浴槽・湯"
-  ],
-  "hide": [],
-  "tv": null,
-  "res": {
-   "spot": "SPOT_CAM06_bath",
-   "pose": "湯船に浸かる",
-   "item": null,
-   "wear": null,
-   "shut": false,
-   "frame": 1
-  }
- },
- "c6_bath2_lit": {
-  "cam": "CAM06",
-  "light": "lit",
-  "show": [
-   "浴槽・湯"
-  ],
-  "hide": [],
-  "tv": null,
-  "res": {
-   "spot": "SPOT_CAM06_bath",
-   "pose": "湯船に浸かる",
-   "item": null,
-   "wear": null,
-   "shut": true,
-   "frame": 1
-  }
- },
- "c6_towel_lit": {
-  "cam": "CAM06",
-  "light": "lit",
-  "show": [],
-  "hide": [],
-  "tv": null,
-  "res": {
-   "spot": "SPOT_BATH_SHOWER",
-   "pose": "立つ",
-   "item": null,
-   "wear": "タオル",
-   "shut": false,
-   "frame": 1,
-   "face": 1
-  }
- },
- "c6_stare_lit": {
-  "cam": "CAM06",
-  "light": "lit",
-  "show": [],
-  "hide": [],
-  "tv": null,
-  "res": {
-   "spot": "SPOT_BATH_SHOWER",
-   "pose": "カメラを見る",
-   "item": null,
-   "wear": "タオル",
-   "shut": false,
-   "frame": 1,
-   "face": 1
-  }
- },
  "c3_empty_lit": {
   "cam": "CAM03",
   "light": "lit",
@@ -5146,6 +5056,46 @@
    "shut": false,
    "frame": 1
   },
+  "new": true
+ },
+ "c2_x_c6_bath_glow": {
+  "cam": "CAM02",
+  "light": "glow",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
+ },
+ "c2_x_c6_bath_day": {
+  "cam": "CAM02",
+  "light": "day",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
+ },
+ "c4_x_c6_bath_glow": {
+  "cam": "CAM04",
+  "light": "glow",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
+ },
+ "c4_x_c6_bath_day": {
+  "cam": "CAM04",
+  "light": "day",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
   "new": true
  }
 }

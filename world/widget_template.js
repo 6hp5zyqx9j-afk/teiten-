@@ -150,10 +150,13 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const act = relax && eve ? (on(...BIRTHDAY) ? "cake" : on(12, 24) ? "xmas" : on(12, 31) ? "soba" : act0) : act0;
   const b0 = baseOf(act), asleep = b0 === "sleep" || b0 === "sick", wander = (b0 === "fridge" || b0 === "stand") && k.min < H(5), late = k.min >= H(22) || k.min < H(5);
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
-  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
+  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || place === "c6" || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
   const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
+  if (place === "c6" && (ME === "c2" || ME === "c4")) {   // 浴室にカメラは無い。入浴中は、すりガラスの戸から明かりだけが漏れる
+    const f = pickFrame([ME + "_x_c6_bath_" + (night ? "glow" : "day")]); if (f) return seen(f, false);
+  }
   if (place === ME) {
     const stare = IDLE[ME].includes(b0) && hash(k.day * 72 + Math.floor(k.min / 20) * 7 + code) < 0.025;
     const more = L === "glow" || L === "dark" ? ["lit", "day"] : L === "lit" ? ["dark", "day"] : ["lit"];

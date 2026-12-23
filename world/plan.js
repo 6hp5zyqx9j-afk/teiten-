@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const scenes = JSON.parse(fs.readFileSync(path.join(root, "render/scenes.json"), "utf8")), names = Object.keys(scenes), ZONE = "Asia/Tokyo", DAY = 86400000;
 const tpl = fs.readFileSync(path.join(__dirname, "widget_template.js"), "utf8").replace(/^widget = /m, "var widget = ");
-const cams = [1, 2, 3, 4, 5, 6].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__NEW__", "[]").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, RARE, lifeOf, arrives, weekdayOf, hash, isoOf };")());
+const cams = [1, 2, 3, 4, 5].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__NEW__", "[]").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, RARE, lifeOf, arrives, weekdayOf, hash, isoOf };")());
 const W = cams[0], jst = iso => Date.parse(iso + "T00:00:00+09:00"), dayNo = iso => Date.parse(iso + "T00:00:00Z") / DAY, START = dayNo("2026-12-22");
 
 const done = async () => { try { return (await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json()).days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
