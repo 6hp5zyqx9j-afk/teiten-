@@ -55,6 +55,18 @@ def lamp():
         if o.parent not in near: o.matrix_world=mathutils.Matrix.Translation((-2.05,0,0))@o.matrix_world
     print("街灯をずらした:",[o.name for o in near],flush=True)
 bpy.context.view_layer.update(); lamp()
+def posts():
+    """街灯の柱と灯具が「夜の明かり」と一緒に昼は消えていたので、昼も立っているようにする。昼は明かりだけ消す"""
+    if "NIGHT_CITY" not in D.collections: return []
+    N=D.collections["NIGHT_CITY"]; ps=[o for o in N.all_objects if o.type=="MESH" and o.name.startswith(("灯柱","街灯"))]
+    off=D.materials.new("消えた街灯"); off.use_nodes=True; b=next(n for n in off.node_tree.nodes if n.type=="BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value=(.62,.61,.56,1); b.inputs["Roughness"].default_value=.35
+    heads=[]
+    for o in ps:
+        for c in list(o.users_collection): c.objects.unlink(o)
+        D.collections["EXTERIOR"].objects.link(o); o.hide_render=o.hide_viewport=False
+        if o.name.startswith("街灯"): heads+=[(o,i,k.material) for i,k in enumerate(o.material_slots)]
+    return [(lambda v,o=o,i=i,m=m: setattr(o.material_slots[i],"material",m if v else off)) for o,i,m in heads]
+HEADS=posts()
 def damp():
     """雨の床が青い敷物に見えるのを、濡れて暗くなったコンクリートにする。モデル側で色が直されたら何もしない"""
     m=D.materials.get("濡れ面"); b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None) if m and m.node_tree else None
@@ -120,7 +132,7 @@ def setup(j,day=None):
     for n in PROPS: vis(n,n in show)
     for n in ALLPROP: vis(n,n in j.get("props",()))   # メモで足された小物
     vis("TV_ON",bool(tv)); prog.hide_render=prog.hide_viewport=True
-    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day")
+    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day"); [h(L!="day") for h in HEADS]
     vis("LIGHTS_BATH_201",bool(j.get("bath"))); BATHDOOR and BATHDOOR(bool(j.get("bath")))
     bg.inputs[1].default_value={"day":.38,"lit":.015,"glow":.03,"dark":.004}[L]
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
