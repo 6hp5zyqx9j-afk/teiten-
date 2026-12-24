@@ -14,7 +14,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
       - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
         run: python render/fetch_model.py model
-      - env: { NAMES: "${{ inputs.names }}" }
+      - if: inputs.names != 'look'
+        env: { NAMES: "${{ inputs.names }}" }
         run: python render/inspect_model.py model $NAMES | grep INFO
       - if: inputs.names == 'look'
         run: python render/look.py raw model | grep INFO
