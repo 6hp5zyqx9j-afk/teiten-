@@ -19,6 +19,10 @@ for f in("Apartment_201.blend","Resident.blend"):
     while st: x=st.pop(); x.exclude=False; x.hide_viewport=False; x.collection.hide_viewport=False; st+=list(x.children)
     bpy.context.view_layer.update()
     for n in want:
+        if n[0]=="~":   # 名前の一部で物を探す
+            for o in bpy.data.objects:
+                if n[1:] in o.name: print("INFO 物",o.name,o.type,[c.name for c in o.users_collection],"親",o.parent and o.parent.name,"原点",[round(x,3) for x in o.matrix_world.translation],"大きさ",[round(x,3) for x in o.dimensions],"rot",[round(x,2) for x in o.matrix_world.to_euler()],"driver",bool(o.animation_data))
+            print("INFO コレクション",n,[c.name for c in bpy.data.collections if n[1:] in c.name]); continue
         c=bpy.data.collections.get(n)
         if c and (f[0]=="A" or n=="RESIDENT"): show(c)
         elif f[0]=="R" and n=="BODY":
