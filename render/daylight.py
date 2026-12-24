@@ -12,8 +12,15 @@ def keep():
     two_floors(); link()
     for o in L: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
 ROOF=2.62
+def vis_on(n):
+    c=D.collections[n]; c.hide_render=c.hide_viewport=False
+    def walk(l):
+        if l.collection==c: l.exclude=False; l.hide_viewport=False
+        for k in l.children: walk(k)
+    walk(bpy.context.view_layer.layer_collection)
 def two_floors():
     """向かいの建物を 2 階建てにする。3 階の窓や手すりを外し、外壁を切り下げて、屋上のふちと給水タンクを載せる"""
+    if D.collections.get("向かい_屋上"): vis_on("向かい_屋上"); print("done 向かいの2階建てはモデルのものを使う",flush=True); return   # モデル側で作られたら、こちらでは作らない
     n=0
     for o in list(D.objects):
         if o.type not in("MESH","CURVE") or (o.type=="MESH" and not o.data.vertices): continue
