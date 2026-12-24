@@ -1,0 +1,22 @@
+"""建物と道の矛盾を直す（モデル側で直ったものは、何もしない）。寸法は m。+Y が南（線路側）、+X が西、2 階の床が Z=0、地面が Z=-3"""
+import bpy
+from mathutils import Vector
+def box(o): b=[o.matrix_world@Vector(v) for v in o.bound_box]; return [min(v[i] for v in b) for i in range(3)],[max(v[i] for v in b) for i in range(3)]
+def fix():
+    D=bpy.data; bpy.context.view_layer.update(); done=[]
+    if D.objects.get("冬至｜西の踊り場"):   # 階段の踊り場と 2 階の廊下の間をふさいでいる壁
+        w=[o for o in D.objects if o.name.split(".")[0] in("突き当たり","塀筋") and box(o)[0][0]<-5.2 and box(o)[1][0]>-5.6]
+        for o in w: D.objects.remove(o,do_unlink=True)
+        if w: done.append("階段の壁")
+    lamp=[o for o in D.objects if o.name.split(".")[0] in("冬至｜外灯柱","冬至｜外灯の笠","冬至｜乳白カバー")]
+    if any(o.name.startswith("冬至｜外灯柱") and box(o)[0][1]>-8.4 for o in lamp):   # 車を突き抜ける外灯。もとからある街灯だけにする
+        for o in lamp: D.objects.remove(o,do_unlink=True)
+        done.append("車に刺さる外灯")
+    pit=D.objects.get("冬至｜ごみ置場")
+    if pit and box(pit)[0][1]>-8.3:   # 道の真ん中のごみ置場を、塀ぎわへ
+        for o in D.objects:
+            if o.name.startswith(("冬至｜ごみ置場","冬至｜結んだごみ袋","冬至｜網の","冬至｜袋")) and o.parent is None:
+                a,b=box(o)
+                if -8.2<a[1] and b[1]<-6.4: o.location.y-=.95
+        done.append("ごみ置場")
+    bpy.context.view_layer.update(); print("done 街の直し:",done,flush=True)

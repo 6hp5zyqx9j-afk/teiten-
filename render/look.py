@@ -21,6 +21,7 @@ for o in D.objects:
     b=[o.matrix_world@Vector(v) for v in o.bound_box]; lo=[min(v[i] for v in b) for i in range(3)]; hi=[max(v[i] for v in b) for i in range(3)]; d=sorted(h-l for h,l in zip(hi,lo))
     if d[2]>2.5 and d[1]>.8 and abs(lo[0])<60: big.append((o.name,[round(x,1) for x in lo],[round(x,1) for x in hi],[c.name for c in o.users_collection],[s.material.name for s in o.material_slots if s.material][:1]))
 for b in sorted(big,key=lambda b:(b[1][1],b[1][2])): print("INFO 大",*b)
+import town; town.fix()
 W=S.world.node_tree.nodes["Background"]; W.inputs[0].default_value=(.75,.82,.95,1); W.inputs[1].default_value=.55
 for o in D.objects:
     if o.type=="LIGHT": o.hide_render=True
@@ -38,7 +39,7 @@ pr("柱",lambda o,lo,hi: hi[2]-lo[2]>1.8 and max(hi[0]-lo[0],hi[1]-lo[1])<.45 an
 pr("突き当たり",lambda o,lo,hi:"突き当たり" in o.name); pr("塀",lambda o,lo,hi:"塀" in o.name); pr("階段",lambda o,lo,hi:any(c.name=="外｜鉄階段とポスト" for c in o.users_collection),90)
 pr("道",lambda o,lo,hi:any(c.name=="外｜道と駐車場" for c in o.users_collection),60); pr("建物",lambda o,lo,hi:any(c.name=="外｜建物" for c in o.users_collection) and max(h-l for l,h in zip(lo,hi))>1,60)
 pr("車",lambda o,lo,hi:"車体" in o.name or "バンパー" in o.name or "タイヤ" in o.name,14); pr("戸",lambda o,lo,hi:any(k in o.name for k in("玄関ドア","扉","ドア")),14); pr("柵",lambda o,lo,hi:"手すり" in o.name and lo[1]<0,14); pr("電車",lambda o,lo,hi:"車体" in o.name and "通過" in o.users_collection[0].name)
-V={"1_stairs_bottom":((-6.2,3.2,-1.55),(-6.1,-2,-1.2),80),"2_landing":((-6.1,-3.2,1.45),(-3,-5,1),85),"3_corridor_end":((1,-4.8,1.45),(-7,-4.8,1.1),75),"4_ground_corridor":((7.0,-5.2,-1.55),(-4,-4.7,-1.7),75),"5_road_west":((12,-7.2,-1.5),(-8,-7,-1.5),75),"6_road_east":((-13,-7.2,-1.5),(8,-7,-1.5),75),"7_trackside":((-9,4.4,-1.5),(6,4.4,-1.2),80),"8_van":((-.5,-6.0,-.2),(-3.4,-8.0,-1.9),75)}
+V={"1_stairs_bottom":((-6.2,3.2,-1.55),(-6.1,-2,-1.2),80),"2_landing":((-6.3,-5.2,1.5),(0,-4.75,1),85),"3_corridor_end":((-1,-4.75,1.5),(-7,-4.8,.7),80),"4_ground_corridor":((7.0,-5.2,-1.55),(-4,-4.7,-1.7),75),"5_road_west":((12,-7.2,-1.5),(-8,-7,-1.5),75),"6_road_east":((-13,-7.2,-1.5),(8,-7,-1.5),75),"7_trackside":((-9,4.4,-1.5),(6,4.4,-1.2),80),"8_van":((-.5,-6.0,-.2),(-3.4,-8.0,-1.9),75)}
 S.render.resolution_x,S.render.resolution_y=768,480
 W.inputs[1].default_value=.9
 for n,(p,t,f) in V.items():
