@@ -168,11 +168,12 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" || (place === "c5" && ["go", "walk", "door"].includes(b0)) ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
   const extra = [];
+  const train = (k.min >= H(5) || k.min < 30) && hash(k.day * 1440 + k.min) < 0.05; if ((ME === "c3" || ME === "c1") && train) extra.push("train");   // 居間の窓からも見える
   const slotOf = Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1);
   // 同じ時刻の部屋を 5 台で撮った写真の名前: <カメラ>_x_<住人の居場所>_<行動>_<明かり>~<時間帯>。見えるかどうかは決めつけず、いつでも住人を置いて撮る
   const beside = () => place === ME || place === "out" || place === "c6" ? null : ME + "_x_" + place + "_" + (STARES.has(place + house) && IDLE[place].includes(b0) && hash(k.day * 72 + Math.floor(k.min / 20) * 7 + place.charCodeAt(1)) < 0.025 ? "stare" : act)
-    + (extra.find(e => e !== "emptyh" && pickFrame([ME + "_" + e + "_" + L])) || "").replace(/^(?=.)/, "+") + "_" + (ME === "c2" && house === "glow" && b0 !== "tv" || ME === "c4" || ME === "c5" || house !== "glow" ? L : "glow") + "~" + slotOf;
-  const seen = (f, here) => ({ frame: f, take: beside() || (here && !f.includes("_stare_") ? f + "~" + slotOf : f.endsWith("_day") ? f + "~" + Math.floor(k.min / 30) * 10 : f), day: k.day, sea: seaFor(k.day), ir: (beside() || f).split("~")[0].endsWith("_dark"), here });
+    + (extra.find(e => e !== "emptyh" && (ME === "c1" || pickFrame([ME + "_" + e + "_" + L]))) || "").replace(/^(?=.)/, "+") + "_" + (ME === "c2" && house === "glow" && b0 !== "tv" || ME === "c4" || ME === "c5" || house !== "glow" ? L : "glow") + "~" + slotOf;
+  const seen = (f, here) => ({ frame: f, take: beside() || (here && !f.includes("_stare_") ? (ME === "c1" && place === ME && extra.includes("train") ? f.replace(/_(?=[a-z]+$)/, "+train_") : f) + "~" + slotOf : f.endsWith("_day") ? f + "~" + Math.floor(k.min / 30) * 10 : f), day: k.day, sea: seaFor(k.day), ir: (beside() || f).split("~")[0].endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
   if (place === "c6" && (ME === "c2" || ME === "c4")) {   // 浴室にカメラは無い。入浴中は、すりガラスの戸から明かりだけが漏れる
     const f = pickFrame([ME + "_x_c6_bath_" + (!night ? "day" : b0 === "toilet" ? "lit" : "glow")]); if (f) return seen(f, false);
@@ -185,7 +186,6 @@ const view = (now, zone) => {   // このカメラに今映るもの
     if (f) return seen(f, true);
   }
   const slot = hash(k.day * 97 + Math.floor(k.min / 20) * 13 + code * 5);   // このカメラの前で起きる、まれなこと
-  if (ME === "c3" && (k.min >= H(5) || k.min < 30) && hash(k.day * 1440 + k.min) < 0.05) extra.push("train");
   if (ME === "c5" && APPLE(k.day)) { const t0 = H(21, 40) + Math.floor(hash(k.day * 3 + 8) * 110); if (k.min >= t0 && k.min < t0 + 4) extra.push("apple"); }
   if (ME === "c5" && slot < 0.012) extra.push("cat");
   const ev = plan(k.day).event; if (ME === "c5" && ev && ev[0] === "visit" && k.min >= ev[1] - 2 && k.min < ev[1] + 7) extra.push("visitor");

@@ -5,7 +5,7 @@ def box(o): b=[o.matrix_world@Vector(v) for v in o.bound_box]; return [min(v[i] 
 def fix():
     D=bpy.data; bpy.context.view_layer.update(); done=[]
     if D.objects.get("冬至｜西の踊り場"):   # 階段の踊り場と 2 階の廊下の間をふさいでいる壁
-        w=[o for o in D.objects if o.name.split(".")[0] in("突き当たり","塀筋") and box(o)[0][0]<-5.2 and box(o)[1][0]>-5.6]
+        w=[o for o in D.objects if o.name.split(".")[0] in("突き当たり","塀筋") and box(o)[0][0]<-5.2 and box(o)[1][0]>-5.6 and box(o)[1][1]>-5.4]
         for o in w: D.objects.remove(o,do_unlink=True)
         if w: done.append("階段の壁")
     lamp=[o for o in D.objects if o.name.split(".")[0] in("冬至｜外灯柱","冬至｜外灯の笠","冬至｜乳白カバー")]

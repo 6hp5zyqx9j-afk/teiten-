@@ -8,6 +8,8 @@ def keep():
     c=D.collections.get("LIGHTS_DAY")
     for o in D.objects:   # 窓ガラスが日差しの影を作ってしまうので、ガラスだけ影を落とさない
         if o.type=="MESH" and o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name.startswith("窓ガラス"): o.visible_shadow=False
+    if c and not D.objects.get("道の空"):   # 北側の道と外廊下に届く、空の明るさ
+        l=D.lights.new("道の空","AREA"); l.shape="RECTANGLE"; l.size=34; l.size_y=4.6; l.energy=float(os.environ.get("ROAD","2600")); l.color=(.86,.93,1); o=D.objects.new("道の空",l); o.location=(0,-8.4,6.2); c.objects.link(o); o.visible_camera=False
     L=[o for o in c.all_objects if o.type=="LIGHT"] if c else []; print("done 昼の明かり",[(o.name,round(o.data.energy,1)) for o in L],"明かり以外",[o.name for o in c.all_objects if o.type!="LIGHT"] if c else None)
     two_floors(); link()
     for o in L: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
@@ -74,5 +76,6 @@ def apply(iso,minute,cloud,sky,cam="CAM01"):
     across.apply(iso,minute,sky,cloud,dusk)
     bg=S.world.node_tree.nodes["Background"]; bg.inputs[1].default_value=.38*F
     S.view_settings.exposure=-math.log2(max(F,.12))*.20   # 監視カメラの自動露出ぶん
+    if cam in("CAM04","CAM05"): S.view_settings.exposure+=.55*(1-F)
     return sky in("雨","台風") and minute is not None and h>.25
 def reset(): bpy.context.scene.view_settings.exposure=0; across.clear()

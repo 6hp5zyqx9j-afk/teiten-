@@ -27,7 +27,7 @@ const stateOf = (iso, sky) => {   // その日の部屋と住人
 
 // 住人がいる部屋の場面を、そのまま別のカメラから撮る設定にする: c3_x_c1_tea+train_lit
 const beside = (name, cam, cams, t) => { const [, me, place, act, extra, light] = name.match(/^(c\d)_x_(c\d)_([^+]+?)(?:\+([a-z]+))?_([a-z]+)$/), main = cams[+place[1] - 1].view(t, ZONE).frame, own = scenes[`${me}_x_${place}_${act}_${light}`];
-  const b = scenes[main], e = extra && (scenes[`${me}_${extra}_${light}`] || scenes[`${me}_${extra}_day`]), hung = place === "c3" ? scenes.c1_emptyh_day : null; if (!main.startsWith(place + "_") || !b.res) throw Error("居場所の場面がない: " + name + " ← " + main);
+  const b = scenes[main], e = extra === "train" ? { show: ["通過する電車"], hide: [] } : extra && (scenes[`${me}_${extra}_${light}`] || scenes[`${me}_${extra}_day`]), hung = place === "c3" ? scenes.c1_emptyh_day : null; if (!main.startsWith(place + "_") || !b.res) throw Error("居場所の場面がない: " + name + " ← " + main);
   return { ...(own || b), ...(e?.apple ? { apple: e.apple } : {}), cam, light, facecam: b.cam, res: b.res, show: [...new Set([...(own || b).show, ...(e?.show || [])])], hide: [...new Set([...(own || b).hide, ...(e?.hide || []), ...(hung?.hide || [])])] }; };
 
 (async () => {
@@ -35,8 +35,10 @@ const beside = (name, cam, cams, t) => { const [, me, place, act, extra, light] 
   const plan = { days: {}, shots: [], scenes: {} };
   for (const iso of args.length ? args : [0, 1, 2].map(day)) { const s = stateOf(iso, sky[iso] || ""), used = new Set(), t0 = jst(iso);
     const full = args.length > 0 || iso !== day(2);   // 今日と明日の分は数分ごとの仕草まで。明後日の分は控えなので場面ごとに1枚
+    s.asleep = []; for (let m = 0, on = false; m <= 1440; m++) { const z = m < 1440 && /_(sleep|sick)\d*_/.test(cams[0].view(t0 + m * 60000, ZONE).frame); if (z !== on) { if (z) s.asleep.push([m, 1440]); else s.asleep[s.asleep.length - 1][1] = m; on = z; } }   // 寝ている時間。カーテンを閉める
     const made = {}, lost = new Set(); for (let m = 0; m < 1440; m++) for (const [i, c] of cams.entries()) { const v = c.view(t0 + m * 60000, ZONE); used.add(v.frame); if (!full) continue; used.add(v.take);
       if (/_x_c[1-5]_.*~/.test(v.take)) try { made[v.take.split("~")[0]] ??= beside(v.take.split("~")[0], "CAM0" + (i + 1), cams, t0 + m * 60000); } catch (e) { used.delete(v.take); if (!lost.has(e.message)) lost.add(e.message), console.log(iso, e.message); } }
+    for (const f of used) if (/^c1_(?!x_)[^~]*\+train_/.test(f)) { const b = f.split("~")[0], m = scenes[b.replace("+train", "")]; made[b] = { ...m, show: [...m.show, "通過する電車"] }; }   // 居間の窓の外を電車が通る
     // GitHub の開始は何時間も遅れて日付をまたぐことがある。今日の分と控えの回は、足りない写真があるときだけ撮る。明日と明後日は、毎日の回で新しい予報とモデルで撮り直す
     let shots = [...used].sort();
     if (!args.length && (iso === day(0) || !again || !(iso in sky)) && have[iso]) { const got = new Set(have[iso].frames), past = iso === day(0) ? Math.floor((now - Date.parse(iso)) / 60000) : 0, soon = new Set();

@@ -129,6 +129,7 @@ for n in ["家族写真"]+[f"植物_{i}" for i in range(5)]:
     if n in D.collections: vis(n,True)   # 隠れたままだと位置が計算されない
 bpy.context.view_layer.update(); dress.dress(); LC.clear(); walk(bpy.context.view_layer.layer_collection); PROPS=[c.name for c in D.collections["PROPS"].children]
 import daylight; daylight.keep()
+import curtain
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
     import random
@@ -156,7 +157,7 @@ def setup(j,day=None):
     for n in ["OCCUPIED","FURNITURE","PROPS"]: vis(n,True)
     vis("RESIDENT_201",False)
     for n in GONE: n in D.collections and vis(n,n not in day.get("gone",()))   # 手放した家具
-    show=(set(DEF)|set(j["show"])|set(extra))-set(j["hide"])
+    show=(set(DEF)|set(j["show"])|set(extra))-set(j["hide"])-set(day.get("gone",()))
     if season!="WINTER":
         show-={"冬_みかん","壁の半纏"}
         if "冬_みかん" not in j["hide"]: show.add({"SPRING":"春_マスクの箱","SUMMER":"夏_うちわ" if month%2 else "夏_麦茶","AUTUMN":"秋_栗"}[season])
@@ -173,7 +174,17 @@ def setup(j,day=None):
     daylight.reset()
     if L=="day" and day.get("iso"):   # 時刻と天気の光。雨の午後、部屋にいるときは電気をつける
         dark=daylight.apply(day["iso"],j.get("minute"),day.get("cloud",0),day.get("sky",""),j["cam"])
-        if dark and j["res"] and j["cam"] in("CAM01","CAM02","CAM03") and str(j["res"]["spot"])[5:10] in("CAM01","CAM02"): vis("LIGHTS_ROOM",True)
+        if dark and j["res"] and str(j["res"]["spot"])[5:10] in("CAM01","CAM02","CAM04") and not curtain.asleep(day,j.get("act",""),j.get("minute")): vis("LIGHTS_ROOM",True)
+    if day.get("iso"):
+        g=curtain.show(vis,curtain.state(day,j.get("act",""),L,j.get("minute")),"WEATHER_台風" in show)
+        if L=="day" and j["cam"] in("CAM01","CAM02"): curtain.dim(g)
+    train="通過する電車" in show
+    if "通過する電車・光" in D.collections: vis("通過する電車・光",train and L!="day")
+    if train and L=="day":
+        o=D.objects.get("線路側の空")
+        if o: o.data.energy*=.30   # 車体が近すぎて白く飛ぶ
+    for o in D.collections["通過する電車"].all_objects:
+        if o.type=="LIGHT": o.hide_render=L=="day" or "通過する電車・光" in D.collections
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()
     if "隣の人" in show and "隣の人" in D.objects: o=D.objects["隣の人"]; o.location=j["apple"][:3]; o.rotation_euler=(0,0,j["apple"][3])
@@ -207,7 +218,7 @@ def check():
     return sorted(set(miss)-{"来客","隣の人"})   # 「来客」はまだ無くてもよい（作られた日から映る）
 def scene_of(d,shot):
     """撮る 1 枚の設定: 元の場面に、天気とメモの足し物を重ねる"""
-    n,_,slot=shot.partition("~"); day={**P["days"][d],"iso":d}; sc=json.loads(json.dumps(day.get("scenes",{}).get(n) or P["scenes"][n])); sc["minute"]=int(slot)*3+1 if slot else None; n=n.split("+")[0]+"_"+n.rsplit("_",1)[1] if "+" in n else n; act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
+    n,_,slot=shot.partition("~"); day={**P["days"][d],"iso":d}; sc=json.loads(json.dumps(day.get("scenes",{}).get(n) or P["scenes"][n])); sc["minute"]=int(slot)*3+1 if slot else None; n=n.split("+")[0]+"_"+n.rsplit("_",1)[1] if "+" in n else n; act=n.split("_x_")[-1].rsplit("_",1)[0]; sc["act"]=act.split("_",1)[-1]   # 隣のカメラからの場面も、元の行動名で揃える
     if any(x.startswith("郵便受け_") for x in sc["show"]): day={**day,"show":[x for x in day["show"] if not x.startswith("郵便受け_")]}
     if set(day.get("gone",()))&{c.name for c in D.collections}: sc["tv"]=None   # テレビが無いので、台だけを見ている
     if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
