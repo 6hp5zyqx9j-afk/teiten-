@@ -165,7 +165,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   const act = relax && eve ? (on(...BIRTHDAY) ? "cake" : on(12, 24) ? "xmas" : on(12, 31) ? "soba" : act0) : act0;
   const b0 = baseOf(act), asleep = b0 === "sleep" || b0 === "sick", wander = (b0 === "fridge" || b0 === "stand") && k.min < H(5), late = k.min >= H(22) || k.min < H(5);
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
-  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
+  const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" || (place === "c5" && ["go", "walk", "door"].includes(b0)) ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
   const extra = [];
   const slotOf = Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1);
