@@ -19,6 +19,13 @@ for f in("Apartment_201.blend","Resident.blend"):
     while st: x=st.pop(); x.exclude=False; x.hide_viewport=False; x.collection.hide_viewport=False; st+=list(x.children)
     bpy.context.view_layer.update()
     for n in want:
+        if n.startswith("ray:"):   # ray:CAM01:0.07:0.57  写真のその位置に、何が写っているか
+            _,cam,u,v=n.split(":"); S=bpy.context.scene; c=bpy.data.objects[cam]; f=c.data.view_frame(scene=S); dg=bpy.context.evaluated_depsgraph_get(); a=f[3]+(f[0]-f[3])*float(u); b=f[2]+(f[1]-f[2])*float(u); d=(c.matrix_world.to_3x3()@((a+(b-a)*float(v)))).normalized(); o=c.matrix_world.translation.copy()
+            for _ in range(6):
+                ok,h,no,i,ob,m=S.ray_cast(dg,o,d)
+                if not ok: print("INFO ray",n,"何もない"); break
+                print("INFO ray",n,ob.name,[round(x,2) for x in h],[c.name for c in ob.users_collection],[q.material.name for q in ob.material_slots if q.material][:1],"撮影で隠す" if ob.hide_render else "",[round(x,3) for x in ob.dimensions]); o=h+d*.002
+            continue
         if n[0]=="~":   # 名前の一部で物を探す
             for o in bpy.data.objects:
                 if n[1:] in o.name: print("INFO 物",o.name,o.type,[c.name for c in o.users_collection],"親",o.parent and o.parent.name,"原点",[round(x,3) for x in o.matrix_world.translation],"大きさ",[round(x,3) for x in o.dimensions],"rot",[round(x,2) for x in o.matrix_world.to_euler()],"driver",bool(o.animation_data))

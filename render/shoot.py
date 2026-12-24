@@ -185,6 +185,10 @@ def setup(j,day=None):
         if o: o.data.energy*=.30   # 車体が近すぎて白く飛ぶ
     for o in D.collections["通過する電車"].all_objects:
         if o.type=="LIGHT": o.hide_render=L=="day" or "通過する電車・光" in D.collections
+    m=D.materials.get("車窓")   # 車内の明かり。昼は外の方が明るい
+    if train and m and m.use_nodes:
+        b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None)
+        if b: E=b.inputs["Emission Strength"]; m["e0"]=m.get("e0",E.default_value); E.default_value=m["e0"]*(.06 if L=="day" else .45)
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()
     if "隣の人" in show and "隣の人" in D.objects: o=D.objects["隣の人"]; o.location=j["apple"][:3]; o.rotation_euler=(0,0,j["apple"][3])

@@ -19,4 +19,4 @@ def dim(g):   # 閉めた昼は、窓からの光の返りも減る。カメラ�
     for n in IN:
         o=D.objects.get(n)
         if o: o.data.energy*={"閉":.30,"半分":.62}.get(g,1)
-    bpy.context.scene.view_settings.exposure+={"閉":.55,"半分":.18}.get(g,0)
+    bpy.context.scene.view_settings.exposure+={"閉":1.0,"半分":.2}.get(g,0)
