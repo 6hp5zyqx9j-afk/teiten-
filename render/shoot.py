@@ -189,13 +189,13 @@ def setup(j,day=None):
         BODY.data.shape_keys.key_blocks["熟れ"].value=day.get("ripe",.5)
         s=D.objects[r["spot"]]; rig.location=s.matrix_world.translation; z=s.matrix_world.to_euler().z
         if r.get("pos"): rig.location=r["pos"]; z=r["rot"]
-        if r.get("face"): d=cam.matrix_world.translation-rig.location; z=math.atan2(d.y,d.x)+math.pi/2
+        if r.get("face"): d=D.objects[j.get("facecam",j["cam"])].matrix_world.translation-rig.location; z=math.atan2(d.y,d.x)+math.pi/2
         rig.rotation_euler=(0,0,z+r.get("turn",0))
     bpy.context.view_layer.update()
 def check():
     """モデルの更新で名前が変わっていないか。足りなければ撮らずに止める（前の写真がそのまま使われる）"""
-    J=json.load(open(JOBS))["scenes"]; miss=set()
-    for j in J.values():
+    J=json.load(open(JOBS)); miss=set()
+    for j in list(J["scenes"].values())+[x for d in J["days"].values() for x in d.get("scenes",{}).values()]:
         for n in j["show"]+j["hide"]:
             if n not in D.collections: miss.add(n)
         r=j["res"]
@@ -207,7 +207,7 @@ def check():
     return sorted(set(miss)-{"来客","隣の人"})   # 「来客」はまだ無くてもよい（作られた日から映る）
 def scene_of(d,shot):
     """撮る 1 枚の設定: 元の場面に、天気とメモの足し物を重ねる"""
-    n,_,slot=shot.partition("~"); day={**P["days"][d],"iso":d}; sc=json.loads(json.dumps(P["scenes"][n])); sc["minute"]=int(slot)*3+1 if slot else None; act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
+    n,_,slot=shot.partition("~"); day={**P["days"][d],"iso":d}; sc=json.loads(json.dumps(day.get("scenes",{}).get(n) or P["scenes"][n])); sc["minute"]=int(slot)*3+1 if slot else None; n=n.split("+")[0]+"_"+n.rsplit("_",1)[1] if "+" in n else n; act=n.split("_x_")[-1].rsplit("_",1)[0]   # 隣のカメラからの場面も、元の行動名で揃える
     if any(x.startswith("郵便受け_") for x in sc["show"]): day={**day,"show":[x for x in day["show"] if not x.startswith("郵便受け_")]}
     if set(day.get("gone",()))&{c.name for c in D.collections}: sc["tv"]=None   # テレビが無いので、台だけを見ている
     if day.get("sky") and act=="c3_laundry": sc["show"]=[]; sc["res"].update(spot="SPOT_CAM03_lean",pose="手すりにもたれる")   # 雨や雪の日は干さない
@@ -223,13 +223,35 @@ def report(miss):
     known={"WEAR_"+str(s["res"]["wear"]) for s in ALLSC.values() if s["res"]}|{"HOLD_"+str(s["res"]["item"]) for s in ALLSC.values() if s["res"]}|{"POSE_"+s["res"]["pose"] for s in ALLSC.values() if s["res"]}|{n for o in ADD.rules for n in o["names"]}|{"HOLD_"+o["hold"] for o in ADD.rules if o["hold"]}
     unused=sorted(n for n in set(SUB)|set(ACT)|set(ALLPROP) if n.startswith(("WEAR_","HOLD_","POSE_","PROP_")) and n not in known)
     json.dump({"撮影を止めた、足りない名前":miss,"足した小さいファイル":PARTS,"使えなかった行":ADD.bad,"使った足し物":use,"条件に合わず今回は出なかった":sorted(names-set(use)),"モデルにあるのに、どこでも使われていない名前":unused},open(f"{OUT}/report.json","w"),ensure_ascii=False,indent=1)
+BLOCK={}; CLEAR=("ガラス","レース","結露","しずく","水滴","雨","雪","湯気")
+def seen(cam):
+    """住人が本当にこのカメラに写っているか。体の表面の点から、ガラスとレースだけを通して確かめる"""
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    import random
+    dg=bpy.context.evaluated_depsgraph_get(); e=BODY.evaluated_get(dg); m=e.to_mesh(); M=e.matrix_world; R=random.Random(1); n=0; o0=cam.matrix_world.translation; mine={o.name for o in RES.all_objects}
+    P0=[M@v.co for v in R.sample(list(m.vertices),min(160,len(m.vertices)))]; e.to_mesh_clear()
+    for p in P0:
+        w=wv(S,cam,p)
+        if not(0<w.x<1 and 0<w.y<1 and w.z>0): continue
+        d=(p-o0); L=d.length; d.normalize(); o=o0.copy()
+        for _ in range(14):
+            ok,h,_n,_i,ob,_m=S.ray_cast(dg,o,d,distance=max(.001,L-(o-o0).length-.03))
+            if not ok or ob.name in mine: n+=1; break
+            mt=ob.material_slots[0].material.name if ob.material_slots and ob.material_slots[0].material else ""
+            if not ob.hide_render and not any(k in ob.name or k in mt for k in CLEAR): BLOCK[ob.name]=BLOCK.get(ob.name,0)+1; break
+            o=h+d*.003
+        if n>=2: return True
+    return False
 if __name__=="__main__":
     P=json.load(open(JOBS)); ALLSC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"scenes.json"))); miss=check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
     if SHARD[0]==0: report(miss)
     if miss: sys.exit("モデルに無い名前: "+", ".join(miss))
+    SEE={}
     for i,(d,shot) in enumerate(todo):
         t=time.time(); p=f"{OUT}/{d}/{shot}.png"
         if os.path.exists(p): continue
         sc,used,day,slot,act=scene_of(d,shot); setup(sc,day)
         if slot and sc["res"]: fidget(sc,f"{d}/{slot}/{act}")
+        if sc["res"] and "_x_" in shot: SEE[f"{d}/{shot}"]=seen(S.camera)
         S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True)
+    json.dump(SEE,open(f"{OUT}/seen-{SHARD[0]}.json","w"),ensure_ascii=False)

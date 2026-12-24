@@ -2,13 +2,20 @@
 import sys,os,json,glob,shutil,subprocess,datetime
 raw,plan,dst,rev=sys.argv[1:5]; P=json.load(open(plan)); os.makedirs(dst,exist_ok=True); here=os.path.dirname(os.path.abspath(__file__))
 ix=os.path.join(dst,"index.json"); I=json.load(open(ix)) if os.path.exists(ix) else {"days":{}}
-need={}
+need={}; SEE={}
+for f in glob.glob(f"{raw}/seen-*.json"): SEE.update(json.load(open(f)))
 for d,n in P["shots"]: need.setdefault(d,set()).add(n)
 for d,names in need.items():
     got={os.path.basename(f)[:-4] for f in glob.glob(f"{raw}/{d}/*.png")}
     if not got: print(d,"写真なし"); continue
     path=f"{d}-{rev}"; subprocess.run([sys.executable,os.path.join(here,"grade.py"),f"{raw}/{d}",os.path.join(dst,path)],check=True)
-    old=I["days"].get(d,{}).get("path"); s=P["days"][d]; I["days"][d]=dict(path=path,frames=sorted(got),sky=s["sky"],ripe=s["ripe"],story=s["story"])
+    before=I["days"].get(d,{}); old=before.get("path"); s=P["days"][d]; vis={n for n in got if SEE.get(f"{d}/{n}")}
+    if s.get("partial") and old and old!=path:   # 足りない分だけ撮った回: 前の写真に足す
+        for n in set(before["frames"])-got:
+            if all(os.path.exists(os.path.join(dst,old,k,n+".jpg")) for k in "ws"):
+                for k in "ws": shutil.copy2(os.path.join(dst,old,k,n+".jpg"),os.path.join(dst,path,k,n+".jpg"))
+                got.add(n); (n in before["vis"] if "vis" in before else "_x_" in n) and vis.add(n)
+    I["days"][d]=dict(path=path,frames=sorted(got),vis=sorted(vis),sky=s["sky"],ripe=s["ripe"],story=s["story"])
     if old and old!=path: shutil.rmtree(os.path.join(dst,old),ignore_errors=True)
     if names-got: print(d,"足りない場面は撮り置きを使う:",len(names-got))
 limit=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)-datetime.timedelta(days=2)).date().isoformat()   # 日本時間で一昨日より前は消す

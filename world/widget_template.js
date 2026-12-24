@@ -69,7 +69,7 @@ const plan = day => {
     t = prev - 1440;
   }
   segs.push([t, "c1", sick ? "sick" : "sleep"]);
-  if (R() < 0.22) { const w = between(H(2), H(4, 30)); if (w > t + 30 && w < wake - 30) segs.push([w, R() < 0.7 ? "c2" : "c4", R() < 0.7 ? "fridge" : "stand"], [w + between(4, 14), "c1", sick ? "sick" : "sleep"]); }   // 夜中にふらっと
+  if (R() < 0.22) { const w = between(H(2), H(4, 30)); if (w > t + 30 && w < wake - 30) { const at = R() < 0.7 ? ["c2", "fridge"] : ["c4", "stand"]; R(); segs.push([w, ...at], [w + between(4, 14), "c1", sick ? "sick" : "sleep"]); } }   // 夜中にふらっと
   const beats = [], beat = (from, to, b) => beats.push({ from: between(from, to), ...b });
   if (story === "job") {
     if (wd === 1) beat(H(9), H(14), { place: "c1", act: "read", len: between(60, 180) });
@@ -156,6 +156,7 @@ const plan = day => {
 const BIRTHDAY = [2, 3];   // 住人の誕生日（2月3日）。夜、小さなケーキ
 const billOn = (day, min) => STORY(day) === "bill" && ((weekdayOf(day) === 1 && min >= H(12)) || [2, 3].includes(weekdayOf(day)) || (weekdayOf(day) === 4 && min < H(10)));   // 督促状がドアに挟まっている
 const segOf = (now, zone) => { const k = clockOf(now, zone), segs = plan(k.day); return segs.reduce((s, x) => (x[0] <= k.min ? x : s), segs[0]); };
+const STARES = new Set(["c1day", "c1lit", "c1dark", "c2day", "c2dark", "c3day", "c3dark", "c4day", "c4lit", "c5day", "c5lit", "c3lit"]);   // カメラを見つめる場面がある、部屋と明かり
 const IDLE = { c1: ["tv", "tea", "window", "corner"], c2: ["sink", "fridge"], c3: ["rail", "sit"], c4: ["home"], c5: ["walk"], c6: ["towel"] };
 const pickFrame = names => names.find(n => FRAMES.has(n));
 const view = (now, zone) => {   // このカメラに今映るもの
@@ -166,7 +167,12 @@ const view = (now, zone) => {   // このカメラに今映るもの
   // 家の明かり: 昼 / 点灯 / テレビやスマホの光だけ / 消灯（赤外線）
   const house = !night ? (wander ? "dark" : "day") : asleep || b0 === "outage" || (place === "c6" && b0 !== "toilet") || wander || place === "out" ? "dark" : place === "c1" && late && (b0 === "tv" || b0 === "phone") ? "glow" : "lit";
   const L = ME === "c3" ? (!night ? "day" : house === "lit" ? "lit" : "dark") : ME === "c5" ? (night ? "lit" : "day") : ME === "c6" ? (place === "c6" ? "lit" : night ? "dark" : "day") : house === "glow" && ME !== "c1" ? "dark" : house;
-  const seen = (f, here) => ({ frame: f, take: here && !f.includes("_stare_") ? f + "~" + Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1) : f.endsWith("_day") ? f + "~" + Math.floor(k.min / 30) * 10 : f, day: k.day, sea: seaFor(k.day), ir: f.endsWith("_dark"), here });
+  const extra = [];
+  const slotOf = Math.floor(k.min / (asleep ? 15 : 3)) * (asleep ? 5 : 1);
+  // 同じ時刻の部屋を 5 台で撮った写真の名前: <カメラ>_x_<住人の居場所>_<行動>_<明かり>~<時間帯>。見えるかどうかは決めつけず、いつでも住人を置いて撮る
+  const beside = () => place === ME || place === "out" || place === "c6" ? null : ME + "_x_" + place + "_" + (STARES.has(place + house) && IDLE[place].includes(b0) && hash(k.day * 72 + Math.floor(k.min / 20) * 7 + place.charCodeAt(1)) < 0.025 ? "stare" : act)
+    + (extra.find(e => e !== "emptyh" && pickFrame([ME + "_" + e + "_" + L])) || "").replace(/^(?=.)/, "+") + "_" + (ME === "c2" && house === "glow" && b0 !== "tv" || ME === "c4" || ME === "c5" || house !== "glow" ? L : "glow") + "~" + slotOf;
+  const seen = (f, here) => ({ frame: f, take: beside() || (here && !f.includes("_stare_") ? f + "~" + slotOf : f.endsWith("_day") ? f + "~" + Math.floor(k.min / 30) * 10 : f), day: k.day, sea: seaFor(k.day), ir: (beside() || f).split("~")[0].endsWith("_dark"), here });
   const shots = (pre, l) => [act, plainOf(act), b0, b0 + "-muf", SUBST[b0]].filter(Boolean).map(a => pre + a + "_" + l);
   if (place === "c6" && (ME === "c2" || ME === "c4")) {   // 浴室にカメラは無い。入浴中は、すりガラスの戸から明かりだけが漏れる
     const f = pickFrame([ME + "_x_c6_bath_" + (!night ? "day" : b0 === "toilet" ? "lit" : "glow")]); if (f) return seen(f, false);
@@ -177,10 +183,8 @@ const view = (now, zone) => {   // このカメラに今映るもの
     const more = L === "glow" || L === "dark" ? ["lit", "day"] : L === "lit" ? ["dark", "day"] : ["lit"];
     const f = (stare && pickFrame([ME + "_stare_" + L])) || (L === "glow" && b0 === "tv" && k.min >= H(1) && k.min < H(4) && pickFrame([ME + "_tv4_glow"])) || pickFrame([L, ...more].flatMap(l => shots(ME + "_", l)));
     if (f) return seen(f, true);
-  } else if (place !== "out") {   // 隣の部屋にいても、入口の向こうに見えることがある
-    const f = pickFrame([act, plainOf(act)].map(a => ME + "_x_" + place + "_" + a + "_" + (house === "glow" ? "glow" : L))); if (f) return seen(f, true);
   }
-  const slot = hash(k.day * 97 + Math.floor(k.min / 20) * 13 + code * 5), extra = [];   // 無人のときにだけ起きる、まれなこと
+  const slot = hash(k.day * 97 + Math.floor(k.min / 20) * 13 + code * 5);   // このカメラの前で起きる、まれなこと
   if (ME === "c3" && (k.min >= H(5) || k.min < 30) && hash(k.day * 1440 + k.min) < 0.05) extra.push("train");
   if (ME === "c5" && APPLE(k.day)) { const t0 = H(21, 40) + Math.floor(hash(k.day * 3 + 8) * 110); if (k.min >= t0 && k.min < t0 + 4) extra.push("apple"); }
   if (ME === "c5" && slot < 0.012) extra.push("cat");
@@ -188,14 +192,18 @@ const view = (now, zone) => {   // このカメラに今映るもの
   if (ME === "c5" && billOn(k.day, k.min)) extra.push("notice"); else if (ME === "c5" && hash(k.day * 19 + 3) < 0.08 && k.min >= H(13) && k.min < H(17)) extra.push("parcel");
   if (ME === "c4" && STORY(k.day) === "job" && ((wd === 6 && k.min >= H(15)) || (wd === 0 && k.min < H(9)))) extra.push("tiebag");
   if (ME === "c1" && place === "c3") extra.push("emptyh");   // 半纏を着て出ているので、壁に無い
+  if (place !== ME && place !== "out") {   // 隣の部屋にいる住人。撮り置きの写真を選ぶときは、見えるとわかっている場面だけ
+    const f = pickFrame([act, plainOf(act)].map(a => ME + "_x_" + place + "_" + a + "_" + (house === "glow" ? "glow" : L))); if (f) return seen(f, true);
+  }
   return seen(pickFrame([...extra, "empty"].map(a => ME + "_" + a + "_" + L)) || ME + "_empty_day", false);
 };
 
 // 日替わりの写真には「場面~時間帯」という名前の、数分ごとに仕草の違う写真がある（起きているとき 3 分、寝ているとき 15 分）
 const isoOf = day => new Date(day * DAY).toISOString().slice(0, 10);
 const NOSTOCK = new Set(__NEW__);   // 撮り置きの無い場面（日替わりの写真だけにある）
-const srcOf = (ctx, v, kind) => { const d = ctx.state.days?.[isoOf(v.day)]; const n = d && [v.take, v.frame].find(x => d.f.includes(x)); return n ? DAYS + d.p + "/" + kind + "/" + n + ".jpg" : ASSETS + kind + "/" + v.sea + (NOSTOCK.has(v.frame) ? ME + "_empty_" + v.frame.split("_").pop().replace("glow", "dark") : v.frame) + ".jpg"; };
-const pic = (ctx, v, w, h, square) => Image(srcOf(ctx, v, square ? "s" : "w"), { mode: "fill", width: w, height: h, media: true, label: "CAM" + CAM + " の映像、" + (v.here ? "住人がいる" : "無人") });
+const dayOf = (ctx, v) => ctx.state.days?.[isoOf(v.day)], has = (d, n) => !d ? 0 : d.f.includes(" " + n + "* ") ? 2 : d.f.includes(" " + n + " ") ? 1 : 0;
+const srcOf = (ctx, v, kind) => { const d = dayOf(ctx, v), n = [v.take, v.frame].find(x => has(d, x.slice(3))); return n ? DAYS + d.p + "/" + kind + "/" + n + ".jpg" : ASSETS + kind + "/" + v.sea + (NOSTOCK.has(v.frame) ? ME + "_empty_" + v.frame.split("_").pop().replace("glow", "dark") : v.frame) + ".jpg"; };
+const pic = (ctx, v, w, h, square) => Image(srcOf(ctx, v, square ? "s" : "w"), { mode: "fill", width: w, height: h, media: true, label: "CAM" + CAM + " の映像、" + ((v.take.includes("_x_") && has(dayOf(ctx, v), v.take.slice(3)) || (v.here ? 2 : 1)) === 2 ? "住人がいる" : "無人") });
 const history = (ctx, n) => {   // 動体検知の録画: 住人が映った場面だけ、新しい順にさかのぼって n 本
   const k = clockOf(ctx.now, ctx.timeZone), base = ctx.now - (k.min * 60 + k.sec) * 1000 - (ctx.now % 1000), cur = view(ctx.now, ctx.timeZone), seen = [];
   for (let d = 0; d >= -20 && seen.length < n; d--) { const segs = plan(k.day + d);
@@ -230,14 +238,14 @@ widget = {
   initialState: { days: {}, show: 0, rec: 0 },
   async load(ctx) {   // 今日と明日の写真があるかを見る。取れないときは撮り置きの写真で続く
     try { const r = await fetch(DAYS + "index.json"); if (!r.ok) return;
-      const all = await r.json(), days = {}; for (const [d, x] of Object.entries(all.days)) days[d] = { p: x.path, f: x.frames.filter(n => n.startsWith(ME + "_")) };
+      const all = await r.json(), days = {}; for (const [d, x] of Object.entries(all.days)) if (Math.abs(Date.parse(d) / DAY - clockOf(ctx.now, ctx.timeZone).day) < 1.5) days[d] = { p: x.path, f: " " + x.frames.filter(n => n.startsWith(ME + "_")).map(n => n.slice(3) + ((x.vis ? x.vis.includes(n) : n.includes("_x_")) ? "*" : "")).join(" ") + " " };
       ctx.state.days = days; } catch (e) { console.log("days", String(e)); }
   },
   refreshMinutes: 15,
   timeline(ctx) {   // 1 分ごと: 焼き込みの時計と場面の切り替わり
     const k = clockOf(ctx.now, ctx.timeZone), next = ctx.now - k.sec * 1000 - (ctx.now % 1000) + 60000 + 500;
     // ホーム画面は 1 時間分の写真をまとめて抱えるので、多いと灰色になる。最初の 15 分は細かく、その先は場面が変わるときを中心にして、全部で 9 枚までにする
-    const kind = v => v.frame.replace(/\d+(?=[_-])/g, ""), url = v => srcOf(ctx, v, "w"), first = view(ctx.now, ctx.timeZone), held = new Set([url(first)]);
+    const kind = v => { const b = v.take.split("~")[0], h = b.includes("_x_") ? has(dayOf(ctx, v), v.take.slice(3)) : 0; return (h === 2 ? b : h === 1 ? ME + "_empty" + (b.match(/\+[a-z]+/) || [""])[0] + "_" + b.split("_").pop() : v.frame).replace(/\d+(?=[_+-])/g, ""); }, url = v => srcOf(ctx, v, "w"), first = view(ctx.now, ctx.timeZone), held = new Set([url(first)]);
     let show = ctx.now, last = first, since = 0; const out = [];
     for (let i = 0; i < 60; i++) { const t = next + i * 60000, v = view(t, ctx.timeZone), u = url(v), moved = kind(v) !== kind(last);
       if (held.has(u) ? moved || i < 15 : held.size < (moved ? 9 : 7) && (moved || (u !== url(last) && (i < 15 || i - since >= 15)))) { held.add(u); show = t; last = v; since = i; }

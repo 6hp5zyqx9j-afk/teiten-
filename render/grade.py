@@ -16,7 +16,7 @@ def jpeg_crush(img, q):
     ok, enc = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, q]); return cv2.imdecode(enc, cv2.IMREAD_COLOR)
 rng = np.random.default_rng(5)
 for f in sorted(glob.glob(SRC + "/*.png")):
-    n = os.path.basename(f)[:-4]; light = n.rsplit("_", 1)[1]
+    n = os.path.basename(f)[:-4]; light = n.split("~")[0].rsplit("_", 1)[1]
     raw = cv2.imread(f)
     a = raw.astype(np.float32)
     a = cv2.remap(a, MAPX, MAPY, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
