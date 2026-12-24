@@ -14,9 +14,10 @@ def fix():
         done.append("車に刺さる外灯")
     pit=D.objects.get("冬至｜ごみ置場")
     if pit and box(pit)[0][1]>-8.3:   # 道の真ん中のごみ置場を、塀ぎわへ
-        for o in D.objects:
-            if o.name.startswith(("冬至｜ごみ置場","冬至｜結んだごみ袋","冬至｜網の","冬至｜袋")) and o.parent is None:
-                a,b=box(o)
-                if -8.2<a[1] and b[1]<-6.4: o.location.y-=.95
+        lo,hi=box(pit)
+        for o in list(D.collections["外｜道と駐車場"].all_objects):   # 台、袋、網をまとめて
+            if o.parent or o.type=="LIGHT": continue
+            a,b=box(o)
+            if a[0]>lo[0]-.3 and b[0]<hi[0]+.3 and a[1]>lo[1]-.3 and b[1]<hi[1]+.3: o.location.y-=.95
         done.append("ごみ置場")
     bpy.context.view_layer.update(); print("done 街の直し:",done,flush=True)
