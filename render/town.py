@@ -12,6 +12,13 @@ def fix():
     if any(o.name.startswith("冬至｜外灯柱") and box(o)[0][1]>-8.4 for o in lamp):   # 車を突き抜ける外灯。もとからある街灯だけにする
         for o in lamp: D.objects.remove(o,do_unlink=True)
         done.append("車に刺さる外灯")
+    o,q=D.objects.get("間仕切り"),D.objects.get("腰壁.003")   # 2 枚の壁の面がぴったり重なり、黒い筋に写る
+    if o and q and abs(box(o)[1][1]-box(q)[1][1])<.002:
+        o.data=o.data.copy(); I=o.matrix_world.inverted(); top=box(o)[1][1]
+        for v in o.data.vertices:
+            w=o.matrix_world@v.co
+            if w.y>top-.01: w.y-=.004; v.co=I@w
+        done.append("重なった壁")
     pit=D.objects.get("冬至｜ごみ置場")
     if pit and box(pit)[0][1]>-8.3:   # 道の真ん中のごみ置場を、塀ぎわへ
         lo,hi=box(pit)
