@@ -1,6 +1,6 @@
 """向かいの家の暮らし。窓ごとに住人が決まっていて、カーテン、洗濯物、布団、暗い日の灯りが、日付と時刻と天気で変わる"""
 import bpy,math,random
-D=bpy.data; UNITS=[(x,f) for x in(-10,-7,-4,-1,2,5,8) for f in(0,1,2)]; C=None; M={}
+D=bpy.data; UNITS=[(x,f) for x in(-10,-7,-4,-1,2,5,8) for f in(0,1)]; C=None; M={}
 RAIL=lambda x,f: ((x+10)//3+f)%2==1   # 手すりのある窓
 def mat(n,col,emit=0,rough=.9,coat=0):
     if n in M: return M[n]

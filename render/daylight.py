@@ -1,7 +1,7 @@
 """昼の光: 時刻、季節、天気で、太陽の向きと高さ、色、明るさを変える。モデルの昼の明かり（LIGHTS_DAY）を晴れた昼として扱い、そこからの差だけを付ける"""
 import bpy,math,datetime,mathutils,os,across
 BEAM=float(os.environ.get("BEAM","15"))
-D=bpy.data; BASE={}
+D=bpy.data; BASE={}; EAST=-1   # 夕方の太陽が、棚のある壁の反対側（+x）に来る
 SUNS=("Sun",); FAR=("線路の直射",); WARM=("対岸の照り返し","襖からの返り","台所の返り","土間の返り","枕元の返り")
 mix=lambda a,b,t:[x+(y-x)*t for x,y in zip(a,b)]; clip=lambda x,a=0.,b=1.: max(a,min(b,x))
 def keep():
@@ -9,25 +9,39 @@ def keep():
     for o in D.objects:   # 窓ガラスが日差しの影を作ってしまうので、ガラスだけ影を落とさない
         if o.type=="MESH" and o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name.startswith("窓ガラス"): o.visible_shadow=False
     L=[o for o in c.all_objects if o.type=="LIGHT"] if c else []; print("done 昼の明かり",[(o.name,round(o.data.energy,1)) for o in L],"明かり以外",[o.name for o in c.all_objects if o.type!="LIGHT"] if c else None)
-    link()
+    two_floors(); link()
     for o in L: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
+ROOF=2.62
+def two_floors():
+    """向かいの建物を 2 階建てにする。3 階の窓や手すりを外し、外壁を切り下げて、屋上のふちと給水タンクを載せる"""
+    n=0
+    for o in list(D.objects):
+        if o.type not in("MESH","CURVE") or (o.type=="MESH" and not o.data.vertices): continue
+        b=[o.matrix_world@mathutils.Vector(v) for v in o.bound_box]; y0,y1,z0,z1=min(v.y for v in b),max(v.y for v in b),min(v.z for v in b),max(v.z for v in b)
+        if y0<9.8 or y1>14: continue
+        if z0>2.4: D.objects.remove(o,do_unlink=True); n+=1
+        elif z1>ROOF and o.type=="MESH":
+            I=o.matrix_world.inverted(); o.data=o.data.copy()
+            for v in o.data.vertices:
+                w=o.matrix_world@v.co
+                if w.z>ROOF: w.z=ROOF; v.co=I@w
+    wall=D.materials.get("モルタル雨垂れ"); metal=D.materials.get("赤錆"); L=D.collections["EXTERIOR"]
+    def box(name,lo,hi,m):
+        me=D.meshes.new(name); me.from_pydata([(x,y,z) for x in(lo[0],hi[0]) for y in(lo[1],hi[1]) for z in(lo[2],hi[2])],[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); m and me.materials.append(m); o=D.objects.new(name,me); L.objects.link(o); return o
+    box("向かい屋上｜ふち",(-15.1,10.62,ROOF-.16),(15.1,11.3,ROOF+.10),wall); box("向かい屋上｜階段室",(-8.6,11.6,ROOF),(-6.2,13.4,ROOF+1.7),wall); box("向かい屋上｜給水タンク",(4.3,11.7,ROOF+.35),(5.8,12.9,ROOF+1.55),wall)
+    for x in(-13,-4.9,-.6,2.7,7.6,12): box("向かい屋上｜柵",(x,10.7,ROOF),(x+.04,10.74,ROOF+.75),metal)
+    for z in(.4,.72): box("向かい屋上｜柵",(-15,10.705,ROOF+z),(15,10.735,ROOF+z+.035),metal)
+    print("done 向かいを2階建てに:",n,"個を外した",flush=True)
 def link():
-    """太陽は 1 つ。向かいの建物は北向きの面なので日が当たらず、影は「向かいの影」という見えない板が代わりに落とす（本物の高さのままだと、冬は部屋に日が入らない）"""
-    sun=D.objects.get("Sun"); L=D.collections["LIGHTS_DAY"]
-    if not sun: return
-    far=D.collections.new("日の当たらない側")
-    for o in D.objects:
-        if o.type!="MESH" or not o.data.vertices: continue
-        ys=[(o.matrix_world@mathutils.Vector(b)).y for b in o.bound_box]
-        if min(ys)>9.8 and max(ys)<14: far.objects.link(o)
-    sun.light_linking.receiver_collection=far; sun.light_linking.blocker_collection=far
-    for c in far.collection_objects: c.light_linking.link_state="EXCLUDE"
-    # 屋根の線。高さは「地面のどこまで影が届くか」で持っておき、太陽の高さに合わせて縦に伸び縮みさせる
-    roof=[(x,y-1.5) for x,y in((-60,6.3),(-9.5,6.3),(-9.5,6.9),(-7.4,6.9),(-7.4,6.3),(-1.9,6.3),(-1.9,5.4),(.9,5.4),(.9,6.1),(3.2,6.1),(3.2,7.1),(4.9,7.1),(4.9,6.1),(9,6.1),(9,5.5),(13,5.5),(13,6.4),(60,6.4))]
-    m=D.meshes.new("向かいの影"); v=[(x,0,-9) for x,_ in roof]+[(x,0,z) for x,z in roof]; n=len(roof); m.from_pydata(v,[],[(k,k+1,n+k+1,n+k) for k in range(n-1)])
-    o=D.objects.new("向かいの影",m); L.objects.link(o); o.location=(0,11.4,-3); o.visible_camera=o.visible_diffuse=o.visible_glossy=o.visible_transmission=o.visible_volume_scatter=False
+    """太陽は 1 つ。本当の高さと向きで差し、向かいの 2 階建ての影も本当の形で落ちる"""
+    sun=D.objects.get("Sun")
+    if sun:   # 窓ガラスは影を落とさないまま。家の中だけにある昼の明かりは触らない
+        sun.data.use_shadow=True
 def sunset(iso):   # ウィジェットの sun() と同じ式
     d=datetime.date.fromisoformat(iso); n=d.timetuple().tm_yday-1; c=math.cos(2*math.pi*(n-172)/365); return round((5.55-1.2*c)*60),round((17.75+1.2*c)*60),n
+def sunpos(n,H):   # H: 南中からの時角（度）。y が南、x が西
+    d=math.radians(23.44*math.cos(2*math.pi*(n-172)/365)); f=math.radians(35.68); H=math.radians(H)
+    return mathutils.Vector((-math.cos(d)*math.sin(H)*EAST,math.sin(f)*math.cos(d)*math.cos(H)-math.cos(f)*math.sin(d),max(.02,math.sin(f)*math.sin(d)+math.cos(f)*math.cos(d)*math.cos(H)))).normalized()
 def apply(iso,minute,cloud,sky,cam="CAM01"):
     """minute が None なら真昼。返り値は、部屋の明かりをつけたくなる暗さかどうか"""
     cloud=max(cloud or 0,{"雨":1,"台風":1,"雪":.95}.get(sky,0))   # 雨や雪の日は、予報の雲量が少なくても日は差さない
@@ -44,13 +58,12 @@ def apply(iso,minute,cloud,sky,cam="CAM01"):
             if k in SUNS: o.rotation_euler=(math.radians(90-min(el,52)),0,math.pi-az)
         else:
             o.data.energy=e*F*(1+.35*gold if k in WARM else 1); col=mix(c,(.83,.88,.94),cloud*.8); o.data.color=mix(mix(col,(1,.60,.33),min(1,gold*(1.05 if k in WARM else .62))),(.50,.62,1),dusk*(.10 if k in WARM else .38)*(1-.5*gold))
-    o=D.objects.get("Sun"); w=D.objects.get("向かいの影")
-    if o and w and cam in("CAM01","CAM02","CAM03"):   # 部屋、ベランダ、線路に、同じ太陽が同じ向きで差す
-        e2=math.radians(clip(el,9,50)); a2=math.radians(48*h); q=mathutils.Vector((math.sin(a2)*math.cos(e2),math.cos(a2)*math.cos(e2),math.sin(e2)))
-        o.rotation_euler=q.to_track_quat("Z","Y").to_euler(); o.data.angle=math.radians(.9); o.data.energy=BEAM*(1-cloud)**2*(.35+.65*bright)*(1 if minute is not None else .6); o.data.color=mix((1,.90,.74),(1,.40,.12),gold)
-        w.scale.z=math.tan(e2)/math.cos(a2); w.location.z=-3+.7*h*h*w.scale.z; clear=(1-cloud)**2
-        for n,k in(("線路の直射",.08),("対岸の照り返し",.42),("線路側の空",.42)):
-            if n in BASE: D.objects[n].data.energy*=1+(k-1)*clear
+    o=D.objects.get("Sun"); clear=0
+    if o and cam in("CAM01","CAM02","CAM03"):   # 部屋、ベランダ、線路に、同じ太陽が本当の向きで差す（東京の緯度。窓は南向き）
+        q=sunpos(n,(t-noon)/4); o.rotation_euler=q.to_track_quat("Z","Y").to_euler(); o.data.angle=math.radians(.6); clear=(1-cloud)**2
+        o.data.energy=BEAM*clear*(.35+.65*bright)*(1 if minute is not None else .6); o.data.color=mix((1,.90,.74),(1,.40,.12),gold)
+        for k2,v in(("線路の直射",.08),("対岸の照り返し",.42),("線路側の空",.42)):
+            if k2 in BASE: D.objects[k2].data.energy*=1+(v-1)*clear
     across.apply(iso,minute,sky,cloud,dusk)
     bg=S.world.node_tree.nodes["Background"]; bg.inputs[1].default_value=.38*F
     S.view_settings.exposure=-math.log2(max(F,.12))*.20   # 監視カメラの自動露出ぶん
