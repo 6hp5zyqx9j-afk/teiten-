@@ -21,6 +21,19 @@ for o in D.objects: o.hide_viewport=o.hide_viewport and o.hide_render
 # 201号室から見えない場所（WORLD_202 など）は同じファイルに入っていてよい。撮影では外して軽くする
 def drop_world():
     ws=[c for c in D.collections if c.name.startswith("WORLD_")]
+    # 建物そのもの（屋根、1 階と隣の壁、階段、道）は残す。無いと 201 号室が宙に浮いて、下や横から日が抜ける。中の暮らしと、離れた場所の家は外す
+    body=[c for w in ws if w.name!="WORLD_実家" for c in w.children if c.name.startswith(("外｜建物","外｜鉄階段","外｜道")) or c.name.endswith(("｜建具","｜天井"))]
+    if body:
+        B=D.collections.new("建物まわり"); S.collection.children.link(B)
+        for c in body:
+            for w in ws:
+                if c.name in w.children: w.children.unlink(c)
+            B.children.link(c); c.hide_render=c.hide_viewport=False
+        def show(l,inside=False):
+            inside=inside or l.collection==B
+            if inside: l.exclude=False; l.hide_viewport=False
+            [show(x,inside) for x in l.children]
+        show(bpy.context.view_layer.layer_collection); print("done 建物まわり:",[(c.name,len(c.all_objects)) for c in body],flush=True)
     inside={o for c in ws for o in c.all_objects}; keep={o for c in D.collections if not c.name.startswith("WORLD_") and not any(c in set(w.children_recursive) for w in ws) for o in c.objects}|set(S.collection.objects)
     for o in inside-keep: D.objects.remove(o,do_unlink=True)
     for c in ws:

@@ -66,7 +66,7 @@ def apply(iso,minute,cloud,sky,cam="CAM01"):
         else:
             o.data.energy=e*F*(1+.35*gold if k in WARM else 1); col=mix(c,(.83,.88,.94),cloud*.8); o.data.color=mix(mix(col,(1,.60,.33),min(1,gold*(1.05 if k in WARM else .62))),(.50,.62,1),dusk*(.10 if k in WARM else .38)*(1-.5*gold))
     o=D.objects.get("Sun"); clear=0
-    if o and cam in("CAM01","CAM02","CAM03"):   # 部屋、ベランダ、線路に、同じ太陽が本当の向きで差す（東京の緯度。窓は南向き）
+    if o:   # 部屋、ベランダ、線路、外廊下、道に、同じ太陽が本当の向きで差す（東京の緯度。窓は南向き）
         q=sunpos(n,(t-noon)/4); o.rotation_euler=q.to_track_quat("Z","Y").to_euler(); o.data.angle=math.radians(.6); clear=(1-cloud)**2
         o.data.energy=BEAM*clear*(.35+.65*bright)*(1 if minute is not None else .6); o.data.color=mix((1,.90,.74),(1,.40,.12),gold)
         for k2,v in(("線路の直射",.08),("対岸の照り返し",.42),("線路側の空",.42)):
