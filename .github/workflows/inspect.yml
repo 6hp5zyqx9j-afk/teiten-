@@ -16,3 +16,8 @@ jobs:
         run: python render/fetch_model.py model
       - env: { NAMES: "${{ inputs.names }}" }
         run: python render/inspect_model.py model $NAMES | grep INFO
+      - if: inputs.names == 'look'
+        run: python render/look.py raw model | grep INFO
+      - uses: actions/upload-artifact@v4
+        if: inputs.names == 'look'
+        with: { name: look, path: raw, retention-days: 1 }
