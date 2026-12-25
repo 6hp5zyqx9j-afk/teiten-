@@ -379,5 +379,9 @@ def fit():
             if r: done.append(r)
         except Exception as e:   # 1 つ失敗しても、撮影は止めない
             import traceback; bad.append(f"{f.__name__}: {type(e).__name__} {e} {traceback.extract_tb(e.__traceback__)[-1].lineno}")
+    for c,ks in(("家具_テレビ",("地上波の受信機",)),("FURNITURE",("やかん","歯みがき","歯ブラシ","石けん","替えの巻紙","洗面器","風呂の腰掛け","便所の刷毛","洗濯機"))):   # 建物の設備ではなく、住人の持ち物
+        t=D.collections.get(c)
+        for o in list(coll().objects) if t else []:
+            if o.name.startswith(tuple("設備｜"+k for k in ks)) and "蛇口" not in o.name: coll().objects.unlink(o); t.objects.link(o)
     back(); print("INFO done 設備:",len(coll().all_objects),done,flush=True)
     if bad: print("Error 設備で飛ばしたもの:",bad,flush=True)
