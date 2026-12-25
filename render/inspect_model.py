@@ -26,6 +26,13 @@ for f in("Apartment_201.blend","Resident.blend"):
                 if not ok: print("INFO ray",n,"何もない"); break
                 print("INFO ray",n,ob.name,[round(x,2) for x in h],[c.name for c in ob.users_collection],[q.material.name for q in ob.material_slots if q.material][:1],"撮影で隠す" if ob.hide_render else "",[round(x,3) for x in ob.dimensions]); o=h+d*.002
             continue
+        if n.startswith("near:"):   # near:x:y:z:半径  その近くに中心がある物
+            _,x,y,z,r=n.split(":"); c=Vector((float(x),float(y),float(z)))
+            for o in bpy.data.objects:
+                if o.type not in("MESH","CURVE","FONT","LIGHT"): continue
+                p=[o.matrix_world@Vector(b) for b in o.bound_box]; lo=Vector([min(q[i] for q in p) for i in range(3)]); hi=Vector([max(q[i] for q in p) for i in range(3)])
+                if ((lo+hi)/2-c).length<float(r): print("INFO 近く",n,o.name,o.type,[round(v,3) for v in lo],[round(v,3) for v in hi],[k.name for k in o.users_collection],[m.name for m in o.data.materials if m] if hasattr(o.data,"materials") else "")
+            continue
         if n[0]=="~":   # 名前の一部で物を探す
             for o in bpy.data.objects:
                 if n[1:] in o.name: print("INFO 物",o.name,o.type,[c.name for c in o.users_collection],"親",o.parent and o.parent.name,"原点",[round(x,3) for x in o.matrix_world.translation],"大きさ",[round(x,3) for x in o.dimensions],"rot",[round(x,2) for x in o.matrix_world.to_euler()],"driver",bool(o.animation_data))
