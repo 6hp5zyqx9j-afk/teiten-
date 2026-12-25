@@ -78,12 +78,13 @@ def lamp():
     if "NIGHT_CITY" not in D.collections: return
     vis("NIGHT_CITY",True); bpy.context.view_layer.update()   # 隠れたままだと位置が計算されない
     mid=lambda o: sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8
-    c=next((mid(o) for o in D.collections["NIGHT_CITY"].all_objects if o.name.startswith("灯柱") and abs(mid(o).x+3)<.08 and abs(mid(o).y+8)<.08),None)
-    if c is None: return
-    near=[o for o in D.collections["NIGHT_CITY"].all_objects if ((sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8 if o.type=="MESH" else o.matrix_world.translation)-c).xy.length<.35]
-    for o in near:
-        if o.parent not in near: o.matrix_world=mathutils.Matrix.Translation((-2.05,0,0))@o.matrix_world
-    print("街灯をずらした:",[o.name for o in near],flush=True)
+    for x,dx in((-3,-2.05),(4,-.55)):   # 道の中ほどに立っていたので、塀ぎわへも寄せる
+        c=next((mid(o) for o in D.collections["NIGHT_CITY"].all_objects if o.name.startswith("灯柱") and abs(mid(o).x-x)<.08 and abs(mid(o).y+8)<.08),None)
+        if c is None: continue
+        near=[o for o in D.collections["NIGHT_CITY"].all_objects if ((sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8 if o.type=="MESH" else o.matrix_world.translation)-c).xy.length<.35]
+        for o in near:
+            if o.parent not in near: o.matrix_world=mathutils.Matrix.Translation((dx,-.6,0))@o.matrix_world
+        print("街灯をずらした:",[o.name for o in near],flush=True)
 bpy.context.view_layer.update(); lamp()
 def posts():
     """街灯の柱と灯具が「夜の明かり」と一緒に昼は消えていたので、昼も立っているようにする。昼は明かりだけ消す"""

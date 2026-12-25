@@ -59,7 +59,7 @@ def face(n,at,nor,w,h,img,c=None,rough=.6,alpha=False,color=None):
     k="絵｜"+img
     if k not in MATS:
         m=D.materials.new("設備｜"+k); m.use_nodes=True; T=m.node_tree; b=next(x for x in T.nodes if x.type=="BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value=rough; t=T.nodes.new("ShaderNodeTexImage"); t.image=D.images.load(os.path.join(HERE,"assets",img))
-        if alpha: t.image.colorspace_settings.name="Non-Color"; b.inputs["Base Color"].default_value=(*color,1); T.links.new(t.outputs["Color"],b.inputs["Alpha"])
+        if alpha: t.image.colorspace_settings.name="Non-Color"; b.inputs["Base Color"].default_value=(*color,1); q=T.nodes.new("ShaderNodeMath"); q.operation="MULTIPLY"; q.inputs[1].default_value=.34; T.links.new(t.outputs["Color"],q.inputs[0]); T.links.new(q.outputs[0],b.inputs["Alpha"])
         else: T.links.new(t.outputs["Color"],b.inputs["Base Color"])
         MATS[k]=m
     return put(n,me,MATS[k],c)
@@ -112,7 +112,7 @@ def lampbody():
 def stains():
     o=[o for o in D.objects if base(o)=="手ずれ" and o.type=="MESH"]
     if len(o)<6: return
-    drop(o); face("壁の手ずれ",(.0016,2.27,.55),(1,0,0),.62,.27,"fit_yogore.png",alpha=True,color=(.16,.11,.06),rough=.9); return "壁の手ずれの輪"
+    drop(o); face("壁の手ずれ",(.0016,2.27,.55),(1,0,0),.62,.27,"fit_yogore.png",alpha=True,color=(.20,.14,.075),rough=.9); return "壁の手ずれの輪"
 def walls():
     """居間の北の壁だけ白い塗装だったので、ほかの三方と同じ砂壁に"""
     s=D.objects.get("砂壁") or D.objects.get("垂壁"); done=0
@@ -174,7 +174,7 @@ def kettle():
     if any("やかん" in o.name and "焼け" not in o.name for o in D.objects): return
     g=next((o for o in D.objects if base(o)=="火口" and box(o)[0].y<-.6 and box(o)[0].z>.8),None)
     if not g: return
-    lo,hi=box(g); x,y=(lo.x+hi.x)/2,(lo.y+hi.y)/2; z=.934; a=mat("アルマイトのやかん",(.62,.46,.20),.33,.85,.22); k=mat("黒いベークライト",(.045,.04,.035),.35)
+    lo,hi=box(g); x,y=(lo.x+hi.x)/2,(lo.y+hi.y)/2; z=.934; a=mat("アルマイトのやかん",(.46,.36,.20),.46,.75,.35); k=mat("黒いベークライト",(.045,.04,.035),.35)
     lathe("やかん｜胴",[(.070,0),(.084,.006),(.092,.028),(.090,.058),(.074,.090),(.050,.106),(.046,.110)],(x,y,z),a,seg=40); lathe("やかん｜ふた",[(.050,.108),(.047,.114),(.030,.122),(.008,.126),(.006,.132)],(x,y,z),a,seg=36); lathe("やかん｜つまみ",[(.006,.130),(.013,.138),(.013,.146),(.004,.150)],(x,y,z),k)
     for r0,p,q in((.017,(.060,.036),(.115,.074)),(.012,(.113,.072),(.140,.112))): u=Vector((.55,-.835,0)); rod("やかん｜注ぎ口",Vector((x,y,z))+u*p[0]+Vector((0,0,p[1])),Vector((x,y,z))+u*q[0]+Vector((0,0,q[1])),r0,a)
     u=Vector((.55,-.835,0)); P=[(-.078,.086),(-.080,.13),(-.066,.178),(-.034,.200),(.034,.200),(.066,.178),(.080,.13),(.078,.086)]; tube("やかん｜つる",[Vector((x,y,z))+u*s+Vector((0,0,h)) for s,h in P],.0032,a); tube("やかん｜握り",[Vector((x,y,z))+u*s+Vector((0,0,h)) for s,h in((-.040,.1945),(-.02,.1995),(.02,.1995),(.040,.1945))],.0085,k); return "やかん"
@@ -203,9 +203,9 @@ def windows():
     if has("便所の小窓"): return
     x0,x1,z0,z1=2.42,2.71,1.36,1.80; w=[o for o in D.objects if o.type=="MESH" and (base(o)=="玄関壁" or "浴室｜南の壁" in o.name) and box(o)[0].x<x0 and box(o)[1].x>x1 and -.2<box(o)[0].z<.1]
     if not w or not has("浴室｜南の壁"): return
-    for o in w: cut(o,(x0,-4.2,z0),(x1,-3.8,z1))
+    for o in w: cut(o,(x0-.0215,-4.2,z0-.0215),(x1+.0215,-3.8,z1+.0215))
     louver("便所の小窓",x0,x1,z0,z1,-4.055,True); t=.025; f=mat("窓の木枠",(.62,.58,.49),.55)
-    for a,b in(((x0-t,z0-t),(x1+t,z0)),((x0-t,z1),(x1+t,z1+t)),((x0-t,z0),(x0,z1)),((x1,z0),(x1+t,z1))): cube("便所の小窓｜内枠",(a[0],-4.03,a[1]),(b[0],-3.914,b[1]),f,.002)
+    for a,b in(((x0-t,z0-t),(x1+t,z0)),((x0-t,z1),(x1+t,z1+t)),((x0-t,z0),(x0,z1)),((x1,z0),(x1+t,z1))): cube("便所の小窓｜内枠",(a[0],-4.046,a[1]),(b[0],-3.914,b[1]),f,.002)
     for n,dx,dz,y in(("202",-3.6,0,-4.07),("101",0,-3,-4.077),("102",-3.6,-3,-4.077),("大家",3.6,-3,-4.077)): louver(f"便所の小窓・{n}",x0+dx,x1+dx,z0+dz,z1+dz,y,False)
     return "便所の小窓"
 def bath():
@@ -223,7 +223,7 @@ def bath():
 # ---- ベランダ
 def washer():
     if has("洗濯機"): return
-    w=mat("洗濯機の白",(.70,.69,.64),.38,0,.16); g=mat("洗濯機の灰",(.30,.33,.35),.4); k=mat("暗いすき間",(.03,.03,.028),.8,0,0); f=-.018; x0,x1,y0,y1=.095,.635,2.895,3.405
+    w=mat("洗濯機の白",(.55,.54,.49),.40,0,.20); g=mat("洗濯機の灰",(.30,.33,.35),.4); k=mat("暗いすき間",(.03,.03,.028),.8,0,0); f=-.018; x0,x1,y0,y1=.095,.635,2.895,3.405
     cube("洗濯機｜胴",(x0,y0,f+.035),(x1,y1,f+.86),w,.022,seg=4); cube("洗濯機｜台",(x0+.02,y0+.02,f+.012),(x1-.02,y1-.02,f+.05),g,.006); [lathe("洗濯機｜足",[(.022,0),(.022,.014)],(x,y,f),k) for x in(x0+.06,x1-.06) for y in(y0+.06,y1-.06)]
     cube("洗濯機｜上枠",(x0-.004,y0-.002,f+.852),(x1+.004,y1+.004,f+.885),w,.012); cube("洗濯機｜操作部",(x0+.004,y0+.002,f+.875),(x1-.004,y0+.125,f+.945),w,.014); cube("洗濯機｜表示",(x0+.06,y0+.1245,f+.895),(x1-.17,y0+.1262,f+.928),g,.001)
     [cube("洗濯機｜釦",(x1-.15+i*.036,y0+.1245,f+.900),(x1-.128+i*.036,y0+.128,f+.922),mat("釦",(.35,.40,.42),.5,0,0),.002) for i in range(4)]; cube("洗濯機｜ふた",(x0+.05,y0+.135,f+.884),(x1-.05,y1-.03,f+.896),mat("ふたの青い樹脂",(.16,.23,.29),.25,0,.08),.006); cube("洗濯機｜ふたの折れ目",(x0+.052,y0+.305,f+.8958),(x1-.052,y0+.309,f+.8965),k); cube("洗濯機｜ふたの手掛け",(x0+.21,y1-.036,f+.893),(x1-.21,y1-.022,f+.903),g,.003)
@@ -239,7 +239,7 @@ def partition():
 # ---- 外廊下と建物の外
 def extinguisher():
     if has("消火器"): return
-    x,y=-.215,-4.165; r=mat("消火器の赤",(.42,.035,.025),.30,0,.15); k=mat("黒いゴム",(.03,.03,.03),.6,0,0); s=mat("くすんだ鋼",(.42,.41,.39),.35,1,.15)
+    x,y=-.215,-4.165; r=mat("消火器の赤",(.33,.028,.022),.34,0,.22); k=mat("黒いゴム",(.03,.03,.03),.6,0,0); s=mat("くすんだ鋼",(.42,.41,.39),.35,1,.15)
     lathe("消火器｜台",[(.088,0),(.088,.012),(.074,.018),(.074,.05),(.070,.05),(.070,.014),(0,.014)],(x,y,.001),mat("消火器の台",(.16,.16,.15),.6),seg=36); lathe("消火器｜胴",[(.058,.016),(.0635,.024),(.0635,.345),(.058,.375),(.040,.400),(.022,.412),(.020,.425)],(x,y,.001),r,seg=36); lathe("消火器｜口金",[(.017,.424),(.017,.452),(.011,.456)],(x,y,.001),s)
     cube("消火器｜下のレバー",(x-.085,y-.010,.449),(x+.020,y+.010,.457),k,.003); o=cube("消火器｜上のレバー",(-.105,-.011,-.004),(.0,.011,.004),k,.003); o.data.transform(Matrix.Translation((x+.016,y,.486))@Matrix.Rotation(-.16,4,"Y")); lathe("消火器｜安全栓",[(.011,-.0015),(.011,.0015)],(x-.012,y-.022,.472),mat("安全栓の黄",(.70,.50,.05),.4,0,0),(0,1,0),seg=18); rod("消火器｜圧力計",(x,y-.012,.44),(x,y-.030,.44),.0145,s)
     tube("消火器｜ホース",[(x+.015,y,.440),(x+.060,y-.004,.452),(x+.090,y-.010,.40),(x+.086,y-.016,.30),(x+.074,y-.014,.19)],.0075,k); rod("消火器｜ノズル",(x+.074,y-.014,.195),(x+.070,y-.013,.125),.0105,k)
@@ -279,7 +279,7 @@ def mailbox():
     B=sorted([o for o in D.objects if base(o)=="冬至｜集合郵便受け"],key=lambda o:(-round(o.matrix_world.translation.z,1),o.matrix_world.translation.x))
     if len(B)!=6 or has("郵便受けの札"): return
     P=[box(o) for o in B]; lo=Vector([min(p[0][i] for p in P) for i in range(3)]); hi=Vector([max(p[1][i] for p in P) for i in range(3)]); m=next((m for m in B[0].data.materials if m),mat("亜鉛の受け金",(.40,.39,.36),.5))
-    cube("郵便受けの枠｜背",(lo.x-.006,hi.y-.006,lo.z-.006),(hi.x+.006,hi.y+.006,hi.z+.006),m); cube("郵便受けの枠｜底",(lo.x-.008,lo.y+.012,lo.z-.010),(hi.x+.008,hi.y,lo.z+.001),m,.002); cube("郵便受けの枠｜中",(lo.x,lo.y+.012,P[3][1].z-.002),(hi.x,hi.y,P[0][0].z+.002),m); [cube("郵便受けの枠｜仕切り",(P[i][1].x-.002,lo.y+.012,lo.z),(P[i+1][0].x+.002,hi.y,hi.z),m) for i in(0,1)]
+    cube("郵便受けの枠｜背",(lo.x-.006,hi.y-.006,lo.z-.006),(hi.x+.006,hi.y+.006,hi.z+.006),m); cube("郵便受けの枠｜底",(lo.x-.008,lo.y+.012,lo.z-.010),(hi.x+.008,hi.y,lo.z+.001),m,.002); cube("郵便受けの枠｜中",(lo.x,lo.y+.004,P[3][1].z-.002),(hi.x,hi.y,P[0][0].z+.002),m); [cube("郵便受けの枠｜仕切り",(P[i][1].x-.002,lo.y+.004,lo.z),(P[i+1][0].x+.002,hi.y,hi.z),m) for i in(0,1)]
     r=cube("郵便受けの雨よけ",(lo.x-.02,lo.y-.045,hi.z+.004),(hi.x+.02,hi.y+.02,hi.z+.010),m,.002); r.data.transform(Matrix.Translation((0,hi.y,hi.z))@Matrix.Rotation(.07,4,"X")@Matrix.Translation((0,-hi.y,-hi.z)))
     for (a,b),n in zip(P,("201","202",None,"101","102","ooya")):
         if n: x=a.x+.085; cube("郵便受けの札入れ",(x-.050,a.y-.0035,a.z+.050),(x+.050,a.y+.001,a.z+.092),mat("くすんだ鋼",(.42,.41,.39),.35,1,.15),.001); face("郵便受けの札",(x,a.y-.0042,a.z+.071),(0,-1,0),.088,.033,f"fit_post_{n}.jpg")
@@ -312,6 +312,13 @@ def wires():
         S=[o for o in D.objects if o.type in("MESH","CURVE") and o.users_collection and o.users_collection[0].name=="EXTERIOR" and base(o) in("電柱","バンド","腕金","碍子","足場釘","番号札") and abs((box(o)[0].x+box(o)[1].x)/2-a)<.35 and box(o)[0].y>y-1.1 and box(o)[1].y<y+1.1]
         for o in S: copy(o,-d,0,0,c); copy(o,2*d,0,0,c)
         for o in [o for o in D.objects if base(o)=="架線" and o.type=="CURVE" and abs(box(o)[0].x-a)<.3 and abs((box(o)[0].y+box(o)[1].y)/2-y)<1.2]: copy(o,-d,0,0,c)
+        top=max(box(o)[1].z for o in P); z=top-.42; X=[a-d,a,b,b+d]; s=mat("赤さびの金具",(.22,.12,.08),.7,.4,.3); w=mat("碍子の白",(.72,.71,.66),.25); k=mat("黒い線",(.03,.03,.03),.6,0,0)   # 柱の上が空だったので、高圧線を渡す
+        for x in X:
+            cube("高圧の腕金",(x-.045,y-.86,z),(x+.045,y+.86,z+.075),s,.004,c); lathe("柱の頭のふた",[(.142,-.05),(.142,.01),(.10,.03),(0,.035)],(x,y,top),mat("柱のふた",(.30,.30,.28),.7),c=c)
+            for q in(-.76,-.42,.76): lathe("高圧の碍子",[(.012,0),(.012,.05),(.050,.06),(.030,.09),(.045,.10),(.022,.13),(.018,.15)],(x,y+q,z+.07),w,c=c,seg=16)
+        for x,x2 in zip(X,X[1:]):
+            for q in(-.76,-.42,.76): tube("高圧線",[(x+(x2-x)*t,y+q,z+.215-.30*4*t*(1-t)) for t in(0,.15,.35,.5,.65,.85,1)],.0062,k,c)
+        if y<0: rod("支線",(X[0]-.10,y,z-.9),(X[0]-2.25,y,-3.0),.0065,mat("控え線",(.40,.40,.38),.4,.9,0),c,8); u=Vector((-2.15,0,-3.0-(z-.9))).normalized(); rod("支線の黄色い覆い",Vector((X[0]-2.25,y,-3.0))-u*.10,Vector((X[0]-2.25,y,-3.0))-u*2.1,.026,mat("支線の黄",(.66,.47,.06),.45),c)
     drop(W); hang=[o for o in D.objects if base(o)=="引込" and o.type=="CURVE" and box(o)[1].x>9]; drop(hang)   # 建物のない所へ伸びていた引込線
     s=mat("赤さびの金具",(.22,.12,.08),.7,.4,.3); w=mat("碍子の白",(.72,.71,.66),.25)
     for o in [o for o in D.objects if base(o)=="変圧器" and o.type=="MESH"]:   # 柱から離れていた変圧器を、腕金と帯で留める
@@ -347,5 +354,5 @@ def fit():
             if r: done.append(r)
         except Exception as e:   # 1 つ失敗しても、撮影は止めない
             import traceback; bad.append(f"{f.__name__}: {type(e).__name__} {e} {traceback.extract_tb(e.__traceback__)[-1].lineno}")
-    print("done 設備:",len(coll().all_objects),done,flush=True)
+    print("INFO done 設備:",len(coll().all_objects),done,flush=True)
     if bad: print("Error 設備で飛ばしたもの:",bad,flush=True)
