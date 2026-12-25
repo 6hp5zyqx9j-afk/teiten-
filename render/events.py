@@ -62,7 +62,7 @@ def build():
 def fireworks(iso,minute,L):
     """7 月最後の土曜の夜。音も花火も見えず、部屋に色だけが届く"""
     o=D.objects.get("設備｜遠い花火")
-    if not o: l=D.lights.new("設備｜遠い花火","AREA"); l.size=1.2; o=D.objects.new(l.name,l); o.location=(1.9,4.35,1.15); o.rotation_euler=(math.radians(112),0,0); bpy.context.scene.collection.objects.link(o)
+    if not o: l=D.lights.new("設備｜遠い花火","AREA"); l.size=1.2; o=D.objects.new(l.name,l); o.location=(1.9,4.35,1.15); o.rotation_euler=(math.radians(-108),0,0); bpy.context.scene.collection.objects.link(o)
     d=datetime.date.fromisoformat(iso); on=d.month==7 and d.weekday()==5 and d.day>24 and L!="day" and minute is not None and 1170<=minute<1245
     R=random.Random(f"花火{iso}/{(minute or 0)//3}"); o.hide_render=not on or R.random()<.25; o.data.color=R.choice(((1,.12,.08),(.10,1,.25),(.15,.35,1),(1,.65,.10),(1,.15,.75))); o.data.energy=R.choice((260,420,600))
 def apply(iso,minute,L):
