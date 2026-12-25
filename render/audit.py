@@ -22,13 +22,29 @@ if SH[0]==0:   # 自動の点検
         b=[o.matrix_world@Vector(v) for v in o.bound_box]; lo=[min(v[i] for v in b) for i in range(3)]; hi=[max(v[i] for v in b) for i in range(3)]
         if lo[0]>-11 and hi[0]<13 and lo[1]>-12 and hi[1]<14: BOX[o.name]=(o,lo,hi)
     print("INFO 数",len(BOX))
+    # 何がどこにあるか（同じ名前はまとめる）
+    def area(c):
+        x,y,z=c
+        if 0<=x<=3.6 and 0<=y<=2.75 and z>-.1: return "居間"
+        if 0<=x<=2.02 and -4<=y<0 and z>-.1: return "台所と玄関"
+        if 2.02<x<=3.6 and -4<=y<0 and z>-.1: return "水回り"
+        if -.1<=x<=3.7 and 2.7<y<=4.2 and z>-.1: return "ベランダ"
+        if y<-3.95 and y>-5.7 and z>-.1: return "外廊下"
+        return "外"
+    G=collections.defaultdict(lambda: collections.defaultdict(list))
+    for k,(o,lo,hi) in BOX.items(): G[area([(l+h)/2 for l,h in zip(lo,hi)])][k.split(".")[0]].append((lo,hi))
+    for a in G:
+        print("INFO 一覧 ##",a,len(G[a]))
+        for k,L in sorted(G[a].items()): print("INFO 一覧",a,k,len(L),[round(x,2) for x in L[0][0]],[round(x,2) for x in L[0][1]])
     # 浮いている物: 表面から 12mm 以内にある相手をたどり、大きな物（壁や床）につながらないもの
     link=collections.defaultdict(set); big=set(); DIRS=[Vector(v) for v in((0,0,-1),(0,0,1),(1,0,0),(-1,0,0),(0,1,0),(0,-1,0))]
+    NEAR={k:v for k,v in BOX.items() if v[1][0]>-7.5 and v[2][0]<8 and v[1][1]>-9.2 and v[2][1]<4.8}; print('INFO 近く',len(NEAR),flush=True); T0=__import__('time').time()
     for k,(o,lo,hi) in BOX.items():
+        if k not in NEAR: big.add(k); continue
         dim=[h-l for l,h in zip(lo,hi)]
         if max(dim)>1.6: big.add(k); continue
         if o.type!="MESH": continue
-        e=o.evaluated_get(dg); m=e.to_mesh(); M=e.matrix_world; vs=list(m.vertices); P=[M@v.co for v in (R.sample(vs,40) if len(vs)>40 else vs)]; lowest=sorted((M@v.co for v in vs),key=lambda p:p.z)[:6]; e.to_mesh_clear()
+        e=o.evaluated_get(dg); m=e.to_mesh(); M=e.matrix_world; vs=list(m.vertices); P=[M@v.co for v in (R.sample(vs,24) if len(vs)>24 else vs)]; lowest=sorted((M@v.co for v in vs),key=lambda p:p.z)[:4]; e.to_mesh_clear()
         for p in P+lowest:
             for q in DIRS:
                 ok,h,_n,_i,ob,_m=S.ray_cast(dg,p-q*.004,q,distance=.016)
@@ -44,10 +60,11 @@ if SH[0]==0:   # 自動の点検
         if k in seen or o.type!="MESH" or max(h-l for l,h in zip(lo,hi))<.012: continue
         c=[(l+h)/2 for l,h in zip(lo,hi)]; ok,h,_n,_i,ob,_m=S.ray_cast(dg,Vector((c[0],c[1],lo[2]-.002)),Vector((0,0,-1)),distance=5)
         print("INFO 浮き",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name,"下まで",round(lo[2]-h.z,3) if ok else None,ob.name if ok else "")
+    print('INFO 浮き調べ',round(__import__('time').time()-T0),'秒',flush=True)
     # 同じ位置で重なる面
     F=collections.defaultdict(list)
-    for k,(o,lo,hi) in BOX.items():
-        if o.type!="MESH" or len(o.data.polygons)>4000: continue
+    for k,(o,lo,hi) in NEAR.items():
+        if o.type!="MESH" or len(o.data.polygons)>500: continue
         M=o.matrix_world; N=M.to_3x3()
         for p in o.data.polygons:
             nn=(N@p.normal).normalized(); ax=max(range(3),key=lambda i:abs(nn[i]))
@@ -56,6 +73,7 @@ if SH[0]==0:   # 自動の点検
             if (r[1]-r[0])*(r[3]-r[2])>.0008: F[(ax,nn[ax]>0,round(q[0][ax]*2500))].append((k,r,q[0][ax]))
     hit={}
     for (ax,s,_),L in F.items():
+        if len(L)>700: continue
         for i,(a,r,z) in enumerate(L):
             for b,t,z2 in L[i+1:]:
                 if a==b: continue
@@ -66,20 +84,6 @@ if SH[0]==0:   # 自動の点検
         if ma!=mb: print("INFO 重面",a,"|",b,round(v[0],4),*v[1:],ma,"|",mb)
     for k,(o,lo,hi) in BOX.items():
         if not o.material_slots or not any(q.material for q in o.material_slots): print("INFO 材質なし",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name)
-    # 何がどこにあるか（同じ名前はまとめる）
-    def area(c):
-        x,y,z=c
-        if 0<=x<=3.6 and 0<=y<=2.75 and z>-.1: return "居間"
-        if 0<=x<=2.02 and -4<=y<0 and z>-.1: return "台所と玄関"
-        if 2.02<x<=3.6 and -4<=y<0 and z>-.1: return "水回り"
-        if -.1<=x<=3.7 and 2.7<y<=4.2 and z>-.1: return "ベランダ"
-        if y<-3.95 and y>-5.7 and z>-.1: return "外廊下"
-        return "外"
-    G=collections.defaultdict(lambda: collections.defaultdict(list))
-    for k,(o,lo,hi) in BOX.items(): G[area([(l+h)/2 for l,h in zip(lo,hi)])][k.split(".")[0]].append((lo,hi))
-    for a in G:
-        print("INFO 一覧 ##",a,len(G[a]))
-        for k,L in sorted(G[a].items()): print("INFO 一覧",a,k,len(L),[round(x,2) for x in L[0][0]],[round(x,2) for x in L[0][1]])
 S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=800,520,100; S.cycles.samples=20; S.render.image_settings.file_format="JPEG"; S.render.image_settings.quality=88
 c=D.objects.new("点検",D.cameras.new("点検")); S.collection.objects.link(c); S.camera=c; c.data.clip_start=.02; c.data.clip_end=300
 l=D.lights.new("手元の明かり","POINT"); l.energy=float(os.environ.get("TORCH","14")); l.shadow_soft_size=.12; t=D.objects.new("手元の明かり",l); S.collection.objects.link(t)
