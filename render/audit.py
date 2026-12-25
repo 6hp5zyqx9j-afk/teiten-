@@ -15,13 +15,15 @@ V={ # 名前: 目の位置, 見る所, 画角
 "corridor":{"c1_door":((1.0,-5.4,1.5),(1.0,-4,1.15),95),"c2_east":((2.6,-4.8,1.55),(-6,-4.8,1.1),70),"c3_west":((-1.5,-4.8,1.55),(6,-4.8,1.0),70),"c4_ceiling":((1,-4.8,.5),(1,-4.86,2.6),100),"c5_202":((-2.2,-5.4,1.5),(-2.2,-4,1.15),95),"c6_landing":((-5.0,-4.8,1.5),(-6.6,-3.0,.2),85)},
 "outside":{"o1_stairs":((-4.6,-6.6,-1.4),(-6.0,-3.4,-.9),80),"o2_posts":((-4.5,-5.35,-1.5),(-4.5,-4.1,-1.75),75),"o3_front":((1,-8.6,-.6),(1,-4,-.2),95),"o4_frontwest":((9.5,-8.2,-1.2),(4,-4,-.6),80),"o5_roof":((-3,-13,8.5),(1,0,2.5),65),"o6_south":((1.8,9.4,-.4),(1.8,3,-.2),90),"o7_yard":((6.5,4.4,-1.5),(-3,3.0,-2.2),80),"o8_van":((-5.6,-7.4,-1.6),(-2.6,-7.7,-2.3),75),"o9_track":((-7,6.5,-1.6),(8,6.6,-2.2),75),"oa_opp":((1,8.6,-1.2),(1.5,11,-.3),95),"ob_gate":((3,-5.0,1.5),(5.2,-4.7,.9),80),"oc_eastend":((-10,-7,-1.5),(-20,-7,-1.2),80),"od_westend":((14,-7,-1.5),(24,-7,-1.2),80),"oe_gable":((13,-1,1.5),(7,0,0),70)}}
 def shown(o): return o.type in("MESH","CURVE","FONT") and not o.hide_render and o.visible_get() and o.visible_camera
-if SH[0]==0:   # 自動の点検
+if SH[0]==0 and "nocheck" not in SETS:   # 自動の点検。結果はファイルに書く
+    LOG=open(os.path.join(OUT,"check.txt"),"w")
+    def say(*a): LOG.write(" ".join(map(str,a))+"\n"); LOG.flush()
     dg=bpy.context.evaluated_depsgraph_get(); BOX={}; R=random.Random(3)
     for o in D.objects:
         if not shown(o): continue
         b=[o.matrix_world@Vector(v) for v in o.bound_box]; lo=[min(v[i] for v in b) for i in range(3)]; hi=[max(v[i] for v in b) for i in range(3)]
         if lo[0]>-11 and hi[0]<13 and lo[1]>-12 and hi[1]<14: BOX[o.name]=(o,lo,hi)
-    print("INFO 数",len(BOX))
+    say("INFO 数",len(BOX))
     # 何がどこにあるか（同じ名前はまとめる）
     def area(c):
         x,y,z=c
@@ -34,33 +36,38 @@ if SH[0]==0:   # 自動の点検
     G=collections.defaultdict(lambda: collections.defaultdict(list))
     for k,(o,lo,hi) in BOX.items(): G[area([(l+h)/2 for l,h in zip(lo,hi)])][k.split(".")[0]].append((lo,hi))
     for a in G:
-        print("INFO 一覧 ##",a,len(G[a]))
-        for k,L in sorted(G[a].items()): print("INFO 一覧",a,k,len(L),[round(x,2) for x in L[0][0]],[round(x,2) for x in L[0][1]])
-    # 浮いている物: 表面から 12mm 以内にある相手をたどり、大きな物（壁や床）につながらないもの
-    link=collections.defaultdict(set); big=set(); DIRS=[Vector(v) for v in((0,0,-1),(0,0,1),(1,0,0),(-1,0,0),(0,1,0),(0,-1,0))]
-    NEAR={k:v for k,v in BOX.items() if v[1][0]>-7.5 and v[2][0]<8 and v[1][1]>-9.2 and v[2][1]<4.8}; print('INFO 近く',len(NEAR),flush=True); T0=__import__('time').time()
-    for k,(o,lo,hi) in BOX.items():
-        if k not in NEAR: big.add(k); continue
-        dim=[h-l for l,h in zip(lo,hi)]
-        if max(dim)>1.6: big.add(k); continue
-        if o.type!="MESH": continue
-        e=o.evaluated_get(dg); m=e.to_mesh(); M=e.matrix_world; vs=list(m.vertices); P=[M@v.co for v in (R.sample(vs,24) if len(vs)>24 else vs)]; lowest=sorted((M@v.co for v in vs),key=lambda p:p.z)[:4]; e.to_mesh_clear()
-        for p in P+lowest:
-            for q in DIRS:
-                ok,h,_n,_i,ob,_m=S.ray_cast(dg,p-q*.004,q,distance=.016)
-                if ok and ob.name!=k: link[k].add(ob.name); link[ob.name].add(k)
-                elif ok:
-                    ok,h,_n,_i,ob,_m=S.ray_cast(dg,h+q*.0005,q,distance=.012)
-                    if ok and ob.name!=k: link[k].add(ob.name); link[ob.name].add(k)
+        say("INFO 一覧 ##",a,len(G[a]))
+        for k,L in sorted(G[a].items()): say("INFO 一覧",a,k,len(L),[round(x,2) for x in L[0][0]],[round(x,2) for x in L[0][1]])
+    # 浮いている物: 外形が触れそうな相手とだけ、表面どうしの近さを測り、大きな物（壁や床）までたどれないもの
+    import time; T0=time.time(); NEAR={k:v for k,v in BOX.items() if v[1][0]>-7.5 and v[2][0]<8 and v[1][1]>-9.2 and v[2][1]<4.8 and v[0].type=="MESH"}; TREE={}; PTS={}
+    def tree(k):
+        if k not in TREE: o=NEAR[k][0]; TREE[k]=BVHTree.FromObject(o,dg); 
+        return TREE[k]
+    def near(k,x,gap=.012):
+        o,q=NEAR[k][0],NEAR[x][0]
+        if k not in PTS: e=o.evaluated_get(dg); m=e.to_mesh(); M=e.matrix_world.copy(); vs=[M@v.co for v in m.vertices]; e.to_mesh_clear(); PTS[k]=(R.sample(vs,30) if len(vs)>30 else vs)+sorted(vs,key=lambda p:p.z)[:6]
+        I=q.matrix_world.inverted(); sc=max(q.matrix_world.to_scale())
+        try: t=tree(x)
+        except Exception: return False
+        return any(h[3] is not None and h[3]*sc<gap for h in (t.find_nearest(I@p) for p in PTS[k]))
+    dims={k:max(h-l for l,h in zip(v[1],v[2])) for k,v in NEAR.items()}; big={k for k in NEAR if dims[k]>1.6}; link=collections.defaultdict(set); L=sorted(NEAR,key=lambda k:NEAR[k][1][0]); starts=[NEAR[k][1][0] for k in L]
+    import bisect; W=max(dims.values())
+    for k in NEAR:
+        if k in big: continue
+        _,lo,hi=NEAR[k]; g=.012
+        for x in L[bisect.bisect_left(starts,lo[0]-W-g):bisect.bisect_right(starts,hi[0]+g)]:
+            if x==k or x in link[k]: continue
+            _,a,b=NEAR[x]
+            if all(a[i]<hi[i]+g and b[i]>lo[i]-g for i in range(3)) and (near(k,x) or (dims[x]<=1.6 and near(x,k))): link[k].add(x); link[x].add(k)
     seen=set(big); st=list(big)
     while st:
         for x in link[st.pop()]:
             if x not in seen: seen.add(x); st.append(x)
-    for k,(o,lo,hi) in sorted(BOX.items()):
-        if k in seen or o.type!="MESH" or max(h-l for l,h in zip(lo,hi))<.012: continue
+    for k,(o,lo,hi) in sorted(NEAR.items()):
+        if k in seen or dims[k]<.012: continue
         c=[(l+h)/2 for l,h in zip(lo,hi)]; ok,h,_n,_i,ob,_m=S.ray_cast(dg,Vector((c[0],c[1],lo[2]-.002)),Vector((0,0,-1)),distance=5)
-        print("INFO 浮き",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name,"下まで",round(lo[2]-h.z,3) if ok else None,ob.name if ok else "")
-    print('INFO 浮き調べ',round(__import__('time').time()-T0),'秒',flush=True)
+        say("INFO 浮き",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name,"下まで",round(lo[2]-h.z,3) if ok else None,ob.name if ok else "")
+    say("INFO 浮き調べ",len(NEAR),round(time.time()-T0),"秒")
     # 同じ位置で重なる面
     F=collections.defaultdict(list)
     for k,(o,lo,hi) in NEAR.items():
@@ -81,9 +88,9 @@ if SH[0]==0:   # 自動の点検
                 if w>.004 and h>.004 and w*h>.0012: hit[(a,b)]=max(hit.get((a,b),(0,))[0:1]+(w*h,)),"xyz"[ax],round(z,3),[round(max(r[0],t[0]),2),round(min(r[1],t[1]),2),round(max(r[2],t[2]),2),round(min(r[3],t[3]),2)]
     for (a,b),v in sorted(hit.items(),key=lambda x:-x[1][0])[:160]:
         ma,mb=[(q.material_slots[0].material.name if q.material_slots and q.material_slots[0].material else None) for q in(D.objects[a],D.objects[b])]
-        if ma!=mb: print("INFO 重面",a,"|",b,round(v[0],4),*v[1:],ma,"|",mb)
+        if ma!=mb: say("INFO 重面",a,"|",b,round(v[0],4),*v[1:],ma,"|",mb)
     for k,(o,lo,hi) in BOX.items():
-        if not o.material_slots or not any(q.material for q in o.material_slots): print("INFO 材質なし",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name)
+        if not o.material_slots or not any(q.material for q in o.material_slots): say("INFO 材質なし",k,[round(x,2) for x in lo],[round(x,2) for x in hi],o.users_collection[0].name)
 S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=800,520,100; S.cycles.samples=20; S.render.image_settings.file_format="JPEG"; S.render.image_settings.quality=88
 c=D.objects.new("点検",D.cameras.new("点検")); S.collection.objects.link(c); S.camera=c; c.data.clip_start=.02; c.data.clip_end=300
 l=D.lights.new("手元の明かり","POINT"); l.energy=float(os.environ.get("TORCH","14")); l.shadow_soft_size=.12; t=D.objects.new("手元の明かり",l); S.collection.objects.link(t)
