@@ -1,0 +1,31 @@
+name: 点検
+on:
+  workflow_dispatch:
+    inputs:
+      scene: { description: "日付/場面", required: false, default: "2026-12-26/c1_empty_day~240" }
+      sets: { description: "見る所（all か、room,kitchen,bath,balcony,corridor,outside、名前）", required: false, default: "all" }
+      sky: { description: "天気（空、雨、雪）", required: false, default: "" }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { shard: [0,1,2,3,4,5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+        run: python render/fetch_model.py model
+      - env: { SCENE: "${{ inputs.scene }}", SETS: "${{ inputs.sets }}", SKY: "${{ inputs.sky }}" }
+        run: |
+          python - <<'PY'
+          import json,os
+          d=os.environ["SCENE"].split("/")[0]; sky=os.environ["SKY"]
+          json.dump({"days":{d:{"month":int(d[5:7]),"newyear":False,"ripe":.55,"mess":0,"sky":sky,"cloud":0,"story":"plain","show":["植物_1","家族写真"]+(["WEATHER_"+sky] if sky else []),"gone":[]}},"shots":[],"scenes":json.load(open("render/scenes.json"))},open("plan.json","w"))
+          PY
+          set -o pipefail; python render/audit.py raw plan.json model ${{ matrix.shard }}/6 "$SCENE" "$SETS" 2>&1 | grep -E "INFO|Error|line [0-9]"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "audit-${{ matrix.shard }}", path: raw, retention-days: 1 }
