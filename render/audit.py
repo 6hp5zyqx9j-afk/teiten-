@@ -94,7 +94,14 @@ if SH[0]==0 and "nocheck" not in SETS:   # 自動の点検。結果はファイ�
 S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=800,520,100; S.cycles.samples=20; S.render.image_settings.file_format="JPEG"; S.render.image_settings.quality=88
 c=D.objects.new("点検",D.cameras.new("点検")); S.collection.objects.link(c); S.camera=c; c.data.clip_start=.02; c.data.clip_end=300
 l=D.lights.new("手元の明かり","POINT"); l.energy=float(os.environ.get("TORCH","14")); l.shadow_soft_size=.12; t=D.objects.new("手元の明かり",l); S.collection.objects.link(t)
+if SH[0]==0 and "nocheck" not in SETS:
+    for o in D.objects:
+        if o.type=="LIGHT" and o.name in {x.name for c in("LIGHTS_ROOM","LIGHTS_BATH_201","LIGHTS_DAY","LIGHTS_HALL") if c in D.collections for x in D.collections[c].all_objects}: say("INFO 灯",o.name,o.data.type,[round(x,2) for x in o.matrix_world.translation],[round(x,2) for x in o.rotation_euler],round(o.data.energy,1),[c.name for c in o.users_collection])
+        if o.name.startswith(("SPOT_","CAM0")): say("INFO 所",o.name,[round(x,2) for x in o.matrix_world.translation],[round(x,2) for x in o.matrix_world.to_euler()],round(math.degrees(o.data.angle)) if o.type=="CAMERA" else "")
+    for n in("玄関ドア・閉","玄関ドア・開","洗濯物","通過する電車","冷蔵庫・開"):
+        if n in D.collections: say("INFO 組",n,[(o.name,[round(x,2) for x in o.dimensions]) for o in D.collections[n].all_objects][:60])
+X=[v.split(":") for v in SETS if v.count(":")==3]; V["自由"]={a:(tuple(map(float,b.split("/"))),tuple(map(float,c.split("/"))),float(d)) for a,b,c,d in X}; SETS=[v for v in SETS if v.count(":")!=3]+(["自由"] if X else [])
 T=[(n,)+v for g in V for n,v in V[g].items() if "all" in SETS or g in SETS or n in SETS]
 for n,p,q,f in T[SH[0]::SH[1]]:
-    c.location=p; r=Vector(q)-Vector(p); c.rotation_euler=r.to_track_quat("-Z","Y").to_euler(); c.data.angle=math.radians(f); t.location=Vector(p)+Vector((0,0,.1)); t.hide_render=n[0]=="o"
+    c.location=p; r=Vector(q)-Vector(p); c.rotation_euler=r.to_track_quat("-Z","Y").to_euler(); c.data.angle=math.radians(f); t.location=Vector(p)+Vector((0,0,.1)); t.hide_render=n[0]=="o" and n not in V["自由"]
     S.render.filepath=os.path.join(OUT,n+".jpg"); bpy.ops.render.render(write_still=True); print("INFO done",n,flush=True)
