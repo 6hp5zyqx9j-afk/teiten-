@@ -23,7 +23,7 @@ def awake(side,x,f,iso,t):
     return home<=m<bed
 def windows(iso,minute):
     t=1320 if minute is None else minute
-    for o in D.collections["NIGHT_CITY"].all_objects:
+    for o in list(D.collections["NIGHT_CITY"].all_objects):
         if F.base(o)!="灯る窓": continue
         p=o.matrix_world.translation; o.hide_render=not awake(1 if p.y>0 else -1,round((p.x+10)/3)*3-10,1 if p.z>-.5 else 0,iso,t)
 def rubbish(iso,minute):
@@ -31,7 +31,7 @@ def rubbish(iso,minute):
     d=datetime.date.fromisoformat(iso); t=1320 if minute is None else minute; B=sorted((o for o in D.objects if F.base(o)=="冬至｜結んだごみ袋"),key=lambda o:o.name); md=(d.month,d.day); rest=md==(12,31) or d.month==1 and d.day<4
     n=1 if rest else random.Random("袋"+iso).randrange(2,5) if d.weekday() in(0,2,4) and 330<=t<530+random.Random("車"+iso).randrange(50) else 0
     for i,o in enumerate(B): o.hide_render=i!=2 if rest else i>=n
-    for o in F.coll("年末の収集のお知らせ").objects: o.hide_render=not(d.month==12 and d.day>=26 or d.month==1 and d.day<4)
+    for o in list(F.coll("年末の収集のお知らせ").objects): o.hide_render=not(d.month==12 and d.day>=26 or d.month==1 and d.day<4)
 def hall(iso,minute):
     """202 の前の廊下灯: 1 月に切れかけて、20 日に替えられる。新しい管だけ、少し白い"""
     o=D.objects.get("共用灯.001")
