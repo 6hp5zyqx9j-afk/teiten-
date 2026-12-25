@@ -10,7 +10,7 @@ def taken(lo,hi,size):
     for o in D.objects:
         if o.type!="MESH" or o.name.startswith("設備｜"): continue
         a,b=box(o); c=(a+b)/2
-        if all(lo[i]<=c[i]<=hi[i] for i in range(3)) and max(b-a)>size: return True
+        if all(lo[i]<=c[i]<=hi[i] for i in range(3)) and size<max(b-a)<1.4: return True
 def base(o): return o.name.rsplit(".",1)[0] if o.name[-4:-3]=="." and o.name[-3:].isdigit() else o.name
 def coll(n="設備"):
     c=D.collections.get(n)
@@ -270,7 +270,7 @@ def heaters():
         for n,x in(("101",.300),("102",-3.300),("大家",3.900)):   # 小ぶりの同じ形
             T=Matrix.Translation((x,-4.077,-1.02))@Matrix.Diagonal((S,S,S,1))@Matrix.Translation((-2.164,4.055,-1.38))
             for o in M: q=copy(o); q.matrix_world=T@o.matrix_world
-            rod(f"電気の管・{n}",(x,-4.10,-1.145),(x,-4.10,-1.48),.010,p); rod(f"電気の管・上 {n}",(x,-4.10,-.90),(x,-4.10,-.62),.010,p)
+            tube(f"電気の管・{n}",[(x,-4.10,-1.14),(x,-4.10,-1.28),(x,-4.10,-1.345),(x+.004,-4.092,-1.372),(x+.012,-4.07,-1.38)],.010,p); lathe(f"電気の管・{n}｜座",[(.024,0),(.018,.006)],(x+.011,-4.076,-1.380),p,(0,-1,0)); rod(f"電気の管・上 {n}",(x,-4.10,-.90),(x,-4.10,-.62),.010,p)
     return "・".join(done) or None
 def brackets():
     """宙に浮いていたガスのメーターを、管と受け金で壁に留める"""
@@ -351,6 +351,10 @@ def faces():
         for v in o.data.vertices:
             w=o.matrix_world@v.co
             if abs(w[ax]-at)<.002: w[ax]+=.003*side; v.co=I@w; n+=1
+    for o in [o for o in D.objects if base(o)=="ドア枠" and o.type=="MESH" and o.dimensions.x>.8]:   # 戸枠の角で、たての枠と横の枠の面が重なって黒く抜ける
+        o.data=o.data.copy(); I=o.matrix_world.inverted(); lo,hi=box(o); m=(lo.y+hi.y)/2
+        for v in o.data.vertices: w=o.matrix_world@v.co; w.y+=.0016*(1 if w.y>m else -1); v.co=I@w
+        n+=1
     return f"重なった面 {n}" if n else None
 ALL=[aircon,alarms,television,lampbody,stains,walls,peep,door,knob,switches,kettle,memos,windows,bath,washer,partition,extinguisher,heaters,brackets,mailbox,antenna,plates,wires,mirror,faces]
 def reveal():

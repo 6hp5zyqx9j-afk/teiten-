@@ -5259,5 +5259,25 @@
   "res": null,
   "bath": true,
   "new": true
+ },
+ "c5_x_c6_bath_day": {
+  "cam": "CAM05",
+  "light": "day",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
+ },
+ "c5_x_c6_bath_lit": {
+  "cam": "CAM05",
+  "light": "lit",
+  "show": [],
+  "hide": [],
+  "tv": null,
+  "res": null,
+  "bath": true,
+  "new": true
  }
 }

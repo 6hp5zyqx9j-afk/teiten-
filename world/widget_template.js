@@ -195,7 +195,7 @@ const view = (now, zone) => {   // このカメラに今映るもの
   if (place !== ME && place !== "out") {   // 隣の部屋にいる住人。撮り置きの写真を選ぶときは、見えるとわかっている場面だけ
     const f = pickFrame([act, plainOf(act)].map(a => ME + "_x_" + place + "_" + a + "_" + (house === "glow" ? "glow" : L))); if (f) return seen(f, true);
   }
-  return seen(pickFrame([...extra, "empty"].map(a => ME + "_" + a + "_" + L)) || ME + "_empty_day", false);
+  return seen(pickFrame([...extra, ...(ME === "c5" && place === "c6" ? ["x_c6_bath"] : []), "empty"].map(a => ME + "_" + a + "_" + L)) || ME + "_empty_day", false);   // 入浴中は、廊下の便所の小窓にも明かりがつく
 };
 
 // 日替わりの写真には「場面~時間帯」という名前の、数分ごとに仕草の違う写真がある（起きているとき 3 分、寝ているとき 15 分）
