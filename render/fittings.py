@@ -90,7 +90,7 @@ def aircon():
     cube("エアコン｜受光部",(X-.2105,Y1-.13,Z+.105),(X-.206,Y1-.07,Z+.118),mat("暗い窓",(.05,.03,.03),.2,0,0),.001)
     c=mat("配管の化粧カバー",(.72,.69,.60),.5,0,.10); cube("エアコン｜配管カバー・横",(3.436,Y1-.01,Z+.012),(3.506,2.697,Z+.082),c,.012); cube("エアコン｜配管カバー・縦",(3.434,2.636,1.79),(3.508,2.700,Z+.090),c,.012); cube("エアコン｜配管カバー・受け",(3.426,2.628,1.735),(3.516,2.700,1.80),c,.014); lathe("エアコン｜貫通部のパテ",[(.05,0),(.045,.01),(.02,.016)],(3.47,2.702,1.735),mat("パテ",(.42,.40,.35),.9),(0,-1,0))
     e=mat("コンセントの樹脂",(.76,.72,.62),.45); k=mat("黒いプラグ",(.05,.05,.05),.5,0,0); cube("エアコン｜専用コンセント",(X-.008,1.55,2.06),(X-.001,1.62,2.18),e,.003); cube("エアコン｜差込プラグ",(X-.036,1.571,2.105),(X-.008,1.60,2.135),k,.004); tube("エアコン｜電源コード",[(X-.03,1.585,2.105),(X-.034,1.59,2.03),(X-.022,1.63,1.985),(X-.018,1.70,1.995),(X-.02,1.74,2.02)],.0035,mat("灰色のコード",(.45,.44,.41),.5))
-    cube("エアコン｜リモコン受け",(3.494,1.312,1.18),(3.509,1.368,1.26),w,.003); cube("エアコン｜リモコン",(3.482,1.317,1.20),(3.500,1.363,1.335),mat("リモコンの樹脂",(.78,.75,.67),.45),.004); cube("エアコン｜リモコンの表示",(3.4812,1.324,1.285),(3.4822,1.356,1.322),mat("液晶",(.27,.30,.24),.25,0,0)); [cube("エアコン｜リモコンの釦",(3.4805,1.325+.011*(i%3),1.25-.014*(i//3)),(3.4822,1.332+.011*(i%3),1.258-.014*(i//3)),mat("釦",(.35,.40,.42),.5,0,0)) for i in range(6)]
+    cube("エアコン｜リモコン受け",(3.494,.022,1.18),(3.509,.078,1.26),w,.003); cube("エアコン｜リモコン",(3.482,.027,1.20),(3.500,.073,1.335),mat("リモコンの樹脂",(.78,.75,.67),.45),.004); cube("エアコン｜リモコンの表示",(3.4812,.034,1.285),(3.4822,.066,1.322),mat("液晶",(.27,.30,.24),.25,0,0)); [cube("エアコン｜リモコンの釦",(3.4805,.035+.011*(i%3),1.25-.014*(i//3)),(3.4822,.042+.011*(i%3),1.258-.014*(i//3)),mat("釦",(.35,.40,.42),.5,0,0)) for i in range(6)]
     return "エアコンの室内機"
 def alarms():
     if has("火災警報","煙感知","熱感知","住宅用警報"): return
@@ -286,7 +286,7 @@ def mailbox():
     B=sorted([o for o in D.objects if base(o)=="冬至｜集合郵便受け"],key=lambda o:(-round(o.matrix_world.translation.z,1),o.matrix_world.translation.x))
     if len(B)!=6 or has("郵便受けの札"): return
     P=[box(o) for o in B]; lo=Vector([min(p[0][i] for p in P) for i in range(3)]); hi=Vector([max(p[1][i] for p in P) for i in range(3)]); m=next((m for m in B[0].data.materials if m),mat("亜鉛の受け金",(.40,.39,.36),.5))
-    cube("郵便受けの枠｜背",(lo.x-.006,hi.y-.006,lo.z-.006),(hi.x+.006,hi.y+.006,hi.z+.006),m); cube("郵便受けの枠｜底",(lo.x-.008,lo.y+.012,lo.z-.010),(hi.x+.008,hi.y,lo.z+.001),m,.002); cube("郵便受けの枠｜中",(lo.x,lo.y+.004,P[3][1].z-.002),(hi.x,hi.y,P[0][0].z+.002),m); [cube("郵便受けの枠｜仕切り",(P[i][1].x-.002,lo.y+.004,lo.z),(P[i+1][0].x+.002,hi.y,hi.z),m) for i in(0,1)]
+    cube("郵便受けの枠｜背",(lo.x-.006,hi.y-.006,lo.z-.006),(hi.x+.006,hi.y+.006,hi.z+.006),m); cube("郵便受けの枠｜底",(lo.x-.008,lo.y+.012,lo.z-.010),(hi.x+.008,hi.y,lo.z+.001),m,.002); cube("郵便受けの枠｜中",(lo.x,lo.y+.004,P[3][1].z-.002),(hi.x,hi.y,P[0][0].z+.002),m); [cube("郵便受けの枠｜仕切り",(P[i][1].x-.0021,lo.y+.0065,lo.z),(P[i+1][0].x+.002,hi.y,hi.z),m) for i in(0,1)]
     r=cube("郵便受けの雨よけ",(lo.x-.02,lo.y-.045,hi.z+.004),(hi.x+.02,hi.y+.02,hi.z+.010),m,.002); r.data.transform(Matrix.Translation((0,hi.y,hi.z))@Matrix.Rotation(.07,4,"X")@Matrix.Translation((0,-hi.y,-hi.z)))
     for (a,b),n in zip(P,("201","202",None,"101","102","ooya")):
         if n: x=a.x+.085; cube("郵便受けの札入れ",(x-.050,a.y-.0035,a.z+.050),(x+.050,a.y+.001,a.z+.092),mat("くすんだ鋼",(.42,.41,.39),.35,1,.15),.001); face("郵便受けの札",(x,a.y-.0042,a.z+.071),(0,-1,0),.088,.033,f"fit_post_{n}.jpg")
@@ -353,13 +353,27 @@ def faces():
             if abs(w[ax]-at)<.002: w[ax]+=.003*side; v.co=I@w; n+=1
     return f"重なった面 {n}" if n else None
 ALL=[aircon,alarms,television,lampbody,stains,walls,peep,door,knob,switches,kettle,memos,windows,bath,washer,partition,extinguisher,heaters,brackets,mailbox,antenna,plates,wires,mirror,faces]
+def reveal():
+    """隠れたコレクションの物は位置が計算されないので、作業のあいだだけ見えるようにする。戻す関数を返す"""
+    L=[]; st=[bpy.context.view_layer.layer_collection]
+    while st: l=st.pop(0); L.append((l,l.exclude,l.hide_viewport,l.collection.hide_viewport)); st+=list(l.children)
+    for l,e,h,c in L:
+        if e: l.exclude=False
+        l.hide_viewport=False; l.collection.hide_viewport=False
+    bpy.context.view_layer.update()
+    def back():
+        for l,e,h,c in L:
+            l.collection.hide_viewport=c; l.hide_viewport=h
+            if e: l.exclude=True
+        bpy.context.view_layer.update()
+    return back
 def fit():
-    bpy.context.view_layer.update(); done=[]; bad=[]
+    back=reveal(); done=[]; bad=[]
     for f in ALL:
         try:
             r=f(); bpy.context.view_layer.update()
             if r: done.append(r)
         except Exception as e:   # 1 つ失敗しても、撮影は止めない
             import traceback; bad.append(f"{f.__name__}: {type(e).__name__} {e} {traceback.extract_tb(e.__traceback__)[-1].lineno}")
-    print("INFO done 設備:",len(coll().all_objects),done,flush=True)
+    back(); print("INFO done 設備:",len(coll().all_objects),done,flush=True)
     if bad: print("Error 設備で飛ばしたもの:",bad,flush=True)
