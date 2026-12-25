@@ -42,7 +42,7 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
-import town,fittings; town.fix(); fittings.fit()
+import town,fittings,events; town.fix(); fittings.fit(); events.build()
 # 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
 def add_parts():
     import glob
@@ -190,6 +190,7 @@ def setup(j,day=None):
     if train and m and m.use_nodes:
         b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None)
         if b: E=b.inputs["Emission Strength"]; m["e0"]=m.get("e0",E.default_value); E.default_value=m["e0"]*(.06 if L=="day" else .45)
+    events.apply(day.get("iso"),j.get("minute"),L); bpy.context.view_layer.update()
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()
     if "隣の人" in show and "隣の人" in D.objects: o=D.objects["隣の人"]; o.location=j["apple"][:3]; o.rotation_euler=(0,0,j["apple"][3])
@@ -259,7 +260,7 @@ def seen(cam):
         if n>=2: return True
     return False
 if __name__=="__main__":
-    P=json.load(open(JOBS)); ALLSC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"scenes.json"))); miss=check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
+    P=json.load(open(JOBS)); ADD.rain=P.get("rain",[]); ALLSC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"scenes.json"))); miss=check(); todo=P["shots"][SHARD[0]::SHARD[1]]   # shots: [日付, 場面名]
     if SHARD[0]==0: report(miss)
     if miss: sys.exit("モデルに無い名前: "+", ".join(miss))
     SEE={}

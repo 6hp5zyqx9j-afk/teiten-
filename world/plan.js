@@ -5,7 +5,8 @@ const tpl = fs.readFileSync(path.join(__dirname, "widget_template.js"), "utf8").
 const cams = [1, 2, 3, 4, 5].map(c => new Function(tpl.replaceAll("__CAM__", "0" + c).replaceAll("__ME__", "c" + c).replaceAll("__ROOM__", "").replaceAll("__NEW__", "[]").replaceAll("__FRAMES__", JSON.stringify(names.filter(n => n.startsWith("c" + c + "_")))) + ";return { view, STORY, RARE, lifeOf, nextLit, nextAway, arrives, weekdayOf, hash, isoOf };")());
 const W = cams[0], jst = iso => Date.parse(iso + "T00:00:00+09:00"), dayNo = iso => Date.parse(iso + "T00:00:00Z") / DAY, START = dayNo("2026-12-22");
 
-const done = async () => { try { return (await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json()).days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
+let RAIN = [];   // これまでに雨や雪が降った日
+const done = async () => { try { const I = await (await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/days/index.json`)).json(); RAIN = I.rain || []; return I.days; } catch { return {}; } };   // 控えの回は、もう撮れている日を飛ばす
 const CLOUD = {};   // 0 快晴 … 1 本曇り
 const weather = async (left = 5) => {   // 東京の予報（Open-Meteo）。混んでいたら間をあけて取り直す。だめなら晴れ扱い
   try { const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&daily=rain_sum,snowfall_sum,cloud_cover_mean&timezone=Asia%2FTokyo&forecast_days=5"); if (!r.ok) throw Error(r.status);
@@ -31,8 +32,8 @@ const beside = (name, cam, cams, t) => { const [, me, place, act, extra, light] 
   return { ...(own || b), ...(e?.apple ? { apple: e.apple } : {}), cam, light, facecam: b.cam, res: b.res, show: [...new Set([...(own || b).show, ...(e?.show || [])])], hide: [...new Set([...(own || b).hide, ...(e?.hide || []), ...(hung?.hide || [])])] }; };
 
 (async () => {
-  const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, day = i => new Date(now + i * DAY).toISOString().slice(0, 10), have = args.length ? {} : await done(), again = !process.env.SKIP_DONE, sky = await weather();
-  const plan = { days: {}, shots: [], scenes: {} };
+  const [out, ...args] = process.argv.slice(2), now = Date.now() + 9 * 3600000, day = i => new Date(now + i * DAY).toISOString().slice(0, 10), past = await done(), have = args.length ? {} : past, again = !process.env.SKIP_DONE, sky = await weather();
+  const plan = { days: {}, shots: [], scenes: {}, rain: [...new Set([...RAIN, ...Object.keys(sky).filter(d => sky[d])])] };
   for (const iso of args.length ? args : [0, 1, 2].map(day)) { const s = stateOf(iso, sky[iso] || ""), used = new Set(), t0 = jst(iso);
     const full = args.length > 0 || iso !== day(2);   // 今日と明日の分は数分ごとの仕草まで。明後日の分は控えなので場面ごとに1枚
     s.asleep = []; for (let m = 0, on = false; m <= 1440; m++) { const z = m < 1440 && /_(sleep|sick)\d*_/.test(cams[0].view(t0 + m * 60000, ZONE).frame); if (z !== on) { if (z) s.asleep.push([m, 1440]); else s.asleep[s.asleep.length - 1][1] = m; on = z; } }   // 寝ている時間。カーテンを閉める

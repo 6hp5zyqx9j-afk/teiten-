@@ -30,4 +30,5 @@ if os.path.exists(rp):   # モデルを作る側への返事。見本の写真�
     for u in r["使った足し物"].values():
         d,n=u["example"]; u["example"]=base+I["days"][d]["path"]+"/w/"+n+".jpg" if d in I["days"] else None
     r["撮影した日時"]=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M"); json.dump(r,open(os.path.join(dst,"report.json"),"w"),ensure_ascii=False,indent=1)
+I["rain"]=[d for d in sorted((set(I.get("rain",[]))|{d for d,x in P["days"].items() if x.get("sky")})-{d for d,x in P["days"].items() if not x.get("sky")}) if d>=(datetime.date.today()-datetime.timedelta(days=90)).isoformat()]   # 雨や雪の日の記録
 json.dump(I,open(ix,"w"),ensure_ascii=False); print({d:len(x["frames"]) for d,x in I["days"].items()})

@@ -18,7 +18,7 @@ def act_of(scene):
 def hm(s): h,m=str(s).split(":"); v=int(h)*60+int(m); assert 0<=v<=1440; return v
 class Additions:
     def __init__(s,path,subs,actions,collections):
-        s.rules=[]; s.bad=[]; s.used={}; s.props=sorted(c for c in collections if c.startswith("PROP_"))
+        s.rain=[]; s.rules=[]; s.bad=[]; s.used={}; s.props=sorted(c for c in collections if c.startswith("PROP_"))
         have={"wear":subs,"hold":subs,"pose":actions,"prop":collections}; mine=[]
         if not os.path.exists(path): s.bad.append(["Additions.json","ファイルがありません（なくても撮影は動きます）"])
         else:
@@ -50,10 +50,10 @@ class Additions:
         for x in lst("weather"): need(x in("晴れ","雨","雪"),"weather は 晴れ / 雨 / 雪")
         o["weather"]={"" if x=="晴れ" else x for x in lst("weather")}; o["weekday"]={"月火水木金土日".index(x) for x in lst("weekday")}
         o["dates"]=[str(x) for x in r["dates"]] if r.get("dates") else None; need(not o["dates"] or (len(o["dates"])==2 and all(len(x)==5 and x[2]=="-" for x in o["dates"])),'dates は ["12-20","12-25"] の形')
-        o["time"]=[hm(x) for x in r["time"]] if r.get("time") else None; need(not o["time"] or len(o["time"])==2,'time は ["22:00","08:00"] の形'); need(not(o["time"] and t=="prop"),"prop に time は使えません（1日ごとに出し入れします）")
+        o["time"]=[hm(x) for x in r["time"]] if r.get("time") else None; need(not o["time"] or len(o["time"])==2,'time は ["22:00","08:00"] の形'); pass
         need(t=="prop" or o["do"] or o["place"],"do か place が必要です")
         o["cycle"]=[max(1,int(x)) for x in r["cycle"]] if r.get("cycle") else None; o["stage_days"]=max(1,int(r.get("stage_days",7))); o["loop"]=bool(r.get("loop",True)); o["start"]=days(str(r.get("start","2026-12-22")))
-        o["instead"]=set(lst("instead")); o["hide"]=set(lst("hide")); o["shut"]=r.get("shut")
+        o["washed"]=bool(r.get("washed")); need(not o["washed"] or o["cycle"],"washed には cycle が必要です"); o["instead"]=set(lst("instead")); o["hide"]=set(lst("hide")); o["shut"]=r.get("shut")
         o["hold"]=str(r["hold"]).removeprefix("HOLD_") if r.get("hold") else None; o["nohold"]="hold" in r and r["hold"] is None
         need(not o["hold"] or "HOLD_"+o["hold"] in have["hold"],"モデルに無い名前: HOLD_"+str(o["hold"])[:50]); return o
     def today(s,o,iso,day):
@@ -85,6 +85,11 @@ class Additions:
         used=[]; r=sc.get("res"); sc["props"]=[]
         for o in (x for x in s.rules if x["type"]=="prop"):
             if (o["place"] and scene[:2] not in o["place"]) or not s.today(o,iso,day): continue
+            if o["do"] and act_of(scene)[1] not in o["do"]: continue
+            if o["time"]:
+                m=None if slot is None else slot*3; a,b=o["time"]
+                if m is None or not (a<=m<b if a<=b else m>=a or m<b): continue
+            if o["washed"] and any(days(iso)-(days(iso)-o["start"])%o["cycle"][0]<=days(w)<=days(iso) for w in s.rain): continue   # 描かれてから雨が降った
             n=days(iso)-o["start"]; block=n//o["cycle"][0] if o["cycle"] else n
             if rnd(o["name"],block)>=o["chance"]: continue
             i=max(0,n)//o["stage_days"]; i=i%len(o["names"]) if o["loop"] else min(i,len(o["names"])-1)
