@@ -5,6 +5,12 @@ from mathutils import Vector,Matrix,Euler
 D=bpy.data; HERE=os.path.dirname(os.path.abspath(__file__)); MATS={}; COL=None
 def box(o): b=[o.matrix_world@Vector(v) for v in o.bound_box]; return Vector([min(v[i] for v in b) for i in range(3)]),Vector([max(v[i] for v in b) for i in range(3)])
 def has(*ks): return any(k in o.name for o in D.objects for k in ks)
+def taken(lo,hi,size):
+    """その場所に、モデル側でもう物が置かれているか"""
+    for o in D.objects:
+        if o.type!="MESH" or o.name.startswith("設備｜"): continue
+        a,b=box(o); c=(a+b)/2
+        if all(lo[i]<=c[i]<=hi[i] for i in range(3)) and max(b-a)>size: return True
 def base(o): return o.name.rsplit(".",1)[0] if o.name[-4:-3]=="." and o.name[-3:].isdigit() else o.name
 def coll(n="設備"):
     c=D.collections.get(n)
@@ -74,7 +80,7 @@ def cut(o,lo,hi):
     k=cube("抜き型",lo,hi,None); md=o.modifiers.new("穴","BOOLEAN"); md.object=k; md.solver="EXACT"; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=D.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.remove(md); o.data=me; drop([k])
 # ---- 居間
 def aircon():
-    if has("室内機","エアコン｜"): return
+    if has("室内機","エアコン｜") or taken((3.25,1.5,1.99),(3.6,2.6,2.33),.35): return
     w=mat("黄ばんだ樹脂",(.74,.70,.59),.42,0,.10); d=mat("暗いすき間",(.03,.03,.028),.8,0,0); X,Y0,Y1,Z=3.6,1.72,2.51,1.975
     prof=[(0,0),(-.115,0),(-.165,.022),(-.196,.062),(-.205,.12),(-.205,.225),(-.192,.262),(-.165,.278),(0,.278)]; n=len(prof)   # 横から見た形
     v=[(X-.004+x,y,Z+z) for y in(Y0,Y1) for x,z in prof]; f=[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]+[tuple(range(n))[::-1],tuple(range(n,2*n))]
@@ -87,7 +93,7 @@ def aircon():
     cube("エアコン｜リモコン受け",(3.494,1.312,1.18),(3.509,1.368,1.26),w,.003); cube("エアコン｜リモコン",(3.482,1.317,1.20),(3.500,1.363,1.335),mat("リモコンの樹脂",(.78,.75,.67),.45),.004); cube("エアコン｜リモコンの表示",(3.4812,1.324,1.285),(3.4822,1.356,1.322),mat("液晶",(.27,.30,.24),.25,0,0)); [cube("エアコン｜リモコンの釦",(3.4805,1.325+.011*(i%3),1.25-.014*(i//3)),(3.4822,1.332+.011*(i%3),1.258-.014*(i//3)),mat("釦",(.35,.40,.42),.5,0,0)) for i in range(6)]
     return "エアコンの室内機"
 def alarms():
-    if has("警報","感知"): return
+    if has("火災警報","煙感知","熱感知","住宅用警報"): return
     w=mat("警報器の樹脂",(.80,.77,.68),.5); d=mat("暗いすき間",(.03,.03,.028),.8,0,0)
     for n,x,y in(("煙",.85,.78),("熱",1.62,-2.35)):
         lathe(f"住宅用火災警報器・{n}｜本体",[(.052,0),(.052,.010),(.047,.026),(.038,.036),(0,.038)],(x,y,2.4),w,(0,0,-1)); lathe(f"住宅用火災警報器・{n}｜すき間",[(.0485,.016),(.0495,.0195)],(x,y,2.4),d,(0,0,-1)); tube(f"住宅用火災警報器・{n}｜引きひも",[(x+.03,y,2.375),(x+.03,y+.001,2.30),(x+.031,y,2.24)],.0011,w); lathe(f"住宅用火災警報器・{n}｜確認灯",[(.003,0),(.003,.0385),(0,.040)],(x-.02,y,2.4),mat("消えた赤い灯",(.25,.03,.02),.3,0,0),(0,0,-1))
@@ -200,7 +206,7 @@ def louver(n,x0,x1,z0,z1,y,real,c=None):
     for i in range(5): x=x0+(x1-x0)*(i+.5)/5; cube(n+"｜格子の縦",(x-.005,y-.072,z0-.03),(x+.005,y-.062,z1+.03),k,.002,c)
 def windows():
     """窓が一つもなかった便所に、廊下側の小窓。201 は本物の穴、ほかの部屋は外から見える分だけ"""
-    if has("便所の小窓"): return
+    if has("便所の小窓") or taken((2.35,-4.3,1.4),(2.8,-3.9,1.9),.2): return
     x0,x1,z0,z1=2.42,2.71,1.36,1.80; w=[o for o in D.objects if o.type=="MESH" and (base(o)=="玄関壁" or "浴室｜南の壁" in o.name) and box(o)[0].x<x0 and box(o)[1].x>x1 and -.2<box(o)[0].z<.1]
     if not w or not has("浴室｜南の壁"): return
     for o in w: cut(o,(x0-.0215,-4.2,z0-.0215),(x1+.0215,-3.8,z1+.0215))
@@ -209,7 +215,7 @@ def windows():
     for n,dx,dz,y in(("202",-3.6,0,-4.07),("101",0,-3,-4.077),("102",-3.6,-3,-4.077),("大家",3.6,-3,-4.077)): louver(f"便所の小窓・{n}",x0+dx,x1+dx,z0+dz,z1+dz,y,False)
     return "便所の小窓"
 def bath():
-    if has("洗面の鏡"): return
+    if has("洗面の鏡") or taken((2.05,-3.8,1.1),(2.2,-3.2,1.6),.25): return
     if not has("浴室｜洗い場"): return
     w=mat("洗面の白",(.78,.76,.70),.35); s=mat("くすんだ鋼",(.42,.41,.39),.35,1,.15); X=2.07
     cube("洗面の鏡｜縁",(X,-3.69,1.08),(X+.012,-3.35,1.52),w,.004); cube("洗面の鏡",(X+.0121,-3.678,1.092),(X+.0135,-3.362,1.508),mat("曇りかけの鏡",(.80,.82,.80),.05,1,.05)); cube("洗面の棚",(X,-3.68,1.030),(X+.095,-3.36,1.042),w,.003)
@@ -222,7 +228,7 @@ def bath():
     lathe("洗面器",[(.080,0),(.090,.004),(.112,.085),(.120,.098),(.117,.101),(.108,.088),(.087,.008),(0,.006)][::-1],(x+.01,y,z+.303),mat("洗面器の黄",(.70,.55,.13),.35,0,.12),(0,0,-1),seg=44); return "洗面の鏡と風呂の道具"
 # ---- ベランダ
 def washer():
-    if has("洗濯機"): return
+    if has("洗濯機") or taken((.08,2.88,.2),(1.2,3.5,.7),.4): return
     w=mat("洗濯機の白",(.55,.54,.49),.40,0,.20); g=mat("洗濯機の灰",(.30,.33,.35),.4); k=mat("暗いすき間",(.03,.03,.028),.8,0,0); f=-.018; x0,x1,y0,y1=.095,.635,2.895,3.405
     cube("洗濯機｜胴",(x0,y0,f+.035),(x1,y1,f+.86),w,.022,seg=4); cube("洗濯機｜台",(x0+.02,y0+.02,f+.012),(x1-.02,y1-.02,f+.05),g,.006); [lathe("洗濯機｜足",[(.022,0),(.022,.014)],(x,y,f),k) for x in(x0+.06,x1-.06) for y in(y0+.06,y1-.06)]
     cube("洗濯機｜上枠",(x0-.004,y0-.002,f+.852),(x1+.004,y1+.004,f+.885),w,.012); cube("洗濯機｜操作部",(x0+.004,y0+.002,f+.875),(x1-.004,y0+.125,f+.945),w,.014); cube("洗濯機｜表示",(x0+.06,y0+.1245,f+.895),(x1-.17,y0+.1262,f+.928),g,.001)
@@ -238,7 +244,7 @@ def partition():
     lo,hi=box(o); [face("非常時の表示",(hi.x+.0012 if s>0 else lo.x-.0012,(lo.y+hi.y)/2+.02*s,1.18),(s,0,0),.36,.18,"fit_hijou.jpg") for s in(1,-1)]; return "隔板の表示"
 # ---- 外廊下と建物の外
 def extinguisher():
-    if has("消火器"): return
+    if has("消火器") or taken((-.6,-4.3,.1),(-.05,-4.06,.5),.25): return
     x,y=-.215,-4.165; r=mat("消火器の赤",(.33,.028,.022),.34,0,.22); k=mat("黒いゴム",(.03,.03,.03),.6,0,0); s=mat("くすんだ鋼",(.42,.41,.39),.35,1,.15)
     lathe("消火器｜台",[(.088,0),(.088,.012),(.074,.018),(.074,.05),(.070,.05),(.070,.014),(0,.014)],(x,y,.001),mat("消火器の台",(.16,.16,.15),.6),seg=36); lathe("消火器｜胴",[(.058,.016),(.0635,.024),(.0635,.345),(.058,.375),(.040,.400),(.022,.412),(.020,.425)],(x,y,.001),r,seg=36); lathe("消火器｜口金",[(.017,.424),(.017,.452),(.011,.456)],(x,y,.001),s)
     cube("消火器｜下のレバー",(x-.085,y-.010,.449),(x+.020,y+.010,.457),k,.003); o=cube("消火器｜上のレバー",(-.105,-.011,-.004),(.0,.011,.004),k,.003); o.data.transform(Matrix.Translation((x+.016,y,.486))@Matrix.Rotation(-.16,4,"Y")); lathe("消火器｜安全栓",[(.011,-.0015),(.011,.0015)],(x-.012,y-.022,.472),mat("安全栓の黄",(.70,.50,.05),.4,0,0),(0,1,0),seg=18); rod("消火器｜圧力計",(x,y-.012,.44),(x,y-.030,.44),.0145,s)
@@ -252,19 +258,20 @@ def extinguisher():
 def heaters():
     """201 にしか無かった給湯器を、ほかの部屋にも。電気のメーターが無かった 1 階にはメーターも"""
     if "WORLD_202" not in D.collections and not D.collections.get("建物まわり"): return
-    H=[o for o in D.objects if o.name.startswith(("201改｜屋外給湯器","201改｜給湯器の通気スリット"))]
-    if not H or sum("給湯器" in o.name for o in D.objects)>12: return
-    p=mat("保温された管",(.52,.50,.45),.7)
+    H=[o for o in D.objects if o.name.startswith(("201改｜屋外給湯器","201改｜給湯器の通気スリット"))]; p=mat("保温された管",(.52,.50,.45),.7); done=[]
     for n,dx,dz,dy in(("202",-3.6,0,-.012),("101",0,-3,-.02),("102",-3.6,-3,-.02),("大家",3.6,-3,-.02)):
+        if not H or has(n+" 給湯器",n+"給湯器",n+"｜給湯器"): continue
         for o in H: copy(o,dx,dy,dz)
         for x,r in((2.84,.012),(2.90,.010),(2.98,.015)): rod(f"給湯器の管・{n}",(x+dx,-4.105+dy,dz),(x+dx,-4.105+dy,1.285+dz),r,p); lathe(f"給湯器の管・{n}｜座",[(r+.014,0),(r+.012,.006)],(x+dx,-4.105+dy,dz),p)
+        done.append(n+"の給湯器")
     M=[o for o in D.objects if o.type=="MESH" and base(o) in("メーター箱","検針窓","検針数字","電力量計","ビス","通気スリット") and 1.95<box(o)[0].x and box(o)[1].x<2.4 and 1.1<box(o)[0].z<1.7 and box(o)[1].y<-4]; S=.62
-    if M and any(base(o)=="メーター箱" for o in M):
+    if M and any(base(o)=="メーター箱" for o in M) and not has("101 電力量計","101電力量計","101 電気メータ","101 検針"):
+        done.append("1階の電気メーター")
         for n,x in(("101",.300),("102",-3.300),("大家",3.900)):   # 小ぶりの同じ形
             T=Matrix.Translation((x,-4.077,-1.02))@Matrix.Diagonal((S,S,S,1))@Matrix.Translation((-2.164,4.055,-1.38))
             for o in M: q=copy(o); q.matrix_world=T@o.matrix_world
             rod(f"電気の管・{n}",(x,-4.10,-1.145),(x,-4.10,-1.48),.010,p); rod(f"電気の管・上 {n}",(x,-4.10,-.90),(x,-4.10,-.62),.010,p)
-    return "ほかの部屋の給湯器と電気のメーター"
+    return "・".join(done) or None
 def brackets():
     """宙に浮いていたガスのメーターを、管と受け金で壁に留める"""
     n=0; s=mat("亜鉛の受け金",(.40,.39,.36),.5,.7,.2); p=mat("ガス管",(.46,.44,.40),.5,.4,.2)
@@ -330,7 +337,7 @@ def wires():
     return "電線の端の柱と変圧器の腕金"
 def mirror():
     """曲がり角の先が見えない道に、カーブミラー"""
-    if has("カーブミラー") or "外｜道と駐車場" not in D.collections: return
+    if has("カーブミラー","道路反射鏡") or "外｜道と駐車場" not in D.collections: return
     x,y,g=19.0,-5.15,-3.02; o=mat("橙の柱",(.62,.24,.05),.45,0,.2); rod("カーブミラー｜柱",(x,y,g),(x,y,g+3.25),.038,o,seg=20); lathe("カーブミラー｜根元",[(.16,0),(.16,.06),(.05,.075)],(x,y,g),mat("根元の土台",(.42,.41,.38),.9)); d=Vector((-.62,-.76,-.16)).normalized(); c=Vector((x,y,g+2.72))+d*.13
     lathe("カーブミラー｜鏡",[(.30,.0),(.24,.026),(.16,.046),(.08,.057),(0,.061)],c,mat("曇りかけの鏡",(.80,.82,.80),.05,1,.05),d,seg=40); lathe("カーブミラー｜縁",[(.295,-.02),(.325,-.012),(.325,.012),(.297,.006)],c,o,d,seg=40); lathe("カーブミラー｜背",[(.30,.02),(.24,.05),(0,.06)],c,o,-d,seg=30); rod("カーブミラー｜腕",(x,y,g+2.72),c,.018,o)
     h=cube("カーブミラー｜ひさし",(-.27,-.02,.300),(.27,.14,.306),o,.002); h.data.transform(Matrix.Translation(c)@Vector((0,1,0)).rotation_difference(Vector((d.x,d.y,0))).to_matrix().to_4x4()); return "カーブミラー"

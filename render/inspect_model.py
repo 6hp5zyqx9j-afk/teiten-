@@ -19,6 +19,13 @@ for f in("Apartment_201.blend","Resident.blend"):
     while st: x=st.pop(); x.exclude=False; x.hide_viewport=False; x.collection.hide_viewport=False; st+=list(x.children)
     bpy.context.view_layer.update()
     for n in want:
+        if n.startswith("line:"):   # line:x/y/z:x/y/z  ある点から別の点の方を見たとき、順に何に当たるか
+            a,b=[Vector([float(v) for v in q.split("/")]) for q in n.split(":")[1:]]; d=(b-a).normalized(); S=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get(); o=a
+            for _ in range(5):
+                ok,h,no,i,ob,m=S.ray_cast(dg,o,d)
+                if not ok: print("INFO line",n,"何もない"); break
+                print("INFO line",n,ob.name,[round(x,2) for x in h],"面の向き",[round(x,2) for x in no],[c.name for c in ob.users_collection],[q.material.name for q in ob.material_slots if q.material][:3]); o=h+d*.003
+            continue
         if n.startswith("ray:"):   # ray:CAM01:0.07:0.57  写真のその位置に、何が写っているか
             _,cam,u,v=n.split(":"); S=bpy.context.scene; c=bpy.data.objects[cam]; f=c.data.view_frame(scene=S); dg=bpy.context.evaluated_depsgraph_get(); a=f[3]+(f[0]-f[3])*float(u); b=f[2]+(f[1]-f[2])*float(u); d=(c.matrix_world.to_3x3()@((a+(b-a)*float(v)))).normalized(); o=c.matrix_world.translation.copy()
             for _ in range(6):
