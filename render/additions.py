@@ -53,7 +53,7 @@ class Additions:
         o["time"]=[hm(x) for x in r["time"]] if r.get("time") else None; need(not o["time"] or len(o["time"])==2,'time は ["22:00","08:00"] の形'); pass
         need(t=="prop" or o["do"] or o["place"],"do か place が必要です")
         o["cycle"]=[max(1,int(x)) for x in r["cycle"]] if r.get("cycle") else None; o["stage_days"]=max(1,int(r.get("stage_days",7))); o["loop"]=bool(r.get("loop",True)); o["start"]=days(str(r.get("start","2026-12-22")))
-        o["washed"]=bool(r.get("washed")); need(not o["washed"] or o["cycle"],"washed には cycle が必要です"); o["instead"]=set(lst("instead")); o["hide"]=set(lst("hide")); o["shut"]=r.get("shut")
+        o["door"]=bool(r.get("door")) or any("しめ飾り" in n for n in o["names"]); o["washed"]=bool(r.get("washed")); need(not o["washed"] or o["cycle"],"washed には cycle が必要です"); o["instead"]=set(lst("instead")); o["hide"]=set(lst("hide")); o["shut"]=r.get("shut")
         o["hold"]=str(r["hold"]).removeprefix("HOLD_") if r.get("hold") else None; o["nohold"]="hold" in r and r["hold"] is None
         need(not o["hold"] or "HOLD_"+o["hold"] in have["hold"],"モデルに無い名前: HOLD_"+str(o["hold"])[:50]); return o
     def today(s,o,iso,day):
@@ -86,6 +86,7 @@ class Additions:
         for o in (x for x in s.rules if x["type"]=="prop"):
             if (o["place"] and scene[:2] not in o["place"]) or not s.today(o,iso,day): continue
             if o["do"] and act_of(scene)[1] not in o["do"]: continue
+            if o["door"] and "玄関ドア・開" in sc.get("show",[]): continue   # 玄関の扉に付いた物は、扉が開いている間は消す
             if o["time"]:
                 m=None if slot is None else slot*3; a,b=o["time"]
                 if m is None or not (a<=m<b if a<=b else m>=a or m<b): continue
