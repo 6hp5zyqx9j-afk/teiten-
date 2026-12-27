@@ -1,11 +1,14 @@
 {
  "names": [
-  "shimekazari"
+  "hakusai"
  ],
  "photos": [
-  "2026-12-29/c5_empty_day~240.png",
-  "2026-12-29/c5_empty_lit~410.png"
+  "2027-01-06/c2_empty_day~240.png",
+  "2027-01-07/c2_empty_lit~410.png",
+  "2027-01-08/c2_empty_day~240.png"
  ],
- "bad": {},
+ "bad": {
+  "hakusai": "TRY のどの場面にも出ませんでした（RULES の日付や時刻と TRY を合わせてください）"
+ },
  "rules": []
 }
