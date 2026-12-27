@@ -19,7 +19,7 @@ def lines(axis):
     lo,hi=min(p for p,_ in fixed),max(p for p,_ in fixed); out+=fixed
     for s,p in((1,hi),(-1,lo)):
         k=0
-        while abs(p)<T*N+80: k+=1; p+=s*r.uniform(38,74); out.append((p,r.choice((14,16,18)) if k%8==5 else r.choice((6,6.5,8)) if k%3==0 else r.choice((4,4,4.5,5))))
+        while abs(p)<T*N+80: k+=1; p+=s*(r.uniform(27,41) if axis=="y" else r.uniform(48,86)); out.append((p,r.choice((14,16,18)) if k%8==5 else r.choice((6,6.5,8)) if k%3==0 else r.choice((4,4,4.5,5))))
     return sorted(out)
 def rail(y): return abs(y-6.55)<5.2
 def tall(x,y):
