@@ -12,12 +12,20 @@ print("三角形",n,"秒",round(time.time()-t0,1))
 S.render.engine="CYCLES"; S.cycles.samples=24; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.exposure=.2
 w=S.world=bpy.data.worlds.new("空"); w.use_nodes=True; t=w.node_tree; bg=next(x for x in t.nodes if x.type=="BACKGROUND"); bg.inputs[0].default_value=(.50,.62,.80,1); bg.inputs[1].default_value=.75
 q=bpy.data.lights.new("日","SUN"); q.energy=3.6; q.angle=.012; q.color=(1,.94,.84); o=bpy.data.objects.new("日",q); o.rotation_euler=(math.radians(-52),0,math.radians(28)); S.collection.objects.link(o)
+def bright(res):
+    """本物のカメラのように、日かげの道では露出を上げる。小さく1枚撮って明るさを見る"""
+    try:
+        q=os.path.join(out,"_try.jpg"); S.render.resolution_x,S.render.resolution_y=160,90; S.cycles.samples=12; S.render.filepath=q; bpy.ops.render.render(write_still=True); i=bpy.data.images.load(q); p=list(i.pixels); bpy.data.images.remove(i); os.remove(q)
+        a=sum(sum(p[k:k+3])/3 for k in range(0,len(p),4))/(len(p)/4); return max(0,min(1.9,math.log2((.40/max(a,.02))**2.2)*.62))
+    except Exception as e: print("露出はそのまま",e); return 0
+    finally: S.render.resolution_x,S.render.resolution_y=res; S.cycles.samples=24
 def shot(n,a,b,fov=60,res=(1152,648),ortho=None):
     k=bpy.data.cameras.new(n); k.clip_end=9000; k.clip_start=.05; o=bpy.data.objects.new(n,k); S.collection.objects.link(o); o.location=a; o.rotation_euler=(Vector(b)-Vector(a)).to_track_quat("-Z","Y").to_euler(); k.angle=math.radians(fov)
     if ortho: k.type="ORTHO"; k.ortho_scale=ortho; o.rotation_euler=(0,0,math.pi)
-    S.camera=o; S.render.resolution_x,S.render.resolution_y=res; S.render.filepath=f"{out}/{n}.jpg"; S.render.image_settings.file_format="JPEG"; bpy.ops.render.render(write_still=True); print("撮影",n)
+    S.camera=o; S.render.resolution_x,S.render.resolution_y=res; S.render.image_settings.file_format="JPEG"; S.view_settings.exposure=.2+(0 if ortho or n.endswith(("bird","_ue")) else bright(res)); S.render.filepath=f"{out}/{n}.jpg"; bpy.ops.render.render(write_still=True); S.view_settings.exposure=.2; print("撮影",n)
 if not tl: shot("map",(0,0,900),(0,0,0),res=(1200,1200),ortho=4200); shot("bird",(420,900,330),(-500,-300,0),62)
 for tx,ty in tl:
+    for i,(p,q,f) in enumerate((city.special(tx,ty) or {}).get("VIEW",[])): shot(f"{tx}_{ty}_koko{i+1}",(*warp(*p[:2]),G+p[2]),(*warp(*q[:2]),G+q[2]),f)      # 手で作った場所の、見せたい向き
     cx,cy=(tx+.5)*T,(ty+.5)*T; a=warp(cx+130,cy+150); b=warp(cx,cy); shot(f"{tx}_{ty}_ue",(*a,85),(*b,G),58)
     Y=[p for p,v in city.lines("y") if ty*T<=p<(ty+1)*T and abs(p-6.55)>7]; X=[p for p,v in city.lines("x") if tx*T<=p<(tx+1)*T]
     for i,(ax,L) in enumerate((("y",Y),("x",X))):

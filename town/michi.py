@@ -7,6 +7,13 @@ def at(ax,p,q,o): return warp(p+o,q) if ax=="x" else warp(q,p+o)
 def ok(ax,p,q):
     x,y=(p,q) if ax=="x" else (q,p); H=city.HOME
     return not(H[0]-1<x<H[1]+1 and H[2]-1<y<H[3]+1) and abs(y-6.55)>6.6 and abs(y-city.RIVER)>13.5
+def cuts(ax,p,a,b,wet=False):
+    """a〜b から、アパートの範囲（wet なら線路と川も）をぴったり除いた残り"""
+    H=city.HOME; u,v,s,t=(H[2],H[3],H[0],H[1]) if ax=="x" else H; X=[(u,v)] if s<p<t else []
+    if wet and ax=="x": X+=[(6.55-3.2,6.55+3.2),(city.RIVER-13.5,city.RIVER+13.5)]
+    out=[(a,b)]
+    for u,v in X: out=[q for c,d in out for q in((c,min(d,u)),(max(c,v),d)) if q[1]-q[0]>.01]
+    return out
 class Way(kit.Put):
     """道の上の1点。x は進む向き（d=1 で数字が増える方）、y は左"""
     def __init__(s,M,ax,p,q,o,d=1):
@@ -14,10 +21,11 @@ class Way(kit.Put):
 def left(ax,d): return -d if ax=="x" else d        # 左が、o のどちら側か
 def band(M,m,ax,p,a,b,o0,o1,z,z1=None,step=12):
     """道に沿う帯。z1 を書くと、o0 の所に立つ面（縁石の横など）"""
+    for c,d in cuts(ax,p,a,b,True): _band(M,m,ax,p,c,d,o0,o1,z,z1,step)
+def _band(M,m,ax,p,a,b,o0,o1,z,z1,step):
     n=max(1,math.ceil((b-a)/step))
     for i in range(n):
         s,e=a+(b-a)*i/n,a+(b-a)*(i+1)/n
-        if not(ok(ax,p,s) and ok(ax,p,e)): continue
         A,B=at(ax,p,s,o0),at(ax,p,e,o0)
         if z1 is not None: M.quad(m,[(*A,G+z),(*B,G+z),(*B,G+z1),(*A,G+z1)]); continue
         C,D=at(ax,p,e,o1),at(ax,p,s,o1); M.quad(m,[(*q,G+z) for q in((A,D,C,B) if (o1>o0)==(ax=="x") else (A,B,C,D))][::-1 if ax=="x" else 1])

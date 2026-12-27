@@ -31,17 +31,21 @@ def mat(n):
         v=t.nodes.new("ShaderNodeVectorMath"); v.operation="SCALE"; v.inputs[0].default_value=c; t.links.new(mix,v.inputs["Scale"]); t.links.new(v.outputs[0],b.inputs["Base Color"])
     return m
 def strip(M,m,axis,p,w,a,b,z,step=12,gap=0):
-    """道や線路のように、曲がりに沿って続く帯"""
+    """道や線路のように、曲がりに沿って続く帯。アパートの範囲の端で、ぴったり切る"""
+    for c,d in michi.cuts(axis,p,a,b): _strip(M,m,axis,p,w,c,d,z,step,gap)
+def _strip(M,m,axis,p,w,a,b,z,step,gap):
     n=max(1,int((b-a)/step))
     for i in range(n):
         if gap and i%2: continue
         s,e=a+(b-a)*i/n,a+(b-a)*(i+1)/n; q=[(p-w/2,s),(p+w/2,s),(p+w/2,e),(p-w/2,e)] if axis=="x" else [(s,p-w/2),(e,p-w/2),(e,p+w/2),(s,p+w/2)]
         if gap: q=[q[k] for k in range(4)]
-        if city.HOME[0]<(q[0][0]+q[2][0])/2<city.HOME[1] and city.HOME[2]<(q[0][1]+q[2][1])/2<city.HOME[3]: continue
         M.quad(m,[(*warp(*k),G+z) for k in q])
 def tile(tx,ty,L):
     M=kit.Mesh(); M.L=L; x0,x1,y0,y1=tx*T,(tx+1)*T,ty*T,(ty+1)*T; sp=city.special(tx,ty); clear=list(sp.get("CLEAR",[])) if sp else []; ps=[]      # ps は電柱の場所
-    for i in range(10): strip(M,"地面","x",x0+T*(i+.5)/10,T/10+.02,y0,y1,-.03,25)
+    H=city.HOME; gx,gy=(sorted({a+T*i/10 for i in range(11)}|{h for h in q if a<h<a+T}) for a,q in((x0,H[:2]),(y0,H[2:])))
+    for a,b in zip(gx,gx[1:]):
+        for c,d in zip(gy,gy[1:]):
+            if not(H[0]<(a+b)/2<H[1] and H[2]<(c+d)/2<H[3]): M.quad("地面",[(*warp(*k),G-.03) for k in((a,c),(b,c),(b,d),(a,d))])
     for ax,a,b,c,d in(("x",x0,x1,y0,y1),("y",y0,y1,x0,x1)):
         for p,w in lines(ax):
             if not a<=p<b: continue
@@ -53,11 +57,15 @@ def tile(tx,ty,L):
                     michi.pole(M,ax,p,w,q,o,f"{ax}{p:.0f}/{q:.0f}"); ps.append(warp(p+o,q) if ax=="x" else warp(q,p+o))
                     if n+1<len(Q) and Q[n+1][0]-q<56: l=Q[n+1][0]-q; [michi.wire(M,a_,b_,l*.012*(1+.25*(k%3)),.011 if k<5 else .017) for k,(a_,b_) in enumerate(zip(michi.ends(ax,p,w,q,o),michi.ends(ax,p,w,*Q[n+1])))]
     if y0<=6.55<y1:   # 線路
-        strip(M,"砕石","y",6.55,5.6,x0,x1,.06,8)
-        for s in(-.72,.72): strip(M,"レール","y",6.55+s*1.0,.07,x0,x1,.3,8)
+        strip(M,"砕石","y",6.55,2.94,x0,x1,.05,8); [michi.band(M,"砕石","y",6.55,x0,x1,s*1.47,0,-.04,.05,8) for s in(-1,1)]      # 幅、間かく、高さは、アパートの前の線路の実測に合わせてある
+        for c in(6.0,7.1):
+            strip(M,"レール","y",c,.062,x0,x1,.1735,8)
+            if L>=3: [michi.band(M,"レール","y",c,x0,x1,s*.031,0,.06,.1735,8) for s in(-1,1)]
         if L>=2:
             q=x0
-            while q<x1: strip(M,"枕木","x",q,.24,5.35,7.75,.2,5); q+=.65 if L>=3 else 1.3
+            while q<x1:
+                if not H[0]-.12<q<H[1]+.12: P=kit.Put(M,q,6.55); P.box("枕木",-.11,.11,-1.0,1.0,.02,.095)
+                q+=.62 if L>=3 else 1.24
         if x0<=city.STATION[0]<x1:
             for s in(-1,1): P=kit.Put(M,city.STATION[0],6.55+s*4.4); P.box("ホーム",-60,60,-1.5,1.5,0,1.1); P.box("屋根_灰",-34,34,-1.4,1.4,4.1,4.25,bottom=True); [P.box("鉄",u-.08,u+.08,-.08,.08,1.1,4.1) for u in range(-32,33,8)]
     if y0<=city.RIVER<y1: strip(M,"川","y",city.RIVER,15,x0,x1,.02,10); [strip(M,"護岸","y",city.RIVER+s*9.2,3.4,x0,x1,.35,10) for s in(-1,1)]
