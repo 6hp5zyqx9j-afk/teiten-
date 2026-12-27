@@ -2,10 +2,10 @@
    ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目"""
 import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
-import city,build as B
+import city,parts,build as B
 from city import T,warp,G
 from mathutils import Vector
-out=sys.argv[1]; os.makedirs(out,exist_ok=True); tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:]]; S=bpy.context.scene; t0=time.time()
+out=sys.argv[1]; os.makedirs(out,exist_ok=True); tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:]]; S=bpy.context.scene; t0=time.time(); parts.load()
 if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-3,4) for j in range(-3,4) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=1 else (99,99)) for q in k)
 else: n=B.build(near=(-1,0),reach=2)
 print("三角形",n,"秒",round(time.time()-t0,1))
