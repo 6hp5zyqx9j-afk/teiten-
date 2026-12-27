@@ -1,0 +1,25 @@
+"""街を撮る。python town/look.py 出力 [ます …]   例: python town/look.py /tmp/town 0_-1
+   ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目"""
+import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
+import city,build as B
+from city import T,warp,G
+from mathutils import Vector
+out=sys.argv[1]; os.makedirs(out,exist_ok=True); tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:]]; S=bpy.context.scene; t0=time.time()
+if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-3,4) for j in range(-3,4) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=1 else (99,99)) for q in k)
+else: n=B.build(near=(-1,0),reach=2)
+print("三角形",n,"秒",round(time.time()-t0,1))
+S.render.engine="CYCLES"; S.cycles.samples=24; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.exposure=.2
+w=S.world=bpy.data.worlds.new("空"); w.use_nodes=True; t=w.node_tree; bg=next(x for x in t.nodes if x.type=="BACKGROUND"); bg.inputs[0].default_value=(.50,.62,.80,1); bg.inputs[1].default_value=.75
+q=bpy.data.lights.new("日","SUN"); q.energy=3.6; q.angle=.012; q.color=(1,.94,.84); o=bpy.data.objects.new("日",q); o.rotation_euler=(math.radians(-52),0,math.radians(28)); S.collection.objects.link(o)
+def shot(n,a,b,fov=60,res=(1152,648),ortho=None):
+    k=bpy.data.cameras.new(n); k.clip_end=9000; k.clip_start=.05; o=bpy.data.objects.new(n,k); S.collection.objects.link(o); o.location=a; o.rotation_euler=(Vector(b)-Vector(a)).to_track_quat("-Z","Y").to_euler(); k.angle=math.radians(fov)
+    if ortho: k.type="ORTHO"; k.ortho_scale=ortho; o.rotation_euler=(0,0,math.pi)
+    S.camera=o; S.render.resolution_x,S.render.resolution_y=res; S.render.filepath=f"{out}/{n}.jpg"; S.render.image_settings.file_format="JPEG"; bpy.ops.render.render(write_still=True); print("撮影",n)
+if not tl: shot("map",(0,0,900),(0,0,0),res=(1200,1200),ortho=4200); shot("bird",(420,900,330),(-500,-300,0),62)
+for tx,ty in tl:
+    cx,cy=(tx+.5)*T,(ty+.5)*T; a=warp(cx+130,cy+150); b=warp(cx,cy); shot(f"{tx}_{ty}_ue",(*a,85),(*b,G),58)
+    Y=[p for p,v in city.lines("y") if ty*T<=p<(ty+1)*T and abs(p-6.55)>7]; X=[p for p,v in city.lines("x") if tx*T<=p<(tx+1)*T]
+    for i,(ax,L) in enumerate((("y",Y),("x",X))):
+        if not L: continue
+        p=L[len(L)//2]; c=(tx+.12)*T if ax=="y" else (ty+.12)*T; f=(lambda s: warp(s,p)) if ax=="y" else (lambda s: warp(p,s)); shot(f"{tx}_{ty}_me{i+1}",(*f(c),G+1.55),(*f(c+45),G+2.1),68)

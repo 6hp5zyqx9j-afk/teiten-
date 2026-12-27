@@ -1,0 +1,40 @@
+name: 街の試し撮り
+# main 以外の枝で town/ が変わると試し撮りをして、写真を goods-try 枝に出す。最後のコミットの説明に [ok] があり、合格なら main に入れる
+on:
+  push:
+    branches-ignore: [main, days, goods-try]
+    paths: ["town/**"]
+permissions: { contents: read }
+concurrency: { group: "town-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
+      - run: mkdir -p out && bash render/overlay.sh "${{ github.sha }}" town
+      - env: { BEFORE: "${{ github.event.before }}" }
+        run: |
+          python town/look.py out/town | grep -E "三角|撮影|Error"
+          python town/changed.py > tiles.txt; cat tiles.txt; python town/look.py out/town $(cat tiles.txt) | grep -E "三角|撮影|Error"
+          test -s out/town/bird.jpg && python town/check.py out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, retention-days: 3 }
+  deliver:
+    needs: try
+    if: always() && needs.try.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: out, path: out }
+      - env: { TOKEN: "${{ github.token }}", BRANCH: "${{ github.ref_name }}", OK: "${{ contains(github.event.head_commit.message, '[ok]') && needs.try.result == 'success' && '1' || '' }}", SHA: "${{ github.sha }}", RESULT: "${{ needs.try.result }}" }
+        run: bash render/deliver.sh town

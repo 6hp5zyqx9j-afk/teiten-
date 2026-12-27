@@ -1,0 +1,5 @@
+# 結果を goods-try 枝に出し、[ok] で合格した分を main に入れる。使い方: deliver.sh <goods|rooms|town>
+A=$1; URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; git config --global user.name teiten; git config --global user.email noreply@github.com; MERGED=no
+if [ -n "$OK" ]; then for i in 1 2 3 4 5; do git fetch -q origin main; git reset -q --hard origin/main; bash render/overlay.sh "$SHA" "$A" auto >/dev/null; rm -f changed.txt changed_files.txt; git add "$A" auto; git commit -qm "Auto: $A ($BRANCH)" && git push -q "$URL" HEAD:main && MERGED=yes && break; sleep 5; done; fi
+for i in 1 2 3 4 5; do rm -rf t; git clone -q --depth 1 -b goods-try "$URL" t || exit 1; mkdir -p out; cp -r out/. t/; L=last.json; [ "$A" = goods ] || L=last-$A.json
+printf '{"area":"%s","branch":"%s","sha":"%s","try":"%s","merged":"%s","time":"%s"}\n' "$A" "$BRANCH" "$SHA" "$RESULT" "$MERGED" "$(date -u +%FT%TZ)" > t/$L; git -C t add -A; git -C t commit -qm "try $A $BRANCH"; git -C t push -q "$URL" goods-try && break; sleep 5; done; echo "merged=$MERGED"

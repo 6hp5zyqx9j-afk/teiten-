@@ -1,0 +1,67 @@
+"""ますを組み立てて Blender の物にする。build(tiles=None, near=None): near のますだけ細かく、遠くは粗く"""
+import bpy,math,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import city,kit
+from city import T,N,G,warp,lines
+C={"壁_白":(.62,.61,.57),"壁_クリーム":(.56,.49,.36),"壁_灰":(.34,.34,.33),"壁_茶":(.25,.17,.12),"壁_ベージュ":(.45,.37,.28),"壁_薄緑":(.36,.41,.34),"タイル_茶":(.26,.13,.08),"タイル_灰":(.28,.29,.30),"基礎":(.33,.32,.30),"屋根_黒":(.045,.045,.05),"屋根_灰":(.14,.14,.15),"屋根_茶":(.16,.08,.05),"屋根_青":(.05,.10,.15),"屋上":(.27,.28,.27),"窓":(.035,.045,.05),"店の窓":(.10,.10,.09),"サッシ":(.42,.42,.40),"玄関戸":(.13,.09,.06),"室外機":(.55,.54,.49),"塀_ブロック":(.32,.31,.29),"塀_白":(.55,.53,.48),"生垣":(.05,.10,.03),"葉":(.055,.115,.03),"幹":(.12,.08,.05),"芝":(.11,.15,.05),"土":(.33,.26,.17),"木":(.18,.10,.05),"朱":(.42,.06,.03),"電柱":(.33,.32,.30),"鉄":(.12,.12,.12),"タイヤ":(.02,.02,.02),"車_白":(.68,.68,.66),"車_銀":(.38,.39,.40),"車_黒":(.03,.03,.035),"車_青":(.05,.10,.24),"車_赤":(.33,.03,.03),"看板_赤":(.45,.04,.03),"看板_青":(.04,.11,.35),"看板_緑":(.04,.22,.09),"看板_白":(.65,.64,.6),"看板_黄":(.6,.42,.04),"道":(.085,.085,.088),"線":(.6,.6,.57),"地面":(.24,.23,.20),"砕石":(.20,.18,.16),"枕木":(.24,.23,.21),"レール":(.22,.17,.13),"川":(.05,.075,.07),"護岸":(.31,.31,.29),"ホーム":(.36,.35,.33)}
+GLOSS={"窓":.06,"店の窓":.08,"川":.05,"車_白":.2,"車_銀":.2,"車_黒":.15,"車_青":.2,"車_赤":.2,"レール":.35}
+def mat(n):
+    k="街｜"+n; m=bpy.data.materials.get(k)
+    if m: return m
+    m=bpy.data.materials.new(k); m.use_nodes=True; t=m.node_tree; b=next(x for x in t.nodes if x.type=="BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value=GLOSS.get(n,.82); c=C[n]; b.inputs["Base Color"].default_value=(*c,1)
+    if n not in GLOSS:   # 大きなむらと、細かい汚れ
+        g=t.nodes.new("ShaderNodeNewGeometry"); mix=None
+        for s,d in((.21,.16),(2.7,.22)):
+            q=t.nodes.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value=s; q.inputs["Detail"].default_value=6; t.links.new(g.outputs["Position"],q.inputs["Vector"]); r=t.nodes.new("ShaderNodeMapRange"); r.inputs["From Min"].default_value=.3; r.inputs["From Max"].default_value=.7; r.inputs["To Min"].default_value=1-d; r.inputs["To Max"].default_value=1+d*.6; t.links.new(q.outputs[0],r.inputs[0])
+            if mix is None: mix=r.outputs[0]
+            else: x=t.nodes.new("ShaderNodeMath"); x.operation="MULTIPLY"; t.links.new(mix,x.inputs[0]); t.links.new(r.outputs[0],x.inputs[1]); mix=x.outputs[0]
+        v=t.nodes.new("ShaderNodeVectorMath"); v.operation="SCALE"; v.inputs[0].default_value=c; t.links.new(mix,v.inputs["Scale"]); t.links.new(v.outputs[0],b.inputs["Base Color"])
+    return m
+def strip(M,m,axis,p,w,a,b,z,step=12,gap=0):
+    """道や線路のように、曲がりに沿って続く帯"""
+    n=max(1,int((b-a)/step))
+    for i in range(n):
+        if gap and i%2: continue
+        s,e=a+(b-a)*i/n,a+(b-a)*(i+1)/n; q=[(p-w/2,s),(p+w/2,s),(p+w/2,e),(p-w/2,e)] if axis=="x" else [(s,p-w/2),(e,p-w/2),(e,p+w/2),(s,p+w/2)]
+        if gap: q=[q[k] for k in range(4)]
+        if city.HOME[0]<(q[0][0]+q[2][0])/2<city.HOME[1] and city.HOME[2]<(q[0][1]+q[2][1])/2<city.HOME[3]: continue
+        M.quad(m,[(*warp(*k),G+z) for k in q])
+def tile(tx,ty,L):
+    M=kit.Mesh(); x0,x1,y0,y1=tx*T,(tx+1)*T,ty*T,(ty+1)*T; sp=city.special(tx,ty); clear=list(sp.get("CLEAR",[])) if sp else []
+    for i in range(10): strip(M,"地面","x",x0+T*(i+.5)/10,T/10+.02,y0,y1,-.03,25)
+    for ax,a,b,c,d in(("x",x0,x1,y0,y1),("y",y0,y1,x0,x1)):
+        for p,w in lines(ax):
+            if not a<=p<b: continue
+            strip(M,"道",ax,p,w,c,d,.0 if ax=="x" else .004)
+            if L>=2 and w>=6: strip(M,"線",ax,p,.13,c,d,.012,3 if w>=8 else 4,1); [strip(M,"線",ax,p+s*(w/2-(1.6 if w>9 else .35)),.13,c,d,.011) for s in(-1,1)] if w>=8 else 0
+            if L>=3:
+                q=c+9
+                while q<d:
+                    e=(p+w/2-.35,q) if ax=="x" else (q,p-w/2+.35)
+                    if city.free(*e,1,1) and not any(abs((q if ax=="x" else q)-o)<v/2+1.5 for o,v in lines("y" if ax=="x" else "x")): kit.pole(kit.Put(M,*e),0,0)
+                    q+=31
+    if y0<=6.55<y1:   # 線路
+        strip(M,"砕石","y",6.55,5.6,x0,x1,.06,8)
+        for s in(-.72,.72): strip(M,"レール","y",6.55+s*1.0,.07,x0,x1,.3,8)
+        if L>=2:
+            q=x0
+            while q<x1: strip(M,"枕木","x",q,.24,5.35,7.75,.2,5); q+=.65 if L>=3 else 1.3
+        if x0<=city.STATION[0]<x1:
+            for s in(-1,1): P=kit.Put(M,city.STATION[0],6.55+s*4.4); P.box("ホーム",-60,60,-1.5,1.5,0,1.1); P.box("屋根_灰",-34,34,-1.4,1.4,4.1,4.25,bottom=True); [P.box("鉄",u-.08,u+.08,-.08,.08,1.1,4.1) for u in range(-32,33,8)]
+    if y0<=city.RIVER<y1: strip(M,"川","y",city.RIVER,15,x0,x1,.02,10); [strip(M,"護岸","y",city.RIVER+s*9.2,3.4,x0,x1,.35,10) for s in(-1,1)]
+    for l in city.lots(tx,ty):
+        x,y,w,d=l[:4]
+        if city.free(x,y,w,d) and not any(x+w/2>a and x-w/2<b and y+d/2>c and y-d/2<e for a,b,c,e in clear): kit.lot(M,l,L)
+    if sp: sp["build"](kit,lambda x,y,face=1: kit.Put(M,x,y,face),G)
+    return M
+def build(tiles=None,near=None,reach=1):
+    col=bpy.data.collections.get("TOWN") or bpy.data.collections.new("TOWN")
+    if col.name not in bpy.context.scene.collection.children: bpy.context.scene.collection.children.link(col)
+    n=0
+    for tx,ty in tiles or [(a,b) for a in range(-N,N) for b in range(-N,N)]:
+        L=city.level(tx,ty)
+        if near is not None and max(abs(tx-near[0]),abs(ty-near[1]))>reach: L=1
+        M=tile(tx,ty,L); V=[];F=[];I=[];ms=[]
+        for k,(m,v) in enumerate(M.v.items()): a=len(V); V+=v; f=M.f[m]; F+=[tuple(i+a for i in q) for q in f]; I+=[k]*len(f); ms.append(mat(m))
+        me=bpy.data.meshes.new(f"街_{tx}_{ty}"); me.from_pydata(V,[],F); [me.materials.append(m) for m in ms]; me.polygons.foreach_set("material_index",I); me.update(); col.objects.link(bpy.data.objects.new(me.name,me)); n+=sum(len(f)-2 for f in F)
+    return n
