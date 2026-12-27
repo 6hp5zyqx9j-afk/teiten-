@@ -59,6 +59,7 @@ def add_parts():
     for l in list(D.libraries): D.libraries.remove(l)
     if PARTS: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("足した小物:",PARTS,flush=True)
 PARTS={}; add_parts()
+import goods; goods.build(R,PARTS); LC.clear(); walk(bpy.context.view_layer.layer_collection); print("goods:",{k:v for k,v in PARTS.items() if k.startswith("goods/")},flush=True)
 PROPS=[c.name for c in D.collections["PROPS"].children]
 DEF=["掛布団・通常","玄関ドア・閉","冷蔵庫・閉","窓辺・平常","壁の半纏","踏み台","冬_みかん"]
 SUB=[c.name for c in RES.children]

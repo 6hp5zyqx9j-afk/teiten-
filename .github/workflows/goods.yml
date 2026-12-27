@@ -1,0 +1,58 @@
+name: 小物の試し撮り
+# main 以外の枝で goods/ が変わると、最新の main の部屋に置いて撮り、写真を goods-try 枝に出す。
+# その枝の最後のコミットの説明に [ok] があり、撮影も通れば、goods/ だけを main に入れる
+on:
+  push:
+    branches-ignore: [main, days, goods-try]
+    paths: ["goods/*.py"]
+permissions: { contents: read }
+concurrency: { group: "goods-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mine }
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: 変わった小物を main に重ねる
+        run: |
+          mkdir -p goods raw; for f in mine/goods/*.py; do b=$(basename "$f"); cmp -s "$f" "goods/$b" || echo "${b%.py}"; done > changed.txt
+          cp mine/goods/* goods/; cat changed.txt; test -s changed.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+        run: python render/fetch_model.py model
+      - run: |
+          python render/goods_plan.py changed.txt plan.json
+          set -o pipefail; python render/shoot.py raw plan.json model 0/1 | grep -E "^done|無い名前|goods|Error"
+          python render/goods_check.py changed.txt raw plan.json out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: goods, path: out, retention-days: 3 }
+  deliver:
+    needs: try
+    if: always() && needs.try.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: { group: goods-deliver, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mine }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: goods, path: out }
+      - env: { TOKEN: "${{ github.token }}", BRANCH: "${{ github.ref_name }}", OK: "${{ contains(github.event.head_commit.message, '[ok]') && needs.try.result == 'success' && '1' || '' }}", SHA: "${{ github.sha }}", RESULT: "${{ needs.try.result }}" }
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; git config --global user.name teiten; git config --global user.email noreply@github.com
+          MERGED=no
+          if [ -n "$OK" ]; then
+            cd main; mkdir -p goods; cp ../mine/goods/* goods/; git add goods; git commit -qm "Goods: ${BRANCH}" && git push -q "$URL" HEAD:main && MERGED=yes; cd ..
+          fi
+          git clone -q --depth 1 -b goods-try "$URL" t 2>/dev/null || { mkdir t; git -C t init -q -b goods-try; }
+          mkdir -p t out; cp -r out/. t/; printf '{"branch":"%s","sha":"%s","try":"%s","merged":"%s","time":"%s"}\n' "$BRANCH" "$SHA" "$RESULT" "$MERGED" "$(date -u +%FT%TZ)" > t/last.json
+          cd t; git add -A; git commit -qm "try ${BRANCH}" || true; git push -q "$URL" goods-try
