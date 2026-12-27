@@ -7,8 +7,6 @@
   "2027-01-07/c2_empty_lit~410.png",
   "2027-01-08/c2_empty_day~240.png"
  ],
- "bad": {
-  "hakusai": "TRY のどの場面にも出ませんでした（RULES の日付や時刻と TRY を合わせてください）"
- },
+ "bad": {},
  "rules": []
 }
