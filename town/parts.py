@@ -21,12 +21,12 @@ def load():
     for l in list(D.libraries): D.libraries.remove(l)
     json.dump(NOTE,open("parts.json","w"),ensure_ascii=False); return READY
 def has(name): return name in load()
-def _set(name,x,y,z,a,size):
+def _set(name,x,y,z,a,size,flip=False):
     if not has(name): return None
     o=bpy.data.objects.new("置いた｜"+name,None); o.instance_type="COLLECTION"; o.instance_collection=READY[name]; (bpy.data.collections.get("TOWN") or bpy.context.scene.collection).objects.link(o)
-    o.location=(x,y,z); o.rotation_euler=(0,0,a); o.scale=(size,)*3; return o
+    o.location=(x,y,z); o.rotation_euler=(0,0,a); o.scale=(-size if flip else size,size,size); return o
 def put(name,x,y,face=1,turn=0,size=1): return _set(name,*city.warp(x,y),city.G,city.turn(x,y)+(0 if face>0 else math.pi)+turn,size)
-def on(P,name,x,y,z=0,turn=0,size=1): return _set(name,*P.p(x,y,z),math.atan2(P.s,P.c)+turn,size)      # P（kit.Put や michi.Way）の敷地の座標で置く。車など、部品の中で使う
+def on(P,name,x,y,z=0,turn=0,size=1,flip=False): return _set(name,*P.p(x,y,z),math.atan2(P.s,P.c)+turn,size,flip)      # P（kit.Put や michi.Way）の敷地の座標で置く。車など、部品の中で使う
 # ---- 受け取った形の色と汚れ
 def _base(m):
     t=m.node_tree if m and m.use_nodes else None; b=next((x for x in t.nodes if x.type=="BSDF_PRINCIPLED"),None) if t else None; return t,b

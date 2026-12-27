@@ -1,6 +1,7 @@
 """線路ぎわ。踏切（渡り板、停止線、警報機と遮断機）、細い道の行き止まり、線路ぞいの柵、草、ケーブルのふた。
    座標は線路の中心から: x は線路に沿って西へ、y は南へ。高さは地面から"""
-import math,city,kit,michi
+import math,city,kit,michi,parts
+KEI,SHA="TOWN_踏切警報機","TOWN_踏切遮断機"                               # dotsくんの形。届いていれば、簡単な形の代わりに置く
 from city import R,lines
 Y=6.55; HALF=1.62; RISE=3.2; FENCE=4.5; TOP=.158      # 渡り板の半分の幅、坂の始まり、柵の位置、板の高さ（レールの頭は .1735）
 def kind(p,w):
@@ -39,6 +40,7 @@ def beam(P,m,a,b,h,y0,y1):
     for (x,z),(c,e) in zip(q,q[1:]+q[:1]): P.poly(m,[(x,y0,z),(x,y1,z),(c,y1,e),(c,y0,e)])
 def warn(P,x,s,r):
     """警報機。s の向き（-1=北、1=南）から来る人に見せる"""
+    if parts.has(KEI): parts.on(P,KEI,x,s*2.95,turn=0 if s>0 else math.pi); return
     y=s*2.95; P.box("側溝",x-.24,x+.24,y-.24,y+.24,-.05,.10); stripe(P,x,y,.055,.1,3.35)
     for g in(-1,1):                                                          # ばってん。黄と黒
         for i in range(6): t=lambda k:(x+g*(-.5+k/6),2.72+(k/6)*.62); beam(P,"黄" if i%2 else "鉄",t(i),t(i+1),.13,y+s*(.075+.012*g)-.008,y+s*(.075+.012*g)+.008)
@@ -48,6 +50,7 @@ def warn(P,x,s,r):
     michi.drum(P,"鉄_灰",x,y,.11,.15,3.38,3.56,10); P.box("看板_黄",x-.2,x+.2,y+s*.06-.006,y+s*.06+.006,1.35,1.75); P.box("鉄_灰",x-.13,x+.13,y-s*.06-.1,y-s*.06+.1,.75,1.2)      # 鐘、注意の札、非常ボタンの箱
 def gate(P,x,s,out,l):
     """遮断機。竿は上がっている。out は竿の倒れる向き"""
+    if parts.has(SHA): parts.on(P,SHA,x,s*2.75,turn=0 if s>0 else math.pi,flip=out*s<0); return      # 竿は道の側へ倒れる向き
     y=s*2.75; P.box("側溝",x-.26,x+.26,y-.26,y+.26,-.05,.12); P.box("看板_黄",x-.17,x+.17,y-.15,y+.15,.12,1.02); P.box("鉄",x-.175,x+.175,y-.155,y+.155,.62,.72); P.box("鉄",x-.10,x+.10,y+s*.151-.02,y+s*.151+.02,.8,1.0)
     a=math.radians(83); n=max(4,round(l/.45)); t=lambda k:(x+out*l*k/n*math.cos(a),y+s*.2,.92+l*k/n*math.sin(a))
     for i in range(n): michi.bar(P,"黄" if i%2 else "鉄",t(i),t(i+1),.026-.010*i/n,6)

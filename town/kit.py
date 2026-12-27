@@ -84,6 +84,7 @@ def block(P,w,d,r,L,floors,shop=False):
     if L>=3:
         for i in range(max(1,int((x1-x0)/4))): P.box("室外機",x0+1+i*3.6,x0+1.9+i*3.6,y0+.6,y0+1,H,H+.8)
         omote.sides(P,x0,x1,y0,y1,floors,.2,3.05,omote.rnd(P,"横")); michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop)
+        if inside and ura.some(P): ura.back(P,x0,x1,y0,d,nb,floors,H,omote.rnd(P,"裏"))
     return x0+.8,y1+.1,min(H-.4,6.2)
 def tree(P,x,y,h,r,n=1):
     if getattr(P.M,"L",3)>=3: return michi.leafy(P,x,y,h,r,n)
@@ -95,7 +96,8 @@ CARS={"白":(.70,.70,.67),"銀":(.40,.41,.42),"黒":(.028,.028,.032),"青灰":(.
 def car(P,x,y,r):
     m=r.choice(("車_白","車_白","車_銀","車_黒","車_青","車_赤")); l=r.uniform(3.4,4.5)/2
     if getattr(P.M,"L",3)>=3 and parts.has("TOWN_車"):      # dotsくんの軽。色は箱の車と同じ割合で、向きは半分ずつ
-        q=omote.rnd(P,"車"); N=parts.colors("TOWN_車","TOWN_車_塗装",CARS); n={"車_白":q.choice((0,0,5)),"車_銀":1,"車_黒":2,"車_青":3,"車_赤":4}[m]; parts.on(P,N[n],x,y,turn=q.choice((0,math.pi))+q.uniform(-.03,.03)); return
+        q=omote.rnd(P,"車")
+        N=parts.colors("TOWN_車","TOWN_車_塗装",CARS); n={"車_白":q.choice((0,0,5)),"車_銀":1,"車_黒":2,"車_青":3,"車_赤":4}[m]; parts.on(P,N[n],x,y,turn=q.choice((0,math.pi))+q.uniform(-.03,.03)); return
     P.box(m,x-.8,x+.8,y-l,y+l,.32,.85); P.box("窓",x-.7,x+.7,y-l*.55,y+l*.75,.85,1.38,m)
     for u in(-.72,.72):
         for v in(-l*.62,l*.62): P.box("タイヤ",x+u-.1,x+u+.1,y+v-.3,y+v+.3,0,.6)
@@ -118,4 +120,4 @@ def lot(M,l,L,ps=()):
         elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,top,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
         else: block(P,w,d,r,L,max(3,min(top+omote.rnd(P,"高さ").choice((-1,0,0,1)),round(h/3.05*r.uniform(.7,1.7)))),True)
     if e and L>=3 and ps: michi.drop(M,P,*e,ps)
-import michi,omote,parts,akichi      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi,ura      # michi も kit を使うので、最後に読む
