@@ -20,7 +20,9 @@ jobs:
       - name: 前の写しを出す
         run: git clone -q --depth 1 -b board "https://github.com/${GITHUB_REPOSITORY}.git" board 2>/dev/null && rm -rf board/.git || mkdir -p board
       - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
-        run: python3 render/board.py board
+        run: |
+          python3 render/board.py board
+          python3 -c "import sys,os; sys.path.insert(0,'render'); import board as B; B.NAMES={'props_first.json'}; r=B.receive(os.environ['TEITEN_ICLOUD']); print('TEST',r[0],len(r[1]),r[2])"
       - name: board 枝に置く（履歴は残さない）
         env: { TOKEN: "${{ github.token }}" }
         run: |
