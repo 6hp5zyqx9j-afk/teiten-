@@ -111,9 +111,11 @@ def lot(M,l,L,ps=()):
         P.box("朱",-2.3,2.3,d/2-2.1,d/2-1.8,3.3,3.55); P.box("朱",-1.7,1.7,d/2-2.05,d/2-1.85,2.7,2.85)
     elif z=="団地": block(P,w,d,r,L,r.choice((4,5,5)))
     else:
-        h=tall(x,y); q=r.random()
+        h=tall(x,y); q=r.random(); k,o=akichi.pick(P,w,d,z)
+        if k: (akichi.parking(P,w,d,o,L,car) if k=="駐車場" else akichi.vacant(P,w,d,o,L) if k=="空き地" else akichi.field(P,w,d,o,L)); return
+        v=akichi.width(P,d/2,x,y,face); top=3 if v<5 else 5 if v<7 else 8 if v<10 else 99      # 高い建物は広い道に面する
         if z=="住宅": e=house(P,w,d,r,L) if q<.8 or w<9 else block(P,w,d,r,L,2 if q<.93 else 3)
-        elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
-        else: block(P,w,d,r,L,max(3,round(h/3.05*r.uniform(.7,1.7))),True)
+        elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,top,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
+        else: block(P,w,d,r,L,max(3,min(top+omote.rnd(P,"高さ").choice((-1,0,0,1)),round(h/3.05*r.uniform(.7,1.7)))),True)
     if e and L>=3 and ps: michi.drop(M,P,*e,ps)
-import michi,omote,parts      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi      # michi も kit を使うので、最後に読む
