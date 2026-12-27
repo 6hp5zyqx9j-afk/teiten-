@@ -170,9 +170,9 @@ def bush(P,x,y,z,s,r,n=22,m="葉"):
 def bike(P,x,y,a,r):
     c,s=math.cos(a),math.sin(a); f=lambda u,z,k=0:(x+u*c-k*s,y+u*s+k*c,z); m=r.choice(("鉄","車_銀","看板_赤","看板_青","車_銀"))
     for u in(-.54,.54):
-        O=[f(u+.32*math.cos(.3927*i),.33+.32*math.sin(.3927*i)) for i in range(17)]
+        O=[f(u+.32*math.cos(.4488*i),.33+.32*math.sin(.4488*i)) for i in range(15)]
         for p,q in zip(O,O[1:]): bar(P,"タイヤ",p,q,.018,3)
-        for i in range(0,16,4): P.poly("車_銀",[f(u-.004,.33),f(u+.004,.33),O[i]])
+        for i in range(0,14,3): P.poly("車_銀",[f(u-.004,.33),f(u+.004,.33),O[i]])
     for A,B in((f(-.54,.33),f(-.1,.3)),(f(-.1,.3),f(-.22,.86)),(f(-.1,.3),f(.4,.78)),(f(.54,.33),f(.36,.98)),(f(-.54,.33),f(-.2,.7))): bar(P,m,A,B,.016,5)
     bar(P,"車_銀",f(.34,1.0,-.27),f(.34,1.0,.27),.012,4); P.poly("鉄",[f(-.36,.9,-.08),f(-.08,.9,-.03),f(-.08,.9,.03),f(-.36,.9,.08)])
     for k in(-.16,.16): P.poly("鉄",[f(.42,.68,k),f(.75,.68,k),f(.78,.92,k*1.15),f(.42,.92,k*1.15)])
@@ -185,7 +185,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
     elif r.random()<.5: pots(P,max(x,x1-r.uniform(1.5,4)),x1-.4,y+.22,r)
     if shop and r.random()<.5: u=r.uniform(x0+1,x1-1); m=r.choice(("看板_白","看板_黄","看板_緑","看板_赤")); P.poly(m,[(u-.28,y+.85,.05),(u+.28,y+.85,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)][::-1]); P.poly("鉄",[(u-.28,y+.45,.05),(u+.28,y+.45,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)])      # 立て看板
     if shop and r.random()<.35:                                                          # 日よけ
-        m=r.choice(("看板_赤","看板_緑","看板_青","壁_茶")); P.poly(m,[(x0+.3,y+.05,2.95),(x1-.3,y+.05,2.95),(x1-.3,y+1.05,2.45),(x0+.3,y+1.05,2.45)][::-1]); P.front(m,x0+.3,x1-.3,2.25,2.45,y+1.05)
+        m=r.choice(("看板_赤","看板_緑","看板_青","壁_茶")); P.poly(m,[(x0+.3,y+.05,2.60),(x1-.3,y+.05,2.60),(x1-.3,y+1.05,2.24),(x0+.3,y+1.05,2.24)][::-1]); P.front(m,x0+.3,x1-.3,2.06,2.24,y+1.05)
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
     if r.random()<.6: pots(P,x0+2.1,min(x1-.3,x0+2.1+r.uniform(.6,3)),y+.24,r)
@@ -207,7 +207,7 @@ def leafy(P,x,y,h,r,n=1):
     for u,v,z,k in B:
         o=[(math.cos(1.0472*i),math.sin(1.0472*i)) for i in range(6)]
         for i in range(6): a,b=o[i],o[(i+1)%6]; P.poly("葉_暗",[(u+a[0]*k*.38,v+a[1]*k*.38,z),(u+b[0]*k*.38,v+b[1]*k*.38,z),(u,v,z+k*.38)]); P.poly("葉_暗",[(u+b[0]*k*.38,v+b[1]*k*.38,z),(u+a[0]*k*.38,v+a[1]*k*.38,z),(u,v,z-k*.32)])
-        for _ in range(int(min(150,40+22*h)*n)): leaf(P,u,v,z,k,r,(.019*h+.045)/n**.5)
+        for _ in range(int(min(118,34+17*h)*n)): leaf(P,u,v,z,k,r,(.021*h+.05)/n**.5)
 def leaf(P,u,v,z,k,r,t):
     a,b=r.uniform(0,6.283),math.asin(r.uniform(-.8,1)); c=k*r.uniform(.45,1.2); X=(u+c*math.cos(a)*math.cos(b),v+c*math.sin(a)*math.cos(b),z+c*math.sin(b)*.85); g,h=r.uniform(0,6.283),r.uniform(-1,1); t*=r.uniform(.7,1.2); p=(t*math.cos(g),t*math.sin(g),t*r.uniform(-.4,.4)); q=(-t*.55*math.sin(g)*math.cos(h),t*.55*math.cos(g)*math.cos(h),t*.55*math.sin(h))
     P.poly(r.choice(("葉","葉","葉_明","葉_明","葉_暗")),[tuple(X[i]-p[i] for i in range(3)),tuple(X[i]-q[i] for i in range(3)),tuple(X[i]+p[i] for i in range(3)),tuple(X[i]+q[i] for i in range(3))])
