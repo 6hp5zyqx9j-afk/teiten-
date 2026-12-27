@@ -1,0 +1,38 @@
+name: 連絡板
+# dotsくんのメモ（iCloud の Board_dots.md）を board 枝に写す。撮影とは別に動き、メモが無くても、受け取れなくても、ほかの仕組みは止めない
+# 説明に [board] を入れて push すると、auto/ だけをすぐ main に入れる（作る前に「これから作る物」を知らせるため）
+on:
+  schedule:
+    - cron: "11,41 * * * *"    # 数時間遅れることがあるので、作業の始めに手でも動かす（AUTO.md）
+  push:
+    branches: ["claude/**"]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  receive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: { group: board, cancel-in-progress: false }
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: 前の写しを出す
+        run: git clone -q --depth 1 -b board "https://github.com/${GITHUB_REPOSITORY}.git" board 2>/dev/null && rm -rf board/.git || mkdir -p board
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+        run: python3 render/board.py board
+      - name: board 枝に置く（履歴は残さない）
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          cd board && git init -q -b board && git add -A && git -c user.name=teiten -c user.email=noreply@github.com commit -qm "board"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" board
+  ours:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[board]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - env: { TOKEN: "${{ github.token }}", BRANCH: "${{ github.ref_name }}", OK: "1", SHA: "${{ github.sha }}", RESULT: success }
+        run: bash render/deliver.sh auto
