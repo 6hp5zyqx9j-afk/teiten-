@@ -55,9 +55,11 @@ def house(P,w,d,r,L):
         if n>1 and r.random()<.6: q=min(3.4,a*.5); P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); window(P,x1-q,x1-.7,3.35,5.3,y1,1,L)
     if L>=3:
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); t=.45 if wa=="生垣" else .12; g=x0+.2
-        P.box(wa,-w/2,g,d/2-t,d/2,0,h); P.box(wa,min(w/2,g+2),w/2,d/2-t,d/2,0,h); P.box(wa,-w/2,-w/2+t,-d/2,d/2,0,h)
-        if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r)
+        P.box(wa,-w/2,g,d/2-t,d/2,0,h); P.box(wa,min(w/2,g+2),w/2,d/2-t,d/2,0,h); [michi.hedge(P,u,v,d/2-t,d/2,h,r) for u,v in((-w/2,g),(min(w/2,g+2),w/2)) if wa=="生垣"]; P.box(wa,-w/2,-w/2+t,-d/2,d/2,0,h)
+        if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r,.7)
         if w-a>3.4: car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-2.6,r)
+        michi.yard(P,x0,x1,y1,d/2,random.Random(r.random()))
+    return (x0+x1)/2,y1+.1,z-.4
 def block(P,w,d,r,L,floors,shop=False):
     """アパート、マンション、店の入ったビル"""
     x0,x1,y0,y1=-w/2+r.uniform(.3,1.2),w/2-r.uniform(.3,1.2),-d/2+r.uniform(.6,2),d/2-r.uniform(.4,1.4); wl=r.choice(WALL[:5]+["タイル_茶","タイル_灰"]); H=.2+3.05*floors; P.box(wl,x0,x1,y0,y1,0,H,"屋上")
@@ -78,7 +80,10 @@ def block(P,w,d,r,L,floors,shop=False):
         if shop and floors>3: q=r.uniform(3,min(9,H*.6)); P.box(r.choice(("看板_赤","看板_青","看板_緑","看板_黄")),x1,x1+.7,y1-.3,y1-.05,H-q-1,H-1)
     if L>=3:
         for i in range(max(1,int((x1-x0)/4))): P.box("室外機",x0+1+i*3.6,x0+1.9+i*3.6,y0+.6,y0+1,H,H+.8)
-def tree(P,x,y,h,r):
+        michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop)
+    return x0+.8,y1+.1,min(H-.4,6.2)
+def tree(P,x,y,h,r,n=1):
+    if getattr(P.M,"L",3)>=3: return michi.leafy(P,x,y,h,r,n)
     P.box("幹",x-.07,x+.07,y-.07,y+.07,0,h*.55)
     for _ in range(9):
         a=r.uniform(.25,.42)*h; u,v,z=x+r.uniform(-.24,.24)*h,y+r.uniform(-.24,.24)*h,h*r.uniform(.5,.92); q=[(u+a*math.cos(t+.3)*.62,v+a*math.sin(t+.3)*.62) for t in(0,1.26,2.51,3.77,5.03)]
@@ -87,21 +92,21 @@ def car(P,x,y,r):
     m=r.choice(("車_白","車_白","車_銀","車_黒","車_青","車_赤")); l=r.uniform(3.4,4.5)/2; P.box(m,x-.8,x+.8,y-l,y+l,.32,.85); P.box("窓",x-.7,x+.7,y-l*.55,y+l*.75,.85,1.38,m)
     for u in(-.72,.72):
         for v in(-l*.62,l*.62): P.box("タイヤ",x+u-.1,x+u+.1,y+v-.3,y+v+.3,0,.6)
-def pole(P,x,y,h=9.5):
-    P.box("電柱",x-.14,x+.14,y-.14,y+.14,0,h); P.box("鉄",x-.9,x+.9,y-.05,y+.05,h-.7,h-.6); P.box("鉄",x-.9,x+.9,y-.05,y+.05,h-1.6,h-1.5); P.box("壁_灰",x+.2,x+.6,y-.2,y+.2,h-3.2,h-2.3)
-def lot(M,l,L):
-    x,y,w,d,_,z,seed,face=l; r=R(seed); P=Put(M,x,y,face)
+def lot(M,l,L,ps=()):
+    x,y,w,d,_,z,seed,face=l; r=R(seed); P=Put(M,x,y,face); e=None
     if z=="公園":
-        P.box("芝",-w/2,w/2,-d/2,d/2,0,.05); [tree(P,r.uniform(-w/2+2,w/2-2),r.uniform(-d/2+2,d/2-2),r.uniform(5,10),r) for _ in range(int(w*d/(60 if L>1 else 110)))]
+        P.box("芝",-w/2,w/2,-d/2,d/2,0,.05); [tree(P,r.uniform(-w/2+2,w/2-2),r.uniform(-d/2+2,d/2-2),r.uniform(5,10),r,.25) for _ in range(int(w*d/(60 if L>1 else 110)))]
         if L>1: P.box("土",-w*.22,w*.22,-d*.2,d*.2,.05,.07); P.box("看板_青",-1.2,1.2,-.4,.4,1.6,1.7); P.box("鉄",-1.1,-1,-.3,-.2,0,1.6); P.box("鉄",1,1.1,.2,.3,0,1.6)
     elif z=="学校": P.box("土",-w/2,w/2,-d/2,d/2,0,.04); block(Put(M,x,y-d*.28*face,face),w*.85,min(14,d*.4),r,L,3)
     elif z=="神社":
-        P.box("土",-w/2,w/2,-d/2,d/2,0,.04); [tree(P,r.uniform(-w/2+2,w/2-2),r.uniform(-d/2+2,d*.1),r.uniform(7,13),r) for _ in range(int(w*d/70))]; P.box("木",-3,3,-4,2,.5,3.4); hip(P,"屋根_青",-3,3,-4,2,3.4,2.4,1)
+        P.box("土",-w/2,w/2,-d/2,d/2,0,.04); [tree(P,r.uniform(-w/2+2,w/2-2),r.uniform(-d/2+2,d*.1),r.uniform(7,13),r,.25) for _ in range(int(w*d/70))]; P.box("木",-3,3,-4,2,.5,3.4); hip(P,"屋根_青",-3,3,-4,2,3.4,2.4,1)
         for u in(-1.6,1.6): P.box("朱",u-.13,u+.13,d/2-2.1,d/2-1.8,0,3.4)
         P.box("朱",-2.3,2.3,d/2-2.1,d/2-1.8,3.3,3.55); P.box("朱",-1.7,1.7,d/2-2.05,d/2-1.85,2.7,2.85)
     elif z=="団地": block(P,w,d,r,L,r.choice((4,5,5)))
     else:
         h=tall(x,y); q=r.random()
-        if z=="住宅": house(P,w,d,r,L) if q<.8 or w<9 else block(P,w,d,r,L,2 if q<.93 else 3)
-        elif z=="商店街": block(P,w,d,r,L,max(2,min(7,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
+        if z=="住宅": e=house(P,w,d,r,L) if q<.8 or w<9 else block(P,w,d,r,L,2 if q<.93 else 3)
+        elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
         else: block(P,w,d,r,L,max(3,round(h/3.05*r.uniform(.7,1.7))),True)
+    if e and L>=3 and ps: michi.drop(M,P,*e,ps)
+import michi      # michi も kit を使うので、最後に読む

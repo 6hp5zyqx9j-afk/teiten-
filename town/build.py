@@ -1,17 +1,18 @@
 """ますを組み立てて Blender の物にする。build(tiles=None, near=None): near のますだけ細かく、遠くは粗く"""
 import bpy,math,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import city,kit
+import city,kit,michi
 from city import T,N,G,warp,lines
-C={"壁_白":(.62,.61,.57),"壁_クリーム":(.56,.49,.36),"壁_灰":(.34,.34,.33),"壁_茶":(.25,.17,.12),"壁_ベージュ":(.45,.37,.28),"壁_薄緑":(.36,.41,.34),"タイル_茶":(.26,.13,.08),"タイル_灰":(.28,.29,.30),"基礎":(.33,.32,.30),"屋根_黒":(.045,.045,.05),"屋根_灰":(.14,.14,.15),"屋根_茶":(.16,.08,.05),"屋根_青":(.055,.075,.095),"屋上":(.27,.28,.27),"窓":(.035,.045,.05),"店の窓":(.10,.10,.09),"サッシ":(.42,.42,.40),"玄関戸":(.13,.09,.06),"室外機":(.55,.54,.49),"塀_ブロック":(.32,.31,.29),"塀_白":(.55,.53,.48),"生垣":(.05,.10,.03),"葉":(.055,.115,.03),"幹":(.12,.08,.05),"芝":(.11,.15,.05),"土":(.33,.26,.17),"木":(.18,.10,.05),"朱":(.42,.06,.03),"電柱":(.33,.32,.30),"鉄":(.12,.12,.12),"タイヤ":(.02,.02,.02),"車_白":(.68,.68,.66),"車_銀":(.38,.39,.40),"車_黒":(.03,.03,.035),"車_青":(.05,.10,.24),"車_赤":(.33,.03,.03),"看板_赤":(.45,.04,.03),"看板_青":(.04,.11,.35),"看板_緑":(.04,.22,.09),"看板_白":(.65,.64,.6),"看板_黄":(.6,.42,.04),"道":(.085,.085,.088),"線":(.6,.6,.57),"地面":(.24,.23,.20),"砕石":(.20,.18,.16),"枕木":(.24,.23,.21),"レール":(.22,.17,.13),"川":(.05,.075,.07),"護岸":(.31,.31,.29),"ホーム":(.36,.35,.33)}
-GLOSS={"窓":.06,"店の窓":.08,"川":.05,"車_白":.2,"車_銀":.2,"車_黒":.15,"車_青":.2,"車_赤":.2,"レール":.35}
+C={"壁_白":(.62,.61,.57),"壁_クリーム":(.56,.49,.36),"壁_灰":(.34,.34,.33),"壁_茶":(.25,.17,.12),"壁_ベージュ":(.45,.37,.28),"壁_薄緑":(.36,.41,.34),"タイル_茶":(.26,.13,.08),"タイル_灰":(.28,.29,.30),"基礎":(.33,.32,.30),"屋根_黒":(.045,.045,.05),"屋根_灰":(.14,.14,.15),"屋根_茶":(.16,.08,.05),"屋根_青":(.055,.075,.095),"屋上":(.27,.28,.27),"窓":(.035,.045,.05),"店の窓":(.10,.10,.09),"サッシ":(.42,.42,.40),"玄関戸":(.13,.09,.06),"室外機":(.55,.54,.49),"塀_ブロック":(.32,.31,.29),"塀_白":(.55,.53,.48),"生垣":(.05,.10,.03),"葉":(.075,.145,.038),"葉_明":(.125,.21,.055),"葉_暗":(.04,.082,.024),"幹":(.12,.08,.05),"芝":(.11,.15,.05),"土":(.33,.26,.17),"木":(.18,.10,.05),"朱":(.42,.06,.03),"電柱":(.33,.32,.30),"鉄":(.12,.12,.12),"タイヤ":(.02,.02,.02),"車_白":(.68,.68,.66),"車_銀":(.38,.39,.40),"車_黒":(.03,.03,.035),"車_青":(.05,.10,.24),"車_赤":(.33,.03,.03),"看板_赤":(.45,.04,.03),"看板_青":(.04,.11,.35),"看板_緑":(.04,.22,.09),"看板_白":(.65,.64,.6),"看板_黄":(.6,.42,.04),"道":(.085,.085,.088),"線":(.55,.55,.52),"側溝":(.27,.27,.255),"歩道":(.25,.235,.22),"道_継ぎ":(.058,.058,.061),"道_古い":(.125,.123,.118),"鉄ぶた":(.10,.095,.09),"電線":(.018,.018,.02),"碍子":(.6,.6,.58),"変圧器":(.44,.45,.44),"黄":(.62,.42,.02),"橙":(.62,.2,.02),"鏡":(.55,.6,.64),"柵":(.5,.5,.47),"鉄_灰":(.40,.41,.41),"信号_青":(.03,.45,.33),"信号_黄":(.22,.13,.01),"信号_赤":(.2,.02,.01),"灯":(.72,.75,.76),"素焼き":(.36,.15,.07),"地面":(.24,.23,.20),"砕石":(.20,.18,.16),"枕木":(.24,.23,.21),"レール":(.22,.17,.13),"川":(.05,.075,.07),"護岸":(.31,.31,.29),"ホーム":(.36,.35,.33)}
+GLOSS={"窓":.06,"店の窓":.08,"川":.05,"車_白":.2,"車_銀":.2,"車_黒":.15,"車_青":.2,"車_赤":.2,"レール":.35,"鏡":.03,"灯":.25,"碍子":.3}
 def mat(n):
     k="街｜"+n; m=bpy.data.materials.get(k)
     if m: return m
     m=bpy.data.materials.new(k); m.use_nodes=True; t=m.node_tree; b=next(x for x in t.nodes if x.type=="BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value=GLOSS.get(n,.82); c=C[n]; b.inputs["Base Color"].default_value=(*c,1)
-    if n not in GLOSS:   # 大きなむらと、細かい汚れ
+    if n=="灯": b.inputs["Emission Color"].default_value=(1,.98,.93,1); b.inputs["Emission Strength"].default_value=.22      # 自販機の明かり
+    if n not in GLOSS:   # 大きなむらと、近くで見える細かい粒
         g=t.nodes.new("ShaderNodeNewGeometry"); mix=None
-        for s,d in((.21,.16),(2.7,.22)):
+        for s,d in((.21,.14),(1.3,.07),(38,.10)):
             q=t.nodes.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value=s; q.inputs["Detail"].default_value=6; t.links.new(g.outputs["Position"],q.inputs["Vector"]); r=t.nodes.new("ShaderNodeMapRange"); r.inputs["From Min"].default_value=.3; r.inputs["From Max"].default_value=.7; r.inputs["To Min"].default_value=1-d; r.inputs["To Max"].default_value=1+d*.6; t.links.new(q.outputs[0],r.inputs[0])
             if mix is None: mix=r.outputs[0]
             else: x=t.nodes.new("ShaderNodeMath"); x.operation="MULTIPLY"; t.links.new(mix,x.inputs[0]); t.links.new(r.outputs[0],x.inputs[1]); mix=x.outputs[0]
@@ -27,19 +28,18 @@ def strip(M,m,axis,p,w,a,b,z,step=12,gap=0):
         if city.HOME[0]<(q[0][0]+q[2][0])/2<city.HOME[1] and city.HOME[2]<(q[0][1]+q[2][1])/2<city.HOME[3]: continue
         M.quad(m,[(*warp(*k),G+z) for k in q])
 def tile(tx,ty,L):
-    M=kit.Mesh(); x0,x1,y0,y1=tx*T,(tx+1)*T,ty*T,(ty+1)*T; sp=city.special(tx,ty); clear=list(sp.get("CLEAR",[])) if sp else []
+    M=kit.Mesh(); M.L=L; x0,x1,y0,y1=tx*T,(tx+1)*T,ty*T,(ty+1)*T; sp=city.special(tx,ty); clear=list(sp.get("CLEAR",[])) if sp else []; ps=[]      # ps は電柱の場所
     for i in range(10): strip(M,"地面","x",x0+T*(i+.5)/10,T/10+.02,y0,y1,-.03,25)
     for ax,a,b,c,d in(("x",x0,x1,y0,y1),("y",y0,y1,x0,x1)):
         for p,w in lines(ax):
             if not a<=p<b: continue
             strip(M,"道",ax,p,w,c,d,.0 if ax=="x" else .004)
-            if L>=2 and w>=6: strip(M,"線",ax,p,.13,c,d,.012,3 if w>=8 else 4,1); [strip(M,"線",ax,p+s*(w/2-(1.6 if w>9 else .35)),.13,c,d,.011) for s in(-1,1)] if w>=8 else 0
+            if L>=2: michi.road(M,ax,p,w,c,d,L)
             if L>=3:
-                q=c+9
-                while q<d:
-                    e=(p+w/2-.35,q) if ax=="x" else (q,p-w/2+.35)
-                    if city.free(*e,1,1) and not any(abs((q if ax=="x" else q)-o)<v/2+1.5 for o,v in lines("y" if ax=="x" else "x")): kit.pole(kit.Put(M,*e),0,0)
-                    q+=31
+                Q=michi.poles(ax,p,w,c,d+45); W=[(q,o) for q,o in Q if q<d]
+                for n,(q,o) in enumerate(W):
+                    michi.pole(M,ax,p,w,q,o,f"{ax}{p:.0f}/{q:.0f}"); ps.append(warp(p+o,q) if ax=="x" else warp(q,p+o))
+                    if n+1<len(Q) and Q[n+1][0]-q<56: l=Q[n+1][0]-q; [michi.wire(M,a_,b_,l*.012*(1+.25*(k%3)),.011 if k<5 else .017) for k,(a_,b_) in enumerate(zip(michi.ends(ax,p,w,q,o),michi.ends(ax,p,w,*Q[n+1])))]
     if y0<=6.55<y1:   # 線路
         strip(M,"砕石","y",6.55,5.6,x0,x1,.06,8)
         for s in(-.72,.72): strip(M,"レール","y",6.55+s*1.0,.07,x0,x1,.3,8)
@@ -51,7 +51,7 @@ def tile(tx,ty,L):
     if y0<=city.RIVER<y1: strip(M,"川","y",city.RIVER,15,x0,x1,.02,10); [strip(M,"護岸","y",city.RIVER+s*9.2,3.4,x0,x1,.35,10) for s in(-1,1)]
     for l in city.lots(tx,ty):
         x,y,w,d=l[:4]
-        if city.free(x,y,w,d) and not any(x+w/2>a and x-w/2<b and y+d/2>c and y-d/2<e for a,b,c,e in clear): kit.lot(M,l,L)
+        if city.free(x,y,w,d) and not any(x+w/2>a and x-w/2<b and y+d/2>c and y-d/2<e for a,b,c,e in clear): kit.lot(M,l,L,ps)
     if sp: sp["build"](kit,lambda x,y,face=1: kit.Put(M,x,y,face),G)
     return M
 def build(tiles=None,near=None,reach=1):
