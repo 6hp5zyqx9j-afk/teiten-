@@ -88,7 +88,7 @@ def tomare(M,ax,p,q,o,d,w=1.25,h=1.75):
                 M.quad("線",[(*at(ax,p,q+d*(b+y),o+l*(w/2-x)),G+z) for x,y in Q][::-1])
 def road(M,ax,p,w,c,d,L):
     """1本の道の、このますの分"""
-    other="y" if ax=="x" else "x"; X=[(u,v) for u,v in lines(other) if c-20<u<d+20]; big=w>=14; key=(ax,round(p)); e=w/2-(WALK if big else 0)
+    other="y" if ax=="x" else "x"; X=[(u,v) for u,v in lines(other) if c-20<u<d+20 and not(ax=="x" and abs(u-city.RIVER)<14)]; big=w>=14; key=(ax,round(p)); e=w/2-(WALK if big else 0)
     cut=sorted([(u-v/2,u+v/2) for u,v in X]); a=c; runs=[]; wide={round(z,2) for u,v in X if v>=6 and w>=6 for z in(u-v/2,u+v/2)}; pad=lambda z: 3.7 if round(z,2) in wide else 1.2
     for s,t in cut:
         if s>a: runs.append((a,min(s,d)))
