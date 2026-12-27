@@ -1,5 +1,6 @@
 """のっぺりした白い壁に、年月の汚れを足す。台所と玄関は、床ぎわの黒ずみ、低い所の手あか、壁紙の継ぎ目、天井ぎわの黄ばみ。外廊下は、雨だれ、床からのはね、細いひび"""
 import bpy
+from mathutils import Vector
 NAMES=("薄い塗装","洗面側の古い壁紙")
 class G:
     """節をつなぐ小さな道具。数字と節の出口を、同じように渡せる"""
@@ -28,7 +29,17 @@ class G:
         """汚れの色 c を、濃さ f で掛ける"""
         n=s.t.nodes.new("ShaderNodeMix"); n.data_type="RGBA"; n.blend_type="MULTIPLY"; i=[x for x in n.inputs if x.enabled]; o=next(x for x in n.outputs if x.enabled)
         s.put(i[0],f); s.put(i[1],col); s.put(i[2],(*c,1)); return o
-def age(m):
+def ledges():
+    """雨だれの出どころ。外の壁に付いた箱と、小窓の (左, 右, 下)。物が動いても付いていく"""
+    r=[]
+    for o in bpy.data.objects:
+        if o.type!="MESH" or not("メーター箱" in o.name or "屋外のガスメータ" in o.name or "便所の小窓｜枠" in o.name): continue
+        q=[o.matrix_world@Vector(b) for b in o.bound_box]; lo=[min(v[i] for v in q) for i in range(3)]; hi=[max(v[i] for v in q) for i in range(3)]
+        if -4.6<lo[1]<-4.0 and lo[2]>.3 and hi[2]<2.4 and hi[0]-lo[0]>.12: r.append((round(lo[0],2),round(hi[0],2),round(lo[2],2)))
+    low={}
+    for a,b,z in sorted(set(r)): low[(a,b)]=min(z,low.get((a,b),9))   # 窓枠は上と下がある。下だけ
+    return [(a,b,z) for (a,b),z in low.items()][:8]
+def age(m,L):
     t=m.node_tree; b=next((x for x in t.nodes if x.type=="BSDF_PRINCIPLED"),None)
     if not b or t.nodes.get("年月"): return 0
     g=G(t); geo=t.nodes.new("ShaderNodeNewGeometry"); geo.name="年月"; P=geo.outputs["Position"]
@@ -49,8 +60,12 @@ def age(m):
     dust=M(inn,g.ramp(w,.035,.0),g.ramp(mid,.40,.65)); col=g.tint(col,M(dust,.22),(.62,.52,.38))
     # 外廊下
     run=g.noise(g.vec(g.m("MULTIPLY",u,9),0,g.m("MULTIPLY",z,.55)),1,5,.25); wide=g.noise(g.vec(g.m("MULTIPLY",u,2.1),3,g.m("MULTIPLY",z,.4)),1,2)
-    rain=M(out,g.ramp(run,.47,.72),g.ramp(wide,.38,.62,.15,1.)); col=g.tint(col,M(rain,.62),(.52,.49,.42))
-    splash=M(out,g.ramp(g.m("ADD",z,g.m("MULTIPLY",mid,-.45)),.22,-.20)); col=g.tint(col,M(splash,.8),(.45,.42,.35))
+    rain=M(out,g.ramp(run,.47,.72),g.ramp(wide,.38,.62,.15,1.)); col=g.tint(col,M(rain,.80),(.52,.49,.42))
+    splash=M(out,g.ramp(g.m("ADD",z,g.m("MULTIPLY",mid,-.45)),.30,-.20)); col=g.tint(col,M(splash,.9),(.45,.42,.35))
+    thin=g.noise(g.vec(g.m("MULTIPLY",u,30),7,g.m("MULTIPLY",z,.9)),1,4,.15)
+    for a,b1,z0 in L:   # 箱や窓の下へたれる筋。両はしほど濃く、下へ行くほど薄い
+        c,h=(a+b1)/2,(b1-a)/2; d=g.m("ABSOLUTE",g.m("SUBTRACT",x,c)); fall=g.m("SUBTRACT",z0+.02,z)
+        drip=M(out,g.ramp(d,h+.03,h-.02),g.ramp(d,h*.2,h*.95,.45,1.),g.m("GREATER_THAN",fall,0),g.ramp(fall,1.05,.0),g.ramp(thin,.36,.66,.12,1.)); col=g.tint(col,M(drip,.85),(.42,.37,.28))
     v=t.nodes.new("ShaderNodeTexVoronoi"); v.feature="DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value=1.15
     wob=g.m("MULTIPLY",g.m("SUBTRACT",g.noise(P,7,5),.5),.34); g.put(v.inputs["Vector"],g.vec(g.m("ADD",u,wob),0,g.m("ADD",z,wob)))
     crack=M(out,g.ramp(v.outputs[0],.0034,.0008),g.ramp(big,.50,.56)); col=g.tint(col,M(crack,.75),(.28,.25,.21))
@@ -60,4 +75,4 @@ def age(m):
     return 1
 def improve():
     ms=[m for m in bpy.data.materials if m.use_nodes and m.node_tree and any(k in m.name for k in NAMES)]
-    return f"{sum(age(m) for m in ms)} 種類の壁"
+    bpy.context.view_layer.update(); L=ledges(); return f"{sum(age(m,L) for m in ms)} 種類の壁、雨だれ {len(L)} か所"
