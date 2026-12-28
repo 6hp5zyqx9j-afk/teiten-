@@ -11,12 +11,15 @@ def trees(P,L,pts,r,h=(4,8),kind=None):
 def fence(M,l,L,r,kind="網",gate=5.,h=1.3):
     """敷地のふちの囲い。道の側に、出入り口を1つあける"""
     if L<2: return
-    p=l["p"]; x,y,a,w,d=l["r"]; F=(x-math.sin(a)*d/2,y+math.cos(a)*d/2); z=l["z"]
+    p=l["p"]; x,y,a,w,d=l["r"]; F=(x-math.sin(a)*d/2,y+math.cos(a)*d/2); z=l["z"]; N=(-math.sin(a),math.cos(a)); E=[]
+    for u,v in zip(p,p[1:]+p[:1]):
+        n=math.dist(u,v); c,e=((v[0]-u[0])/n,(v[1]-u[1])/n) if n>1e-6 else (1,0); k=c*N[0]+e*N[1]; f=c*N[1]-e*N[0]; o=((u[0]-F[0])*e-(u[1]-F[1])*c)/(N[0]*e-N[1]*c) if abs(k)<.9 and n>1e-6 else 99      # 正面へまっすぐ進んで、ふちに当たるまで
+        q=(F[0]+N[0]*o,F[1]+N[1]*o); t=(q[0]-u[0])*c+(q[1]-u[1])*e; E.append((o if -.01<=t<=n+.01 and o>-2 else 99,t,q))
+    g=min(E,key=lambda t:t[0])[2]
     for u,v in zip(p,p[1:]+p[:1]):
         n=math.dist(u,v)
         if n<.4: continue
-        P=kit.Put(M,*u,math.atan2(v[1]-u[1],v[0]-u[0]),z); t=(F[0]-u[0])*P.c+(F[1]-u[1])*P.s; o=abs(-(F[0]-u[0])*P.s+(F[1]-u[1])*P.c); G=[(0,n)]
-        if o<1.6 and -gate/2<t<n+gate/2: G=senro.clear(0,n,[(t-gate/2,t+gate/2)])
+        P=kit.Put(M,*u,math.atan2(v[1]-u[1],v[0]-u[0]),z); t=(g[0]-u[0])*P.c+(g[1]-u[1])*P.s; o=abs(-(g[0]-u[0])*P.s+(g[1]-u[1])*P.c); G=senro.clear(0,n,[(t-gate/2,t+gate/2)]) if o<1.6 and -gate/2<t<n+gate/2 else [(0,n)]
         for c,e in G:
             if kind=="網" and L>=3: akichi.net(P,c,.12,e,.12,h)
             elif kind=="生垣" and L>=3: import ki; ki.hedge(P,c,e,.05,.5,h,round(u[0]*7+u[1]))
@@ -114,17 +117,33 @@ def okiba(P,l,w,d,r,L):
         elif k<.9: michi.drum(P,"土",x,y,2.2,.3,0,1.4,10)
         else: P.box(r.choice(("鉄板_青","鉄板_緑","車_白")),x-3,x+3,y-1.2,y+1.2,.1,2.6)
     P.box("壁_クリーム",-w/2+1,-w/2+6.4,-d/2+1,-d/2+3.4,.3,2.8,"屋根_灰"); fence(P.M,l,L,r,"網",6,1.6)
+def shell(P,m,x0,x1,y0,y1,h):
+    """正面のあいた箱"""
+    P.side(m,y0,y1,0,h,x0,-1); P.side(m,y0,y1,0,h,x1,1); P.front(m,x0,x1,0,h,y0,-1); P.poly("屋上",[(x0,y0,h),(x1,y0,h),(x1,y1,h),(x0,y1,h)]); P.front(m,x0,x1,2.75,h,y1); P.front(m,x0,x1,0,.12,y1)
+def mise(P,x0,x1,y0,y1,z,r):
+    """明かりのついた店の中。正面は硝子。床、天井の灯、棚と品物、奥の冷蔵ケース、レジ"""
+    P.poly("壁_白",[(x0,y0,.12),(x1,y0,.12),(x1,y1,.12),(x0,y1,.12)]); P.poly("壁_白",[(x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z)]); P.front("壁_白",x0,x1,.12,z,y0+.01); P.side("壁_白",y0,y1,.12,z,x0+.01,1); P.side("壁_白",y0,y1,.12,z,x1-.01,-1)
+    n=max(2,int((x1-x0)/2.4)); [P.poly("店の灯",[(x-.12,y1-.8,z-.03),(x+.12,y1-.8,z-.03),(x+.12,y0+.6,z-.03),(x-.12,y0+.6,z-.03)]) for x in [x0+(x1-x0)*(i+.5)/n for i in range(n)]]
+    def goods(a,b,y,zs,d,o=1):
+        for q in zs:
+            u=a
+            while u<b-.1: w=r.uniform(.09,.26); h=r.uniform(.12,.27); m=r.choice(omote.GOODS); v=min(b,u+w); P.front(m,u,v-.012,q,q+h,y+o*d,o); P.poly(m,[(u,y,q+h),(v-.012,y,q+h),(v-.012,y+o*d,q+h),(u,y+o*d,q+h)] if o>0 else [(u,y+o*d,q+h),(v-.012,y+o*d,q+h),(v-.012,y,q+h),(u,y,q+h)]); u=v
+    P.box("壁_灰",x0+.1,x1-.1,y0+.02,y0+.8,.12,2.3); P.front("店の灯",x0+.2,x1-.2,2.05,2.25,y0+.81); goods(x0+.2,x1-3,y0+.8,(.5,.9,1.3,1.7),.05)                               # 冷蔵ケース
+    y=y0+2.6; a,b=x0+1.4,x1-3.4
+    while y<y1-2.2 and b-a>1.5: P.box("壁_白",a,b,y-.42,y+.42,.12,.3); P.box("壁_白",a,b,y-.03,y+.03,.3,1.5); [P.box("サッシ",a,b,y-.4,y+.4,q-.03,q) for q in(.32,.72,1.1)]; goods(a,b,y+.05,(.33,.73,1.11),.33,1); goods(a,b,y-.05,(.33,.73,1.11),.33,-1); y+=2.1
+    P.box("壁_クリーム",x1-2.6,x1-1.9,y0+2,y1-1.4,.12,1.05,"壁_白"); P.box("鉄",x1-2.5,x1-2.1,y1-3,y1-2.6,1.05,1.4); [P.box("壁_白",u,u+.8,y1-.65,y1-.2,.12,1.15) for u in [x0+.6+.95*i for i in range(int((x1-x0)*.4))] if u<x1-4]; goods(x0+.6,min(x1-4,x0+.6+.95*int((x1-x0)*.4)),y1-.2,(.5,.8),.03)      # レジと、窓ぎわの雑誌の棚
+    P.front("硝子",x0,x1,.12,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in [x0+(x1-x0)*k/8 for k in range(9)]]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); P.box("サッシ",x0,x1,y1-.02,y1+.05,.12,.2)
 def konbini(P,l,w,d,r,L,name="ナシノストア"):
     """コンビニ。平屋で、前は駐車場。屋号は架空"""
     if d<13 or w<9: return biru(P,l,w,d,r,L,2,True)
-    W,D=min(w-1.6,20),min(d*.55,12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上"); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
+    W,D=min(w-1.6,20),min(d*.55,12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); (shell(P,"壁_白",-W/2,W/2,y0,y1-.02,h) if L>=3 else P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上")); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
     P.box(m,-W/2-.1,W/2+.1,y1-.05,y1+.35,2.9,3.95,bottom=True); P.front("看板_白",-W/2-.1,W/2+.1,3.3,3.42,y1+.36); omote.text(P,i,name,omote.width(name,.5)/2,3.72,.5,y1+.37) if L>=2 else 0
-    if L>=3: Q=at(P,0,0); omote.shops(Q,-W/2+.2,W/2-.2,y0,y1,"壁_白",2.9,3,R("コンビニ",l["s"])) if False else P.front("店の灯",-W/2+.4,W/2-.4,.3,2.7,y1-.01); [P.box("サッシ",x-.035,x+.035,y1-.02,y1+.03,.1,2.8) for x in [-W/2+.3+(W-.6)*k/7 for k in range(8)]]; [P.box(r.choice(omote.GOODS),x,x+.5,y1+.0,y1+.02,.35,1.2) for x in [-W/2+.5+.6*k for k in range(int((W-3)/.6))]]; michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
+    if L>=3: mise(P,-W/2+.25,W/2-.25,max(y0+.3,y1-9),y1-.02,2.75,R("コンビニ",l["s"])); michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
     else: P.front("店の窓",-W/2+.4,W/2-.4,.3,2.7,y1+.01)
-    cars(P,-w/2+.6,w/2-3,y1+1.6,min(d/2-.3,y1+7.2),r,L,.4) if d/2-y1>7 else 0; pole_sign(P,w/2-2,d/2-1.3,r,"ナシノ",6.5,1.5,m)
+    cars(P,-w/2+.6,w/2-3,y1+1.6,min(d/2-.3,y1+7.2),r,L,.4) if d/2-y1>7 else 0; pole_sign(P,w/2-2,d/2-1.3,r,"ナシノ" if name=="ナシノストア" else name[:5],6.5,1.5,m)
 def ooki(P,l,w,d,r,L,fl=1,name=None):
     """大きな駐車場のある店"""
-    if w<16 or d<20: return konbini(P,l,w,d,r,L,"ナシノ")
+    if w<16 or d<20: return konbini(P,l,w,d,r,L,name or r.choice(("クスリ","サイクル","カメラ","フルーツ")))
     name=name or r.choice(("ナシノストア","レストラン","クスリ","サイクル","カメラ","キッチン")); W,D=min(w-3,95),min(d*.5,62); y0=-d/2+2; y1=y0+D; h=3.2+3.8*fl+1; m=r.choice(("壁_白","壁_クリーム","壁_ベージュ")); b=r.choice(("看板_赤","看板_青","看板_緑","看板_黄")); ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.006)
     P.box(m,-W/2,W/2,y0,y1,0,h,"屋上"); P.box(b,-W/2-.05,W/2+.05,y1,y1+.25,h-1.3,h-.5,bottom=True); c=min(W*.4,24); P.box(m,-c/2,c/2,y1,y1+1.2,0,h+1.6); P.front("店の窓",-c/2+.5,c/2-.5,.2,3,y1+1.22); k=min(1.7,(c-1)/(len(name)*.98)); P.box(b,-c/2+.3,c/2-.3,y1+1.2,y1+1.4,h-1.5,h+1.1,bottom=True); omote.text(P,r.choice(omote.INK[b]),name,omote.width(name,k)/2,h-.2+k/2,k,y1+1.41) if L>=2 else 0
     P.box("屋根_灰",-W/2,W/2,y1,y1+3,3.3,3.5,bottom=True); [P.box("室外機",x,x+2.4,y0+4,y0+7,h,h+1.6) for x in range(int(-W/2+4),int(W/2-5),9)]
@@ -200,7 +219,9 @@ def kouminkan(P,l,w,d,r,L):
     ground(P,"土",-w/2+.3,w/2-.3,-d/2+.3,d/2,.01); W,D=min(w-3,15),min(d*.55,9); H=at(P,0,-d/2+D/2+1.5); H.box("基礎",-W/2,W/2,-D/2,D/2,0,.45); H.box("壁_クリーム",-W/2,W/2,-D/2,D/2,.45,3.6); kit.hip(H,"屋根_灰",-W/2,W/2,-D/2,D/2,3.6,2.2,.8); windows(H,-W/2+3,W/2,-D/2,D/2,1,1.5,2.6,L); H.front("玄関戸",-W/2+.7,-W/2+2.5,.45,2.5,D/2+.03); kit.gable(H,"屋根_灰","壁_クリーム",-W/2+.3,-W/2+2.9,D/2,D/2+1.8,2.9,.8,.3); P.box("木",w/2-3.6,w/2-1.2,d/2-1.2,d/2-1.1,.8,2); P.front("看板_白",w/2-3.5,w/2-1.3,.9,1.9,d/2-1.09); trees(P,L,[(-w/2+1.6,d/2-2),(w/2-1.8,-d/2+2)],r,(4,7))
 def sento(P,l,w,d,r,L):
     """銭湯。瓦屋根と、街のどこからでも見える煙突"""
-    if l.get("name")=="梨野湯" and parts.has("TOWN_銭湯"): ground(P,"土",-w/2+.3,w/2-.3,-d/2+.3,d/2,.01); parts.on(P,"TOWN_銭湯",0,0); return      # dotsくんの形
+    if l.get("name")=="梨野湯" and parts.has("TOWN_銭湯"):                      # dotsくんの形（12.6×18.5m）。敷地は奥が広いので、道から1.5m下げて置く
+        P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); parts.on(P,"TOWN_銭湯",-2,-.9); P.box("歩道",-4.4,.4,8.3,9.85,-.05,.03); chimney(P,4.5,-11.5,22,.95,.52,"壁_灰","壁_白")
+        P.box("板壁",5.4,10.4,-7.6,-3.4,0,2.5); kit.gable(P,"屋根_茶","板壁",5.4,10.4,-7.6,-3.4,2.5,.9,.3); [P.box("木",5.6+.42*i,5.95+.42*i,-3.3,-2.3,0,1.3) for i in range(10)]; [michi.bike(P,5.2+.62*i,8.4,1.57,r) for i in range(8) if r.random()<.7] if L>=3 else 0; trees(P,L,[(-11.5,7.6),(-12.5,1),(10.4,3.5)],r,(4,6.5)); fence(P.M,l,L,r,"塀_ブロック",19,1.5); return
     k=min(1,(w-2)/19,(d-3)/27); f=.62 if k<.62 else k; W,D=9*f,9.5*f; y1=d/2-min(5,d*.18); c=y1-D; ground(P,"土",-w/2+.3,w/2-.3,-d/2+.3,d/2,.01)
     P.box("基礎",-W-.1,W+.1,c-D-.1,c+D+.1,0,.4); P.box("壁_クリーム",-W,W,c-D,c+D,.4,4.6); kit.hip(P,"屋根_黒",-W,W,c-D,c+D,4.6,4.2*f+.6,.9); t=W*.36; P.box("壁_白",-t,t,c-D*.42,c+D*.42,5.4+2*f,8.2); kit.gable(P,"屋根_黒","壁_白",-t,t,c-D*.42,c+D*.42,8.2,1.4,.6); [kit.window(P,x,x+t*.5,6.9+f*.4,7.9,c+D*.42,1,2) for x in(-t*.85,-t*.25,t*.35)]
     P.box("木",-3,3,y1,y1+2.2,0,.35); [P.box("木",x-.11,x+.11,y1+1.9,y1+2.1,.35,3) for x in(-2.7,2.7)]; kit.gable(P,"屋根_黒","壁_白",-3.2,3.2,y1-.3,y1+2.5,3,1.6,.5); P.front("玄関戸",-2.1,2.1,.35,2.4,y1+.04); P.front("看板_青",-2,2,1.65,2.35,y1+.12); omote.text(P,"看板_白","ユ",.3,2.28,.5,y1+.13) if "ユ" in omote.K else 0
@@ -241,7 +262,7 @@ def tera(P,l,w,d,r,L):
         (x0,y0,z0),(x1,y1,z1)=f(i/n),f((i+1)/n)
         for q in([(-x0,y0),(x0,y0),(x1,y1),(-x1,y1)],[(x0,-y0),(-x0,-y0),(-x1,-y1),(x1,-y1)],[(x0,y0),(x0,-y0),(x1,-y1),(x1,y1)],[(-x0,-y0),(-x0,y0),(-x1,y1),(-x1,-y1)]): H.poly("屋根_灰",[(*q[0],z0),(*q[1],z0),(*q[2],z1),(*q[3],z1)][::-1])
     H.poly("木",[(-X,-Y,4.55),(X,-Y,4.55),(X,Y,4.55),(-X,Y,4.55)][::-1]); H.box("屋根_灰",-3.9,3.9,-.3,.3,10.7,11.3)
-    G=at(P,0,d/2-4); [G.box("木",x-.2,x+.2,v-.2,v+.2,0,3.6) for x in(-2.4,2.4) for v in(-1.4,1.4)]; kit.gable(G,"屋根_灰","木",-3.3,3.3,-1.9,1.9,3.6,2.1,.8); G.box("木",-2.4,2.4,-.1,.1,3,3.4,bottom=True); P.box("歩道",-1.5,1.5,y+b+3,d/2,0,.05)                                                                                      # 山門
+    G=at(P,0,d/2-4); [G.box("木",x-.2,x+.2,v-.2,v+.2,0,3.6) for x in(-2.4,2.4) for v in(-1.4,1.4)]; kit.gable(G,"屋根_灰","木",-2.6,2.6,-1.3,1.3,3.6,1.3,.7); G.box("木",-2.4,2.4,-.1,.1,3,3.4,bottom=True); P.box("歩道",-1.5,1.5,y+b+3,d/2,0,.05)                                                                                      # 山門
     if w>40:
         K=at(P,w*.32,d/2-12); K.box("側溝",-2.3,2.3,-2.3,2.3,0,1.2); [K.box("木",x-.14,x+.14,v-.14,v+.14,1.2,4.4) for x in(-1.7,1.7) for v in(-1.7,1.7)]; kit.hip(K,"屋根_灰",-1.9,1.9,-1.9,1.9,4.4,2,1); michi.drum(K,"銅板",0,0,.5,.42,2.5,3.9,14)      # 鐘
         graves(P,w*.2,w/2-2,-d/2+2,d/2-19,r,L)

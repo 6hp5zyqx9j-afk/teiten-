@@ -2,6 +2,9 @@
    ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目
    見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）"""
 import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+TL=[a for a in sys.argv[2:] if "=" not in a]
+if len(TL)>1 and len(TL)==len(sys.argv)-2:                                      # ますがいくつもあるときは、1つずつ別に撮る（まとめると、記憶が足りなくなる）
+    import subprocess; sys.exit(max(subprocess.run([sys.executable,*sys.argv[:2],a]).returncode for a in TL))
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
 import city,parts,sora,build as B
 from city import T
@@ -14,7 +17,7 @@ def street(a):
 E0=.45                                                                      # いつもの露出
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); EYE=[street(a) for a in sys.argv[2:] if "=" in a]; tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:] if "=" not in a]; REACH=int(os.environ.get("TOWN_REACH","3")); tl+=[k for k in dict.fromkeys(city.key(*e[:2]) for e in EYE) if k not in tl]; S=bpy.context.scene; t0=time.time(); parts.load()
 if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
-else: n=B.build(near=(0,-1),reach=2)
+else: n=B.build(near=(0,-1),reach=0)
 print("三角形",n,"秒",round(time.time()-t0,1))
 S.render.engine="CYCLES"; SMP=int(os.environ.get("TOWN_SAMPLES","24")); ZOOM=float(os.environ.get("TOWN_ZOOM","1")); S.cycles.samples=SMP; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=E0
 q=bpy.data.lights.new("日","SUN"); q.energy=3.6; q.angle=.012; q.color=(1,.94,.84); o=bpy.data.objects.new("日",q); o.rotation_euler=(math.radians(-52),0,math.radians(28)); S.collection.objects.link(o); sora.sky(S,o.rotation_euler.to_matrix()@Vector((0,0,1)))
