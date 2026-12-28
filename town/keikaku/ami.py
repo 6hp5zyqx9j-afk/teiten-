@@ -10,6 +10,10 @@ def machi(e,n):
     for m in S.MACHI:
         if m[1]<=e<m[2] and m[3]<=n<m[4]: return m
     return S.MACHI[-1]
+def site(k):
+    """施設の敷地の形"""
+    if k[0] in S.IKE: return C.ike(k[0]).buffer(20 if k[0]=="三日月池公園" else 15).simplify(1.5)
+    return shapely.affinity.rotate(box(k[2]-k[4]/2,k[3]-k[5]/2,k[2]+k[4]/2,k[3]+k[5]/2),S.MUKI.get(k[0],0))
 def polys(g): return [p for p in getattr(g,"geoms",[g]) if p.geom_type=="Polygon"]
 def segs(g): return [l for l in getattr(g,"geoms",[g]) if l.geom_type=="LineString" and l.length>.01]
 def snap_ends(L):
@@ -50,7 +54,7 @@ class Ami:
                 (s.kouka if m[min(i+1,len(p)-1)] else free).append((r,p[max(0,i):j+1])); i=j
         s.free=free; s.kpoly=unary_union([LineString(p).buffer(r[1]/2+1.4,cap_style="square") for r,p in s.kouka])
         s.dan=[(("段","段",w),C.smooth(P,6)[:,:2]) for n,P,w in S.KAIDAN]
-        s.sites=[(k,shapely.affinity.rotate(box(k[2]-k[4]/2,k[3]-k[5]/2,k[2]+k[4]/2,k[3]+k[5]/2),0)) for k in S.SITES]
+        s.sites=[(k,site(k)) for k in S.SITES]
         s.streets=[]; s.blocks=[]; s.ends={}; s.virtual=[]
     def node(s,p):
         """近くの交差点に合わせる"""
@@ -165,6 +169,3 @@ class Ami:
         F=s.faces(); s.lines=STRtree([LineString(p) for _,p in s.free]+[LineString(p) for _,p in s.dan])
         for p in sorted(F,key=lambda q:-q.area): s.divide(p)
         return s
-if __name__=="__main__":
-    sys.setrecursionlimit(5000); H=C.base(); a=Ami(H).make(); print("細い道",len(a.streets),"街区",len(a.blocks),"段",sum(r[4]=="段" for r,_ in a.streets),"奥",sum(r[4]=="奥" for r,_ in a.streets),"m",round(sum(LineString(p).length for _,p in a.streets)))
-    a.lines=None; pickle.dump(a,open("/home/user/out/ami.pkl","wb"))

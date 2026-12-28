@@ -25,7 +25,7 @@ def _set(name,x,y,z,a,size,flip=False):
     if not has(name): return None
     o=bpy.data.objects.new("置いた｜"+name,None); o.instance_type="COLLECTION"; o.instance_collection=READY[name]; (bpy.data.collections.get("TOWN") or bpy.context.scene.collection).objects.link(o)
     o.location=(x,y,z); o.rotation_euler=(0,0,a); o.scale=(-size if flip else size,size,size); return o
-def put(name,x,y,face=1,turn=0,size=1): return _set(name,*city.warp(x,y),city.G,city.turn(x,y)+(0 if face>0 else math.pi)+turn,size)
+def put(name,x,y,z=None,turn=0,size=1): return _set(name,x,y,city.ground(x,y) if z is None else z,turn,size)      # 街の座標で直に置く
 def on(P,name,x,y,z=0,turn=0,size=1,flip=False): return _set(name,*P.p(x,y,z),math.atan2(P.s,P.c)+turn,size,flip)      # P（kit.Put や michi.Way）の敷地の座標で置く。車など、部品の中で使う
 # ---- 受け取った形の色と汚れ
 def _base(m):

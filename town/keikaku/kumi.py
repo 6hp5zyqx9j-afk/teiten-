@@ -194,6 +194,10 @@ class Machi:
         for sg,p in((1.0,.05),(2.4,.012),(5.,.004)):
             k=gaussian_filter(K,sg); q=gaussian_filter(D,sg)/np.maximum(k,1e-9); w=np.clip(k/p,0,1); out+=left*w*q; left*=1-w
         G=H+out
-        p,z=C.rail(); m=p[:,0]<S.TUNNEL[0]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30); m=p[:,0]>S.TUNNEL[1]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30); s.G=G; return s
+        p,z=C.rail(); m=p[:,0]<S.TUNNEL[0]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30); m=p[:,0]>S.TUNNEL[1]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30)
+        for q in S.IKE:                                                  # 池の底
+            m=shapely.contains_xy(C.ike(q),C.EE,C.NN); lv=np.percentile(G[m],20) if m.any() else 0; dd=C.dist(C.ike(q).boundary); G=np.where(m,np.minimum(G,lv-.5-np.clip(dd,0,5)*.22),G)
+        s.G=G; return s
+OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/nashino"
 if __name__=="__main__":
-    import __main__; import time; t=time.time(); A=ami.Ami(C.base()).make(); print("網",len(A.streets),round(time.time()-t,1)); m=Machi(A).net(); print("道",len(m.E),round(time.time()-t,1)); m.cross(); print("交差点",len(m.N),"短い",sum(e.len<12 for e in m.E),"だめな形",sum(not p.is_valid for _,p in m.poly.values()),sum(not e.strip.is_valid for e in m.E),round(time.time()-t,1)); m.heights(); print(round(time.time()-t,1)); m.ground(); print([(t_,e.name,c.round().tolist()) for e,c,t_,_ in m.kiri]); A.lines=None; pickle.dump(m,open("/home/user/out/kumi.pkl","wb")); print(round(time.time()-t,1))
+    import __main__; import time; t=time.time(); A=ami.Ami(C.base()).make(); print("網",len(A.streets),round(time.time()-t,1)); m=Machi(A).net(); print("道",len(m.E),round(time.time()-t,1)); m.cross(); print("交差点",len(m.N),"短い",sum(e.len<12 for e in m.E),"だめな形",sum(not p.is_valid for _,p in m.poly.values()),sum(not e.strip.is_valid for e in m.E),round(time.time()-t,1)); m.heights(); print(round(time.time()-t,1)); m.ground(); print([(t_,e.name,c.round().tolist()) for e,c,t_,_ in m.kiri]); A.lines=None; pickle.dump(m,open(OUT+"/kumi.pkl","wb")); print(round(time.time()-t,1))

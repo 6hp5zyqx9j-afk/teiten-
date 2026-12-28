@@ -1,15 +1,16 @@
 """街の部品。1 = 遠くから見る大きさと屋根、2 = 窓・玄関・ベランダ・室外機、3 = 塀・電柱・木・車・道の線。
    材質ごとに面をためて、ますごとに1つの物にまとめる"""
 import math,random
-from city import R,warp,turn,tall,G
+from city import R,G
 class Mesh:
-    def __init__(s): s.v={}; s.f={}; s.uv={}      # uv は舗装のわだち用（hosou.py）
-    def quad(s,m,P): v=s.v.setdefault(m,[]); a=len(v); v+=P; s.f.setdefault(m,[]).append(tuple(range(a,a+len(P))))
+    def __init__(s): s.v={}; s.f={}; s.uv={}; s.b={}      # uv は舗装のわだち用（hosou.py）、b は足もとの高さ（壁の汚れと目地が、坂の上でも足もとから始まるように）
+    def quad(s,m,P,base=None):
+        v=s.v.setdefault(m,[]); a=len(v); v+=P; s.f.setdefault(m,[]).append(tuple(range(a,a+len(P)))); s.b.setdefault(m,[]).extend([min(p[2] for p in P) if base is None else base]*len(P))
 class Put:
-    """敷地の座標（中心が 0、+y が道の側、z は地面から）で置く。曲がった道に合わせて回す"""
-    def __init__(s,M,x,y,face=1): s.M=M; s.x,s.y=warp(x,y); a=turn(x,y)+(0 if face>0 else math.pi); s.c,s.s=math.cos(a),math.sin(a)
-    def p(s,x,y,z): return (s.x+x*s.c-y*s.s,s.y+x*s.s+y*s.c,G+z)
-    def poly(s,m,P): s.M.quad(m,[s.p(*q) for q in P])
+    """敷地の座標（中心が 0、+y が道の側、z は敷地の地面から）で置く。x,y は街の座標、a は +x の向き、z は敷地の標高"""
+    def __init__(s,M,x,y,a=0.,z=0.): s.M=M; s.x,s.y,s.z=x,y,z; s.c,s.s=math.cos(a),math.sin(a)
+    def p(s,x,y,z): return (s.x+x*s.c-y*s.s,s.y+x*s.s+y*s.c,s.z+z)
+    def poly(s,m,P): s.M.quad(m,[s.p(*q) for q in P],s.z)
     def box(s,m,x0,x1,y0,y1,z0,z1,top=None,bottom=False):
         a,b,c,d=(x0,y0),(x1,y0),(x1,y1),(x0,y1)
         for p,q in((a,b),(b,c),(c,d),(d,a)): s.poly(m,[(*p,z0),(*q,z0),(*q,z1),(*p,z1)])

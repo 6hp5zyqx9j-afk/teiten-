@@ -44,6 +44,9 @@ def make():
     return gaussian_filter(H,1.3),(U,Mi)
 def at(H,e,n):
     q=map_coordinates(H,[np.atleast_1d((np.asarray(n,float)-A[0])/STEP),np.atleast_1d((np.asarray(e,float)-A[0])/STEP)],order=1,mode="nearest"); return float(q[0]) if np.ndim(e)==0 and np.ndim(n)==0 else q
+def ike(n):
+    """池の形。まん中が太く、両はしが細い"""
+    P,w=S.IKE[n]; p=smooth(P,5); t=np.linspace(0,1,len(p)); return shapely.union_all([Point(a,b).buffer(max(1.5,w/2*(1-(2*u-1)**2)**(.6 if n=="弁天池" else .8)),12) for (a,b),u in zip(p,t)]).convex_hull if n=="弁天池" else shapely.union_all([shapely.convex_hull(Point(*p[i]).buffer(max(1.2,w/2*(1-(2*t[i]-1)**2)**.75),12).union(Point(*p[i+1]).buffer(max(1.2,w/2*(1-(2*t[i+1]-1)**2)**.75),12))) for i in range(len(p)-1)])
 def base():
     """make() の結果を使い回す"""
     import hashlib,os,inspect; k=hashlib.md5((repr([S.UPPER,S.LOWER,S.VALLEY,S.OLD_RIVER,S.KOFUN])+open(__file__).read().split('def at(')[0]).encode()).hexdigest()[:10]; f=f"/tmp/nashino_{k}.npy"

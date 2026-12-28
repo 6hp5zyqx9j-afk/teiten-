@@ -102,7 +102,7 @@ class Shikichi:
             rest=[g]
             for k,b in s.host.get(i,()):
                 if g.intersection(b).area<.3*b.area: continue
-                t=g if g.area<1.5*b.area else max(polys(g.intersection(b)),key=lambda t:t.area); F=s.front(t)
+                t=g if g.area<(1.5 if k[0] not in S.IKE else 1.15)*b.area else max(polys(g.intersection(b)),key=lambda t:t.area); F=s.front(t)
                 for q in(6,14,26,40):                                    # 道にとどくまで広げる
                     if F and sum(f[1] for f in F)>8: break
                     t=max(polys(g.intersection(b.buffer(q,join_style="mitre"))),key=lambda t:t.area); F=s.front(t)
@@ -121,7 +121,7 @@ class Shikichi:
                 else: s.cut(x,M,lo,hi,r)
         return s.lots,s.green
     def make(s):
-        s.blocks(); T=[shapely.affinity.rotate(box(k[2]-k[4]/2,k[3]-k[5]/2,k[2]+k[4]/2,k[3]+k[5]/2),S.MUKI.get(k[0],0)) for k in S.SITES]; s.host={}; Q=STRtree(s.B)
+        s.blocks(); T=[ami.site(k) for k in S.SITES]; s.host={}; Q=STRtree(s.B)
         for k,b in zip(S.SITES,T): c=[int(j) for j in Q.query(b,predicate="intersects")]; j=max(c,key=lambda j:s.B[j].intersection(b).area); s.host.setdefault(j,[]).append((k,b))
         s.parks=set(); cell={}                                           # 歩いて行ける小さな公園を、約380mごとに
         for i,p in enumerate(s.B):
@@ -142,6 +142,7 @@ class Shikichi:
         with get_context("fork").Pool(4) as pool: R=pool.map(work,range(len(s.B)),chunksize=40)
         s.lots=[l for a,_ in R for l in a]; s.green=[g for _,b in R for g in b]; return s
 def work(i): return ME.one(i)
+OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/nashino"
 if __name__=="__main__":
-    import __main__,time; __main__.Machi=kumi.Machi; __main__.Edge=kumi.Edge; t=time.time(); K=pickle.load(open("/home/user/out/kumi.pkl","rb")); s=Shikichi(K).make()
-    from collections import Counter; print("敷地",len(s.lots),"奥",len(s.green),round(time.time()-t,1)); u=Counter(l.use for l in s.lots); print(u); A=[l.poly.area for l in s.lots if not l.use]; print("広さ",np.percentile(A,[5,25,50,75,95]).round()); X=[l.rect[3]*l.rect[4]/l.poly.area for l in s.lots if l.rect]; print("四角の割合",np.percentile(X,[5,25,50,75]).round(2)); s.tree=None; pickle.dump(s,open("/home/user/out/shikichi.pkl","wb"))
+    import __main__,time; __main__.Machi=kumi.Machi; __main__.Edge=kumi.Edge; t=time.time(); K=pickle.load(open(OUT+"/kumi.pkl","rb")); s=Shikichi(K).make()
+    from collections import Counter; print("敷地",len(s.lots),"奥",len(s.green),round(time.time()-t,1)); u=Counter(l.use for l in s.lots); print(u); A=[l.poly.area for l in s.lots if not l.use]; print("広さ",np.percentile(A,[5,25,50,75,95]).round()); X=[l.rect[3]*l.rect[4]/l.poly.area for l in s.lots if l.rect]; print("四角の割合",np.percentile(X,[5,25,50,75]).round(2)); s.tree=None; pickle.dump(s,open(OUT+"/shikichi.pkl","wb"))

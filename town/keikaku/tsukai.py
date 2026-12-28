@@ -88,6 +88,7 @@ def points(s):
                 if e.len-sum(e.t)<16 or e.kind=="高" or any(math.hypot(*(m-q))<290 for q in seen): continue
                 seen.append(m); out+=[("停留所",i,.5,1,name),("停留所",i,.4,-1,name)]
     return out
+import sys; OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/nashino"
 if __name__=="__main__":
     import pickle,sys,__main__,ami,kumi,shikichi,time; from collections import Counter; __main__.Machi=kumi.Machi; __main__.Edge=kumi.Edge; __main__.Shikichi=shikichi.Shikichi; __main__.Lot=shikichi.Lot
-    t=time.time(); s=pickle.load(open("/home/user/out/shikichi.pkl","rb")); assign(s); s.pts=points(s); print(Counter(l.use for l in s.lots).most_common(60)); print("階",Counter(l.fl for l in s.lots if l.use in("ビル","マンション"))); print(Counter(l.state for l in s.lots),len(s.pts)); y=[l.year for l in s.lots if l.year]; print("建った年",np.percentile(y,[5,25,50,75,95])); pickle.dump(s,open("/home/user/out/machi.pkl","wb")); print(round(time.time()-t,1))
+    t=time.time(); s=pickle.load(open(OUT+"/shikichi.pkl","rb")); assign(s); s.pts=points(s); print(Counter(l.use for l in s.lots).most_common(60)); print("階",Counter(l.fl for l in s.lots if l.use in("ビル","マンション"))); print(Counter(l.state for l in s.lots),len(s.pts)); y=[l.year for l in s.lots if l.year]; print("建った年",np.percentile(y,[5,25,50,75,95])); pickle.dump(s,open(OUT+"/machi.pkl","wb")); print(round(time.time()-t,1))
