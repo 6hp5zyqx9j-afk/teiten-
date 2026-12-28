@@ -15,7 +15,7 @@ def age(m):
     x,y,z=xyz(P); nx,ny,nz=xyz(geo.outputs["True Normal"])
     M=lambda *a: a[0] if len(a)==1 else g.m("MULTIPLY",a[0],M(*a[1:])); sub=lambda a,b: g.m("SUBTRACT",a,b); add=lambda a,b: g.m("ADD",a,b); near=lambda v,c: g.m("ABSOLUTE",sub(v,c)); both=lambda v,a,b: M(g.m("GREATER_THAN",v,a),g.m("LESS_THAN",v,b))
     room=M(both(x,-.03,3.63),both(y,-.03,2.73),g.m("LESS_THAN",g.m("ABSOLUTE",nz),.5))
-    W=M(room,g.m("GREATER_THAN",nx,.5)); E=M(room,g.m("LESS_THAN",nx,-.5)); N=M(room,g.m("GREATER_THAN",ny,.5)); S=M(room,g.m("LESS_THAN",ny,-.5)); side=add(W,E); u=add(M(side,y),M(sub(1.,side),x))      # 西の番号は X の小さい方。u は壁にそった横の位置
+    W=M(room,g.m("GREATER_THAN",nx,.5)); E=M(room,g.m("LESS_THAN",nx,-.5)); N=M(room,g.m("GREATER_THAN",ny,.5)); S=M(room,g.m("LESS_THAN",ny,-.5)); side=add(W,E); u=add(M(side,y),M(sub(1.,side),x))      # W は X=0、E は X=3.6、N は Y=0、S は Y=2.7 の壁。u は壁にそった横の位置
     big=g.noise(P,1.5,4,.7); mid=g.noise(P,7,6,.5); fine=g.noise(P,55,3); streak=g.noise(g.vec(M(u,15),M(sub(nx,ny),4),M(z,1.3)),1,4,.3); trowel=g.noise(g.vec(M(x,3.2),M(y,3.2),M(z,5)),1,2,.6)
     f=b.inputs["Base Color"]; col=f.links[0].from_socket if f.is_linked else tuple(f.default_value)
     def mul(k,c):
