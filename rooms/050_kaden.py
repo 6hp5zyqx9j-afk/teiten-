@@ -81,7 +81,7 @@ def oven(m):
     back=g.ramp(g.m("ADD",s.x,g.m("MULTIPLY",g.m("SUBTRACT",s.big,.5),.35)),hi[0]-.12,lo[0]+.06)                       # 手のとどかない奥ほど、ほこりが残る
     s.add(s.M(s.up,g.m("MAXIMUM",back,g.m("MULTIPLY",wipe,.45)),g.ramp(s.fine,.25,.6,.6,1.),.85),(.66,.57,.43),.22)
     s.add(s.M(s.up,g.ramp(e,.030,.004),g.ramp(s.mid,.3,.58,.35,1.),.6),(.62,.52,.38),.1)
-    for x,y,r,a in((lo[0]+.30,cy-.12,.033,.4),(lo[0]+.335,cy-.075,.033,2.6),(lo[0]+.25,cy+.13,.041,4.4)): s.add(s.M(s.up,s.ring(x,y,r,a),.55),(.50,.36,.22))   # 缶と湯のみの輪じみ
+    for x,y,r,a in((lo[0]+.29,cy-.15,.033,.9),(lo[0]+.355,cy-.035,.033,1.5),(lo[0]+.25,cy+.13,.041,4.4)): s.add(s.M(s.up,s.ring(x,y,r,a),.45),(.50,.36,.22))   # 缶と湯のみの輪じみ
     s.add(s.M(s.up,g.ramp(s.fine,.67,.70),g.ramp(s.big,.45,.6),.7),(.55,.40,.25))
     s.add(s.M(wall,g.ramp(s.z,hi[2]-.03,lo[2]),g.ramp(s.mid,.3,.65,.2,1.),.6),(.68,.59,.45),.08); s.rust(s.M(wall,g.ramp(s.z,lo[2]+.035,lo[2]+.003))); s.rust(s.M(s.up,g.ramp(e,.012,.002)))
     return s.end()
