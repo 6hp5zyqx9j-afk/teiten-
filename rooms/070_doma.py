@@ -41,7 +41,7 @@ def posts(lo,hi):
 def rouka(s,lo,hi):
     g=s.g; out=lo[1]; wall=-4.04; fo=g.m("SUBTRACT",s.y,out); fw=g.m("SUBTRACT",wall,s.y); s.grain()
     lane=g.ramp(s.rag(g.m("ABSOLUTE",g.m("SUBTRACT",s.y,-4.74)),.35,s.big),.46,.16)                                                             # みんなが歩く所
-    s.mul(s.M(g.m("SUBTRACT",1.,lane),g.ramp(s.mid,.25,.65,.45,1.),.85),(.60,.57,.50)); s.mul(lane,(1.13,1.11,1.07))
+    s.mul(s.M(g.m("SUBTRACT",1.,lane),g.ramp(s.mid,.25,.65,.45,1.),.85),(.60,.57,.50)); s.mul(lane,(1.26,1.24,1.20))
     moss=g.ramp(s.rag(fo,.42),.36,.05); s.mul(s.M(moss,.9),(.44,.44,.35)); s.mul(s.M(g.ramp(s.rag(fo,.22),.13,.02),.8),(.42,.43,.31))              # 雨のかかる手すり側。黒ずみと苔
     s.mul(s.M(g.ramp(s.rag(fw,.16),.17,.0),.85),(.47,.42,.35)); s.mul(s.M(g.ramp(fw,.022,.004),.8),(.38,.35,.30))                                 # 壁ぎわにたまる泥
     n=g.noise(g.vec(s.M(s.x,7),s.M(s.y,1.3),0),1,4,.2); s.mul(s.M(g.ramp(n,.52,.70),g.ramp(fo,1.0,.1),.65),(.62,.60,.54))                            # 外から吹きこんだ雨の筋
@@ -57,7 +57,7 @@ def rouka(s,lo,hi):
     return s.end(s.M(lane,.12)),len(P)
 def beranda(s,lo,hi):
     g=s.g; fo=g.m("SUBTRACT",3.95,s.y); fi=g.m("SUBTRACT",s.y,2.83); s.grain()
-    s.mul(s.M(g.ramp(s.rag(fo,.50),.52,.06),.85),(.50,.49,.41)); s.mul(s.M(g.ramp(s.rag(fo,.20),.15,.02),.8),(.48,.49,.36)); s.mul(s.M(g.ramp(s.rag(fi,.14),.12,.0),.75),(.52,.47,.39))
+    s.mul(s.M(g.ramp(s.rag(fo,.50),.52,.06),.85),(.56,.55,.50)); s.mul(s.M(g.ramp(s.rag(fo,.20),.15,.02),.8),(.50,.52,.46)); s.mul(s.M(g.ramp(s.rag(fi,.14),.12,.0),.75),(.52,.47,.39))
     n=g.noise(g.vec(s.M(s.x,8),s.M(s.y,1.2),0),1,4,.2); s.mul(s.M(g.ramp(n,.50,.68),g.ramp(fi,.15,.9),.65),(.62,.59,.52))                              # 排水の側へ流れた筋
     lane=path(g,s.x,s.y,((.7,3.30),(1.5,3.25),(2.4,3.35)),.10,.36); s.mul(s.M(lane,.8),(1.08,1.07,1.04))
     w=path(g,s.x,s.y,((2.66,3.05),(2.60,3.40),(2.52,3.95)),.02,.12); s.mul(s.M(w,g.ramp(s.mid,.25,.55,.4,1.),.8),(.52,.50,.43))                      # 室外機の水が流れた跡
