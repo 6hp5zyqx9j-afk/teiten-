@@ -19,31 +19,32 @@ class Net:
     def cell(s,k,f,v=None): x=s.t.nodes.new("ShaderNodeTexVoronoi"); x.feature=f; x.inputs["Scale"].default_value=k; s.t.links.new(v or s.P,x.inputs["Vector"]); return x
     def bend(s,k,a):
         """位置を、もやもやと曲げる。ひびが、まっすぐな網にならないように"""
-        n=s.noise(k,4,.6).outputs[1]; x=s.t.nodes.new("ShaderNodeVectorMath"); x.operation="MULTIPLY_ADD"; s.t.links.new(n,x.inputs[0]); x.inputs[1].default_value=(a,a,0); s.t.links.new(s.P,x.inputs[2]); return x.outputs[0]
+        n=s.noise(k,2,.6).outputs[1]; x=s.t.nodes.new("ShaderNodeVectorMath"); x.operation="MULTIPLY_ADD"; s.t.links.new(n,x.inputs[0]); x.inputs[1].default_value=(a,a,0); s.t.links.new(s.P,x.inputs[2]); return x.outputs[0]
     def mix(s,f,a,b):
         x=s.t.nodes.new("ShaderNodeMix"); x.data_type="RGBA"; s.put(x.inputs[0],f); [s.put(x.inputs[i],v if hasattr(v,"is_output") else (*v,1)) for i,v in((6,a),(7,b))]; return x.outputs[2]
     def scale(s,c,k): x=s.t.nodes.new("ShaderNodeVectorMath"); x.operation="SCALE"; s.put(x.inputs[0],c); s.put(x.inputs["Scale"],k); return x.outputs[0]
 def cracks(N,k,wear):
     """長いひびと、わだちにできる亀の甲のひび。0 = 無い、1 = ひび"""
     d=N.cell(.27,"DISTANCE_TO_EDGE",N.bend(.9,1.1)).outputs[0]; far=N.m("MULTIPLY",N.ramp(d,.0006,.0030,1,0),N.ramp(N.noise(.16,3).outputs[0],.47,.56))
-    d=N.cell(3.6,"DISTANCE_TO_EDGE",N.bend(5,.12)).outputs[0]; g=N.m("ADD",N.noise(.24,4,.6,N.bend(.3,3)).outputs[0],N.m("MULTIPLY",wear,.07)); net=N.m("MULTIPLY",N.ramp(d,.010,.034,.8,0),N.ramp(g,.60,.67))
+    d=N.cell(3.6,"DISTANCE_TO_EDGE",N.bend(5,.12)).outputs[0]; g=N.m("ADD",N.noise(.24,4,.6).outputs[0],N.m("MULTIPLY",wear,.07)); net=N.m("MULTIPLY",N.ramp(d,.010,.034,.8,0),N.ramp(g,.60,.67))
     return N.m("MULTIPLY",N.m("MAXIMUM",far,net),min(1,k))
 def surface(t,b,n,c):
     N=Net(t); k=PAVE.get(n,1); u=t.nodes.new("ShaderNodeUVMap"); u.uv_map="道"; q=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(u.outputs[0],q.inputs[0]); a=N.m("ABSOLUTE",q.outputs[0]); has=N.m("GREATER_THAN",q.outputs[1],.5); l=N.m("SUBTRACT",a,N.m("SUBTRACT",q.outputs[1],1.))      # l = 列の中心からの横の距離
     side=N.m("ABSOLUTE",l); soft=N.noise(.55,3).outputs[0]; rut=N.m("MULTIPLY",has,N.ramp(N.m("ABSOLUTE",N.m("SUBTRACT",side,.74)),.08,.46,1,0)); oil=N.m("MULTIPLY",has,N.m("MULTIPLY",N.ramp(side,.05,.42,1,0),N.ramp(soft,.40,.66)))
     stone=N.cell(105,"F1").outputs[1]; w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(stone,w.inputs[0]); s=N.ramp(w.outputs[0],.0,1.,.62,1.30); light=N.ramp(w.outputs[1],.90,.96,0,.5)                       # 粒。明るい石が、ときどき混じる
-    age=N.ramp(N.noise(.045,4,.62).outputs[0],.36,.64); tone=N.m("MULTIPLY",N.ramp(age,0,1,.92,1+.55*k),N.ramp(N.noise(1.1,6,.68).outputs[0],.30,.70,.84,1.12)); tone=N.m("MULTIPLY",tone,N.m("SUBTRACT",1.,N.m("ADD",N.m("MULTIPLY",rut,.27),N.m("MULTIPLY",oil,.22)))); tone=N.m("MULTIPLY",tone,s)
+    age=N.ramp(N.noise(.045,2,.62).outputs[0],.36,.64); tone=N.m("MULTIPLY",N.ramp(age,0,1,.92,1+.55*k),N.ramp(N.noise(1.1,4,.68).outputs[0],.30,.70,.84,1.12)); tone=N.m("MULTIPLY",tone,N.m("SUBTRACT",1.,N.m("ADD",N.m("MULTIPLY",rut,.27),N.m("MULTIPLY",oil,.22)))); tone=N.m("MULTIPLY",tone,s)
     col=N.scale((c[0]*1.06,c[1]*1.02,c[2]*.95),tone); col=N.mix(light,col,(.27,.26,.24))
-    dust=N.m("MULTIPLY",N.m("MULTIPLY",has,N.ramp(l,1.0,1.9)),N.ramp(N.noise(1.7,6,.7).outputs[0],.36,.68)); col=N.mix(N.m("MULTIPLY",dust,.42),col,(.20,.175,.14))
-    spot=N.ramp(N.cell(.62,"F1",N.bend(3,.3)).outputs[0],.05,.17,1,0); spot=N.m("MULTIPLY",spot,N.ramp(N.noise(.31,2).outputs[0],.53,.60)); col=N.mix(N.m("MULTIPLY",spot,.55),col,(.032,.031,.030))                  # 油のしみ
+    dust=N.m("MULTIPLY",N.m("MULTIPLY",has,N.ramp(l,1.0,1.9)),N.ramp(N.noise(1.7,3,.7).outputs[0],.36,.68)); col=N.mix(N.m("MULTIPLY",dust,.42),col,(.20,.175,.14))
+    spot=N.ramp(N.cell(.62,"F1").outputs[0],.05,.17,1,0); spot=N.m("MULTIPLY",spot,N.ramp(N.noise(.31,2).outputs[0],.53,.60)); col=N.mix(N.m("MULTIPLY",spot,.55),col,(.032,.031,.030))                  # 油のしみ
     f=cracks(N,k,rut); col=N.mix(N.m("MULTIPLY",f,.80),col,(.020,.019,.017)); t.links.new(col,b.inputs["Base Color"])
     N.put(b.inputs["Roughness"],N.m("SUBTRACT",.93,N.m("ADD",N.m("MULTIPLY",rut,.10),N.m("MULTIPLY",spot,.25)))); b.inputs["Specular IOR Level"].default_value=.35
-    p=t.nodes.new("ShaderNodeBump"); p.inputs["Strength"].default_value=.55; p.inputs["Distance"].default_value=.004; t.links.new(N.m("SUBTRACT",w.outputs[0],N.m("MULTIPLY",f,3.)),p.inputs["Height"]); t.links.new(p.outputs[0],b.inputs["Normal"])
+    p=t.nodes.new("ShaderNodeBump"); p.inputs["Strength"].default_value=.55; p.inputs["Distance"].default_value=.004; t.links.new(stone,p.inputs["Height"])      # 凹凸は粒だけ。ひびまで入れると、3回ずつ計算して撮影が重くなる
+    t.links.new(p.outputs[0],b.inputs["Normal"])
 def paint(t,b,n,c):
     """白線。粒の高い所から順にはげて、下の舗装が見える。ひびも通る"""
     N=Net(t); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(105,"F1").outputs[1],w.inputs[0]); g=N.m("ADD",N.m("MULTIPLY",w.outputs[0],.20),N.noise(9,5,.72).outputs[0]); old=N.ramp(N.noise(.23,3,.6).outputs[0],.34,.66,.80,.50); off=N.ramp(N.m("SUBTRACT",g,old),-.03,.05)
     f=cracks(N,1,0.); off=N.m("MAXIMUM",N.m("MULTIPLY",off,.88),N.m("MULTIPLY",f,.85)); tone=N.ramp(N.noise(2.3,5,.65).outputs[0],.3,.7,.74,1.05); t.links.new(N.mix(off,N.scale(c,tone),(.098,.095,.090)),b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.7
 def slab(t,b,n,c):
     """側溝のふたと歩道。砂粒、雨でできた黒ずみ、細いひび"""
-    N=Net(t); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(160,"F1").outputs[1],w.inputs[0]); tone=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.86,1.10),N.ramp(N.noise(.9,7,.7).outputs[0],.30,.70,.74,1.14)); col=N.scale(c,tone)
-    dark=N.ramp(N.noise(3.1,6,.72,N.bend(2,.2)).outputs[0],.50,.72); col=N.mix(N.m("MULTIPLY",dark,.42),col,(.095,.088,.072)); f=cracks(N,.7,0.); col=N.mix(N.m("MULTIPLY",f,.7),col,(.04,.038,.033)); t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.9
+    N=Net(t); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(160,"F1").outputs[1],w.inputs[0]); tone=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.86,1.10),N.ramp(N.noise(.9,4,.7).outputs[0],.30,.70,.74,1.14)); col=N.scale(c,tone)
+    dark=N.ramp(N.noise(3.1,3,.72).outputs[0],.50,.72); col=N.mix(N.m("MULTIPLY",dark,.42),col,(.095,.088,.072)); f=cracks(N,.7,0.); col=N.mix(N.m("MULTIPLY",f,.7),col,(.04,.038,.033)); t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.9
