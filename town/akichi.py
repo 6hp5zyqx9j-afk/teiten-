@@ -70,17 +70,13 @@ def vacant(P,w,d,r,L):
     x=Q[1 if gap!=1 else 2]+.7; P.box("木",x-.04,x+.04,e-.6,e-.53,0,1.7); P.box("看板_白",x-.45,x+.45,e-.53,e-.50,1.05,1.65,bottom=True); [P.front(m,x-.36,x+q,z,z+.03,e-.495) for m,z,q in(("看板_赤",1.5,.36),("鉄",1.36,.30),("鉄",1.24,.34),("鉄",1.13,.1))]
 def field(P,w,d,r,L):
     """畑。畝ごとに違う菜っぱ"""
+    import kusa
     a,b,c,e=-w/2+.3,w/2-.3,-d/2+.3,d/2-.5; P.box("畑土",a-.2,b+.2,c-.2,e+.4,-.04,.02); n=max(3,int((b-a)/1.15)); s=(b-a)/n
     for i in range(n):
-        x=a+s*(i+.5); T=[(x-.38,0),(x-.22,.17),(x+.22,.17),(x+.38,0)]
-        for (u,p),(v,q) in zip(T,T[1:]): P.poly("畑土",[(u,c,p),(v,c,q),(v,e,q),(u,e,p)][::-1])
-        if L<3: continue
-        k=r.choice((0,0,1,1,2,3)); y=c+.3
-        while y<e-.2:
-            if k==0: michi.bush(P,x,y,.16,r.uniform(.15,.21),r,6,r.choice(("葉","葉_明"))); y+=.55
-            elif k==1: michi.bush(P,x+r.uniform(-.04,.04),y,.14,r.uniform(.10,.14),r,6,"葉_明"); y+=.38
-            elif k==2: [michi.bar(P,"葉",(x+u,y+r.uniform(-.03,.03),.15),(x+u+r.uniform(-.06,.06),y+r.uniform(-.06,.06),r.uniform(.42,.6)),.009,3) for u in(-.05,0,.05)]; y+=.17      # ネギ
-            else: y+=9                                                    # 何も植えていない畝
+        x=a+s*(i+.5)
+        if L<3: P.box("畑土",x-.3,x+.3,c,e,0,.16); continue
+        kusa.ridge(P,x,c,e,r); k=r.choice((0,0,1,1,2,3,3,None))
+        if k is not None: kusa.row(P,x,c,e,r,k)                           # None は、何も植えていない畝
     if L<3: return
     weeds(P,a,b,c,e,int(w*d*.2),r,.7); x=r.choice((a+.7,b-.7)); P.box("壁_灰",x-.6,x+.6,c,c+1.2,.05,1.9); P.poly("屋根_灰",[(x-.7,c-.1,1.9),(x+.7,c-.1,1.9),(x+.7,c+1.35,2.08),(x-.7,c+1.35,2.08)]); P.front("シャッター",x-.45,x+.45,.1,1.75,c+1.205)
     michi.drum(P,"看板_青",x+(1.0 if x<0 else -1.0),c+.6,.29,.29,0,.88,14); [P.box("側溝",u,u+.4,e+.15,e+.3,0,.12) for u in [a+.42*i for i in range(int((b-a)/.42))] if abs(u)>.7]
