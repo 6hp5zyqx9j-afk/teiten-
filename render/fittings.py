@@ -1,6 +1,6 @@
 """足りない設備を足し、おかしな所を直す。モデル側で同じ物が作られたら（名前で見分ける）、その分は何もしない。
    寸法は m。+Y が南（線路側）、+X が西、2 階の床が Z=0、天井が 2.4、地面が Z=-3"""
-import bpy,bmesh,math,os
+import bpy,bmesh,math,os,basho
 from mathutils import Vector,Matrix,Euler
 D=bpy.data; HERE=os.path.dirname(os.path.abspath(__file__)); MATS={}; COL=None
 def box(o): b=[o.matrix_world@Vector(v) for v in o.bound_box]; return Vector([min(v[i] for v in b) for i in range(3)]),Vector([max(v[i] for v in b) for i in range(3)])
@@ -337,7 +337,7 @@ def wires():
     return "電線の端の柱と変圧器の腕金"
 def mirror():
     """曲がり角の先が見えない道に、カーブミラー"""
-    if has("カーブミラー","道路反射鏡") or "外｜道と駐車場" not in D.collections: return
+    if basho.new() or has("カーブミラー","道路反射鏡") or "外｜道と駐車場" not in D.collections: return      # 新しい土地では、道の物は街のコードだけが作る
     x,y,g=19.0,-5.15,-3.02; o=mat("橙の柱",(.62,.24,.05),.45,0,.2); rod("カーブミラー｜柱",(x,y,g),(x,y,g+3.25),.038,o,seg=20); lathe("カーブミラー｜根元",[(.16,0),(.16,.06),(.05,.075)],(x,y,g),mat("根元の土台",(.42,.41,.38),.9)); d=Vector((-.62,-.76,-.16)).normalized(); c=Vector((x,y,g+2.72))+d*.13
     lathe("カーブミラー｜鏡",[(.30,.0),(.24,.026),(.16,.046),(.08,.057),(0,.061)],c,mat("曇りかけの鏡",(.80,.82,.80),.05,1,.05),d,seg=40); lathe("カーブミラー｜縁",[(.295,-.02),(.325,-.012),(.325,.012),(.297,.006)],c,o,d,seg=40); lathe("カーブミラー｜背",[(.30,.02),(.24,.05),(0,.06)],c,o,-d,seg=30); rod("カーブミラー｜腕",(x,y,g+2.72),c,.018,o)
     h=cube("カーブミラー｜ひさし",(-.27,-.02,.300),(.27,.14,.306),o,.002); h.data.transform(Matrix.Translation(c)@Vector((0,1,0)).rotation_difference(Vector((d.x,d.y,0))).to_matrix().to_4x4()); return "カーブミラー"
