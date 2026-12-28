@@ -5,7 +5,7 @@ from mathutils import Vector
 import hosou
 LIGHT=(.375,.465,.60)                                                      # 町に届く空の明かり
 TOP=(.07,.175,.44); MID=(.20,.38,.69); LOW=(.62,.73,.84)                 # 天頂、中ほど、地平
-FAR=11000                                                                  # この距離で、約6割がかすむ（m）
+FAR=14000                                                                  # この距離で、約6割がかすむ（m）
 def _dome(t,sun):
     N=hosou.Net(t); V=t.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
     def vec(op,a,b): x=t.nodes.new("ShaderNodeVectorMath"); x.operation=op; N.put(x.inputs[0],a); N.put(x.inputs[1],b); return x.outputs["Value" if op=="DOT_PRODUCT" else "Vector"]
