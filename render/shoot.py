@@ -1,4 +1,5 @@
 import bpy,mathutils,math,sys,os,json,time
+T0=time.time()
 from mathutils import Vector
 OUT,JOBS,R=sys.argv[1:4]; SPP="16"; R=R.rstrip("/")+"/"; SHARD=[int(x) for x in (sys.argv[4] if len(sys.argv)>4 else "0/1").split("/")]; os.makedirs(OUT,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=R+"Apartment_201.blend",load_ui=False,use_scripts=False)
@@ -42,7 +43,7 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
-import town,fittings,events,basho,machi; town.fix(); fittings.fit(); events.build(); machi.build()
+import town,fittings,events,basho,machi; town.fix(); fittings.fit(); events.build()
 # 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
 def add_parts():
     import glob
@@ -131,6 +132,7 @@ for n in ["家族写真"]+[f"植物_{i}" for i in range(5)]:
     if n in D.collections: vis(n,True)   # 隠れたままだと位置が計算されない
 bpy.context.view_layer.update(); dress.dress(); LC.clear(); walk(bpy.context.view_layer.layer_collection); PROPS=[c.name for c in D.collections["PROPS"].children]
 import daylight; daylight.keep()
+if basho.new(): machi.build(); LC.clear(); walk(bpy.context.view_layer.layer_collection)   # 街はいちばん最後。物が多いので、先に建てると、ここまでの準備がぜんぶ遅くなる
 import curtain
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
@@ -265,11 +267,12 @@ if __name__=="__main__":
     if SHARD[0]==0: report(miss)
     if miss: sys.exit("モデルに無い名前: "+", ".join(miss))
     SEE={}
+    print("INFO done 準備:",round(time.time()-T0,1),"秒 物",len(D.objects),flush=True)
     for i,(d,shot) in enumerate(todo):
         t=time.time(); p=f"{OUT}/{d}/{shot}.png"
         if os.path.exists(p): continue
         sc,used,day,slot,act=scene_of(d,shot); setup(sc,day)
         if slot and sc["res"]: fidget(sc,f"{d}/{slot}/{act}")
         if sc["res"] and "_x_" in shot: SEE[f"{d}/{shot}"]=seen(S.camera)
-        S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True)
+        t1=time.time(); S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True); print("INFO done 内わけ: 設定",round(t1-t,1),"描画",round(time.time()-t1,1),flush=True)
     json.dump(SEE,open(f"{OUT}/seen-{SHARD[0]}.json","w"),ensure_ascii=False)

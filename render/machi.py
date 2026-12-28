@@ -62,20 +62,40 @@ def rest(l,m,c):
         for p in g[1:-2]:
             for _ in range(3): q=p+Vector((R.uniform(-.25,.25),R.uniform(-.25,.25),0)); R.random()<.8 and doboku.grass_(M,q.x,q.y,q.z-.03,R)
     if n: o=bpy.data.objects.new("街｜敷地の裏の土手",B.solid(M,"街｜敷地の裏の土手")); c.objects.link(o)
-def build(near=1,reach=3):
-    """near: 塀や草まで作るますの広さ。reach: 屋根と窓だけのますの広さ（1ます250m）"""
+FINE,MID,TREE,WEED=60,190,140,34                                             # 写真に写る細かさ（m）: 塀や窓わくまで作る家、窓だけの家、本物の枝の木、草
+def light(B):
+    """写真のために軽くする。窓と玄関から見える近くだけ細かく作り、木の形は6つを使い回す。街のコードと散歩アプリの細かさは変えない。返り値は元にもどす関数"""
+    import share,kusa,ki,kit,doboku,city,random
+    old=(share.put,kit.lot); far=lambda x,y:math.dist((x,y),(X,Y)); R=random.Random("遠くの木")
+    def put(P,name,make,x,y,z=0,a=0,size=1):
+        q=P.p(x,y,z); d=far(*q[:2])
+        if name.startswith("木") and "_" in name:
+            h,k=map(int,name[1:].split("_"))
+            if d>TREE: doboku.far_tree(P.M,*q,h*size,R); return
+            H=min((4,7,10),key=lambda v:abs(v-h)); K=k%2; return old[0](P,f"木{H}_{K}",lambda Q:ki.grow(Q,H,K,city.R("樹",H,K)),x,y,z,a,size*h/H)
+        if d<WEED or name.rstrip("0123456789") not in kusa.KIND: return old[0](P,name,make,x,y,z,a,size)
+    def lot(M,l,L,ps=()):
+        q=l.get("r") or l["p"][0]; keep=M.L; M.L=L=min(L,3 if far(*q[:2])<FINE else 2 if far(*q[:2])<MID else 1)
+        try: old[1](M,l,L,ps)
+        finally: M.L=keep
+    share.put=put; kit.lot=lot
+    def back(): share.put,kit.lot=old
+    return back
+def build(reach=3):
+    """reach: 屋根だけのますの広さ（1ます250m）"""
     if not basho.new(): return
     t0=time.time(); D=bpy.data; sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"town"))
     import city,build as B,michi; P=getattr(michi,"LAMPS",[]); P.clear()
     old=D.collections.get("TOWN")
     if old: old.name="モデルのTOWN"
-    k=city.key(X,Y); L=min((l for l in city.chizu()["敷地"] if l.get("name")=="梨くんのアパート"),key=lambda l:abs(l["r"][0]-X)); n=0; tile=B.tile
-    B.tile=lambda x,y,l,omit=():tile(x,y,l,(L["s"],))
-    for q in sorted((a,b) for a in range(k[0]-reach,k[0]+reach+1) for b in range(k[1]-reach,k[1]+reach+1) if -8<=a<8 and -8<=b<8): n+=B.build([q],None if max(abs(q[0]-k[0]),abs(q[1]-k[1]))<=near else (99,99))
-    B.tile=tile; c=D.collections["TOWN"]; m=frame(); rest(L,m,c)
-    bpy.context.view_layer.update()
-    for o in c.objects:
-        if o.parent is None: o.matrix_world=m@o.matrix_world
+    T=city.T; c0=D.collections.new("TOWN"); bpy.context.scene.collection.children.link(c0); k=city.key(X,Y); L=min((l for l in city.chizu()["敷地"] if l.get("name")=="梨くんのアパート"),key=lambda l:abs(l["r"][0]-X)); n=0; tile=B.tile
+    B.tile=lambda x,y,l,omit=():tile(x,y,l,(L["s"],)); back=light(B)
+    def level(q):
+        """そのますの、いちばん近い所までの距離で決める"""
+        dx,dy=max(q[0]*T-X,0,X-(q[0]+1)*T),max(q[1]*T-Y,0,Y-(q[1]+1)*T); d=math.hypot(dx,dy); return 3 if d<FINE else 2 if d<MID else 1
+    for q in sorted((a,b) for a in range(k[0]-reach,k[0]+reach+1) for b in range(k[1]-reach,k[1]+reach+1) if -8<=a<8 and -8<=b<8): me=B.solid(B.tile(*q,level(q)),f"街_{q[0]}_{q[1]}"); c0.objects.link(D.objects.new(me.name,me)); n+=sum(p.loop_total-2 for p in me.polygons)
+    B.tile=tile; back(); c=D.collections["TOWN"]; m=frame(); rest(L,m,c)
+    for o in c.objects: o.matrix_basis=m@o.matrix_basis
     c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0
     for q,k in LIT.items(): (x:=D.materials.get("街｜"+q)) and glow(x,k,3.1)
     for q,k in(("街灯",14),("灯具",5)): (x:=D.materials.get("街｜"+q)) and glow(x,k)
