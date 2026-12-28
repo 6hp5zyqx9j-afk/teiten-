@@ -176,7 +176,9 @@ def bush(P,x,y,z,s,r,n=22,m="葉"):
         a,b,c=r.uniform(0,6.283),r.uniform(-.5,1),r.random()**.4*s; u,v,w=x+c*math.cos(a)*(1-abs(b)*.5),y+c*math.sin(a)*(1-abs(b)*.5),z+s*.75+b*s*.8; t=r.uniform(.22,.4)*s; g,h=r.uniform(0,6.283),r.uniform(-.9,.9); p=(t*math.cos(g),t*math.sin(g),0); q=(-t*math.sin(g)*math.cos(h)*.6,t*math.cos(g)*math.cos(h)*.6,t*math.sin(h)*.6)
         P.poly(m,[(u-p[0],v-p[1],w),(u-q[0],v-q[1],w-q[2]),(u+p[0],v+p[1],w),(u+q[0],v+q[1],w+q[2])])
 def bike(P,x,y,a,r):
-    c,s=math.cos(a),math.sin(a); f=lambda u,z,k=0:(x+u*c-k*s,y+u*s+k*c,z); m=r.choice(("鉄","車_銀","看板_赤","看板_青","車_銀"))
+    import share; m=r.choice(("鉄","車_銀","看板_赤","看板_青","車_銀")); share.put(P,"自転車"+m,lambda Q: _bike(Q,m),x,y,0,a)
+def _bike(P,m,x=0,y=0,a=0):
+    c,s=math.cos(a),math.sin(a); f=lambda u,z,k=0:(x+u*c-k*s,y+u*s+k*c,z)
     for u in(-.54,.54):
         O=[f(u+.32*math.cos(.4488*i),.33+.32*math.sin(.4488*i)) for i in range(15)]
         for p,q in zip(O,O[1:]): bar(P,"タイヤ",p,q,.018,3)
@@ -199,7 +201,6 @@ def yard(P,x0,x1,y,d,r):
     if r.random()<.6: pots(P,x0+2.1,min(x1-.3,x0+2.1+r.uniform(.6,3)),y+.24,r)
     if r.random()<.45: bike(P,min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1),r)
     P.box("変圧器",x0+.1,x0+.34,y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),x0+1.6,x0+1.95,y,y+.16,1.15,1.42)
-    for x in(x0+.04,x1-.04): bar(P,"サッシ",(x,y+.06,.1),(x,y+.06,2.95),.03,5)         # 雨どい
 def drop(M,P,x,y,z,ps):
     """いちばん近い電柱から建物へ引く線"""
     b=P.p(x,y,z); near=sorted(ps,key=lambda q:(q[0]-b[0])**2+(q[1]-b[1])**2)[:1]
@@ -207,6 +208,9 @@ def drop(M,P,x,y,z,ps):
         l=math.hypot(a[0]-b[0],a[1]-b[1])
         if 1.5<l<30: wire(M,(a[0],a[1],G+7.3),b,l*.022,.009,6); wire(M,(a[0],a[1],G+6.1),(b[0]+.15,b[1],b[2]-.25),l*.028,.007,6)
 def leafy(P,x,y,h,r,n=1):
+    """木。高さごとに3つの形を使い回し、向きと大きさを変えて並べる"""
+    import share; H=max(2,round(h)); k=r.randrange(3); share.put(P,f"木{H}_{n}_{k}",lambda Q: _leafy(Q,0,0,H,R("木",H,n,k),n),x,y,0,r.uniform(0,6.283),h/H)
+def _leafy(P,x,y,h,r,n):
     """近くで見る木。幹と枝、暗い芯、そのまわりに小さな葉。n は葉の多さ"""
     drum(P,"幹",x,y,.022*h,.012*h,0,h*.6,7,False); B=[]
     for i in range(8):
