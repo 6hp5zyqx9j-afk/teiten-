@@ -67,12 +67,12 @@ def grid(Q,a,b,c,d,k,n):
     """面格子。細いので、前を向いた面だけ"""
     for i in range(n+1): u=a+(b-a)*i/n; Q("サッシ",[(u-.009,c-.05,k),(u+.009,c-.05,k),(u+.009,d+.05,k),(u-.009,d+.05,k)])
     for z in(c+.04,d-.04): Q("サッシ",[(a-.05,z-.012,k-.006),(b+.05,z-.012,k-.006),(b+.05,z+.012,k-.006),(a-.05,z+.012,k-.006)])
-def frame(P,x0,x1,z0,z1,y,out,r,big):
+def frame(P,x0,x1,z0,z1,y,out,r,big,lim):
     """表と裏の窓。硝子より前に出る枠、下の水切り、上の小さなひさし、雨戸の戸袋"""
     f=lambda m,a,b,c,d,k,j=0: P.box(m,a,b,min(y+j*out,y+k*out),max(y+j*out,y+k*out),c,d,bottom=True); t=.045
     Q=lambda m,L: P.poly(m,[(u,y+k*out,z) for u,z,k in L]); ring(Q,x0,x1,z0,z1,.10)
     q=r.random()
-    if big and q<.55: w=min(.85,(x1-x0)*.52); s=1 if r.random()<.5 else -1; a=x1+t if s>0 else x0-t-w; f("戸袋",a,a+w,z0-t,z1+t+.03,.13); [P.front("雨どい",a+w*i/6-.006,a+w*i/6+.006,z0,z1,y+.134*out,out) for i in range(1,6)]
+    if big and q<.55: w=min(.6,(x1-x0)*.52); s=1 if r.random()<.5 else -1; s=s if lim[0]+.05<(x1+t+w if s>0 else x0-t-w)<lim[1]-.05 else -s; a=x1+t if s>0 else x0-t-w; f("戸袋",a,a+w,z0-t,z1+t+.03,.13); [P.front("雨どい",a+w*i/6-.006,a+w*i/6+.006,z0,z1,y+.134*out,out) for i in range(1,6)]
     elif not big and q<.6 and z0<3: grid(Q,x0,x1,z0,z1,.15,max(4,round((x1-x0)/.12)))
     if r.random()<.35: P.poly("屋根_灰",[(x0-.2,y,z1+.24),(x1+.2,y,z1+.24),(x1+.2,y+.42*out,z1+.13),(x0-.2,y+.42*out,z1+.13)]); f("屋根_灰",x0-.2,x1+.2,z1+.10,z1+.13,.42,.40)
 def pane(P,y0,y1,z0,z1,x,o,r):

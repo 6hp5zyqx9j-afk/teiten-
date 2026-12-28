@@ -34,9 +34,9 @@ def hip(P,m,x0,x1,y0,y1,z,h,e=.45):
     if x1-x0>=y1-y0: F=[[(x0,y0),(x1,y0),b,a],[(x1,y1),(x0,y1),a,b],[(x0,y1),(x0,y0),a],[(x1,y0),(x1,y1),b]]
     else: F=[[(x0,y0),(x1,y0),a],[(x1,y1),(x0,y1),b],[(x0,y1),(x0,y0),a,b],[(x1,y0),(x1,y1),b,a]]
     for f in F: P.poly(m,[(*q,z if n<2 else t) for n,q in enumerate(f)])
-def glass(P,x0,x1,z0,z1,y,out,L,ri,box=True):
+def glass(P,x0,x1,z0,z1,y,out,L,ri,box=True,lim=(0,0)):
     """家の窓。近くでは、枠と雨戸も付ける"""
-    window(P,x0,x1,z0,z1,y,out,L); ie.frame(P,x0,x1,z0,z1,y,out,ri,box and x1-x0>1) if L>=3 else 0
+    window(P,x0,x1,z0,z1,y,out,L); ie.frame(P,x0,x1,z0,z1,y,out,ri,box and x1-x0>1,lim) if L>=3 else 0
 def house(P,w,d,r,L):
     a=min(w-1.6,r.uniform(6,9.5)); b=min(d-2.4,r.uniform(6.5,9.5)); x0=-w/2+.8+r.random()*max(0,w-1.6-a); x1=x0+a; y1=d/2-r.uniform(1.4,2.6); y0=max(-d/2+.7,y1-b); wl,rf=r.choice(WALL),r.choice(ROOF); n=2 if r.random()<.88 else 1; z=.45+2.85*n
     P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); P.box(wl,x0,x1,y0,y1,.45,z); k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
@@ -48,7 +48,7 @@ def house(P,w,d,r,L):
             z0=.45+2.85*f
             for y,o in((y1,1),(y0,-1)):
                 x=x0+.6
-                while x<x1-1.4: q=r.choice((.8,1.65,1.65)); (glass(P,x,x+q,z0+(.35 if q>1 and r.random()<.35 else 1),z0+2.05,y,o,L,ri) if r.random()<.8 and not(f==0 and o==1 and x<x0+1.8) else 0); x+=q+r.uniform(.7,1.3)
+                while x<x1-1.4: q=r.choice((.8,1.65,1.65)); (glass(P,x,x+q,z0+(.35 if q>1 and r.random()<.35 else 1),z0+2.05,y,o,L,ri,True,(x0,x1)) if r.random()<.8 and not(f==0 and o==1 and x<x0+1.8) else 0); x+=q+r.uniform(.7,1.3)
             for x,o in((x0,-1),(x1,1)):
                 y=y0+1
                 while y<y1-1.2:
