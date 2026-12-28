@@ -54,12 +54,10 @@ def pipe(P,x,y,z,ang,l,r1,m="側溝",n=20):
 def vacant(P,w,d,r,L):
     a,b,c,e=-w/2+.1,w/2-.1,-d/2+.1,d/2; P.box("土",a,b,c,e-.1,-.04,.02)
     if L<3: P.poly("芝",[(a+1,c+1,.03),(b-1,c+1,.03),(b-1,e-2,.03),(a+1,e-2,.03)]); return
-    n=11; m=9; H=lambda x,y: .03+.10*(math.sin(x*.9+P.x)*math.cos(y*.7+P.y)+.6)*min(1,(x-a)/1.5,(b-x)/1.5,(y-c)/1.5,(e-y)/1.5); X=[a+(b-a)*i/n for i in range(n+1)]; Y=[c+(e-.2-c)*j/m for j in range(m+1)]
+    n=22; m=18; H=lambda x,y: .03+.10*(math.sin(x*.9+P.x)*math.cos(y*.7+P.y)+.6)*min(1,(x-a)/1.5,(b-x)/1.5,(y-c)/1.5,(e-y)/1.5); X=[a+(b-a)*i/n for i in range(n+1)]; Y=[c+(e-.2-c)*j/m for j in range(m+1)]
     for i in range(n):
         for j in range(m): P.poly("土",[(x,y,H(x,y)) for x,y in((X[i],Y[j]),(X[i+1],Y[j]),(X[i+1],Y[j+1]),(X[i],Y[j+1]))])
-    for _ in range(min(380,int(w*d*2.2))):
-        x,y=r.uniform(a,b),r.uniform(c,e-.3); path=abs(x-(.25*w*math.sin(y*.35)))
-        if path>.55 or r.random()<.12: senro.tuft(P,x,y,r,r.choice((.8,1,1.2,1.9 if path>2 else 1)))
+    import kusa; kusa.meadow(P,a,b,c,e-.2,H,lambda x,y: abs(x-.25*w*math.sin(y*.35)),r)
     if w>9 and r.random()<.7:                                            # 積まれた土管
         t=r.uniform(-.3,.3); x,y=r.uniform(-w*.18,w*.18),c+min(4.2,d*.36); R=r.uniform(.42,.52); D=2*R+.02; [pipe(P,x-u*math.sin(t),y+u*math.cos(t),z,t,2.3,R) for u,z in((-D/2,.03),(D/2,.03),(0,.03+D*.866))]
     else: P.box("側溝",-w*.2,w*.12,c+1.5,c+4.5,0,.16); P.box("塀_ブロック",-w*.2,-w*.2+.15,c+1.5,c+3.8,0,.55)      # 家のあとの基礎
@@ -72,10 +70,10 @@ def vacant(P,w,d,r,L):
     x=Q[1 if gap!=1 else 2]+.7; P.box("木",x-.04,x+.04,e-.6,e-.53,0,1.7); P.box("看板_白",x-.45,x+.45,e-.53,e-.50,1.05,1.65,bottom=True); [P.front(m,x-.36,x+q,z,z+.03,e-.495) for m,z,q in(("看板_赤",1.5,.36),("鉄",1.36,.30),("鉄",1.24,.34),("鉄",1.13,.1))]
 def field(P,w,d,r,L):
     """畑。畝ごとに違う菜っぱ"""
-    a,b,c,e=-w/2+.3,w/2-.3,-d/2+.3,d/2-.5; P.box("土",a-.2,b+.2,c-.2,e+.4,-.04,.02); n=max(3,int((b-a)/1.15)); s=(b-a)/n
+    a,b,c,e=-w/2+.3,w/2-.3,-d/2+.3,d/2-.5; P.box("畑土",a-.2,b+.2,c-.2,e+.4,-.04,.02); n=max(3,int((b-a)/1.15)); s=(b-a)/n
     for i in range(n):
         x=a+s*(i+.5); T=[(x-.38,0),(x-.22,.17),(x+.22,.17),(x+.38,0)]
-        for (u,p),(v,q) in zip(T,T[1:]): P.poly("土",[(u,c,p),(v,c,q),(v,e,q),(u,e,p)][::-1])
+        for (u,p),(v,q) in zip(T,T[1:]): P.poly("畑土",[(u,c,p),(v,c,q),(v,e,q),(u,e,p)][::-1])
         if L<3: continue
         k=r.choice((0,0,1,1,2,3)); y=c+.3
         while y<e-.2:
