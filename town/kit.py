@@ -34,28 +34,32 @@ def hip(P,m,x0,x1,y0,y1,z,h,e=.45):
     if x1-x0>=y1-y0: F=[[(x0,y0),(x1,y0),b,a],[(x1,y1),(x0,y1),a,b],[(x0,y1),(x0,y0),a],[(x1,y0),(x1,y1),b]]
     else: F=[[(x0,y0),(x1,y0),a],[(x1,y1),(x0,y1),b],[(x0,y1),(x0,y0),a,b],[(x1,y0),(x1,y1),b,a]]
     for f in F: P.poly(m,[(*q,z if n<2 else t) for n,q in enumerate(f)])
+def glass(P,x0,x1,z0,z1,y,out,L,ri,box=True,lim=(0,0)):
+    """家の窓。近くでは、枠と雨戸も付ける"""
+    window(P,x0,x1,z0,z1,y,out,L); ie.frame(P,x0,x1,z0,z1,y,out,ri,box and x1-x0>1,lim) if L>=3 else 0
 def house(P,w,d,r,L):
     a=min(w-1.6,r.uniform(6,9.5)); b=min(d-2.4,r.uniform(6.5,9.5)); x0=-w/2+.8+r.random()*max(0,w-1.6-a); x1=x0+a; y1=d/2-r.uniform(1.4,2.6); y0=max(-d/2+.7,y1-b); wl,rf=r.choice(WALL),r.choice(ROOF); n=2 if r.random()<.88 else 1; z=.45+2.85*n
-    P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); P.box(wl,x0,x1,y0,y1,.45,z); k=r.random()
-    if k<.5: gable(P,rf,wl,x0,x1,y0,y1,z,r.uniform(1.3,2))
-    elif k<.88: hip(P,rf,x0,x1,y0,y1,z,r.uniform(1.4,1.9))
+    P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); P.box(wl,x0,x1,y0,y1,.45,z); k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
+    if k<.5: h=r.uniform(1.3,2); gable(P,rf,wl,x0,x1,y0,y1,z,h); ie.roof(P,"切妻",rf,x0,x1,y0,y1,z,h,ri) if fine else 0
+    elif k<.88: h=r.uniform(1.4,1.9); hip(P,rf,x0,x1,y0,y1,z,h); ie.roof(P,"寄棟",rf,x0,x1,y0,y1,z,h,ri) if fine else 0
     else: P.box(wl,x0,x1,y0,y1,z,z+.45,"屋上")
     if L>=2:
         for f in range(n):
             z0=.45+2.85*f
             for y,o in((y1,1),(y0,-1)):
                 x=x0+.6
-                while x<x1-1.4: q=r.choice((.8,1.65,1.65)); (window(P,x,x+q,z0+(.35 if q>1 and r.random()<.35 else 1),z0+2.05,y,o,L) if r.random()<.8 and not(f==0 and o==1 and x<x0+1.8) else 0); x+=q+r.uniform(.7,1.3)
+                while x<x1-1.4: q=r.choice((.8,1.65,1.65)); (glass(P,x,x+q,z0+(.35 if q>1 and r.random()<.35 else 1),z0+2.05,y,o,L,ri,True,(x0,x1)) if r.random()<.8 and not(f==0 and o==1 and x<x0+1.8) else 0); x+=q+r.uniform(.7,1.3)
             for x,o in((x0,-1),(x1,1)):
                 y=y0+1
                 while y<y1-1.2:
-                    if r.random()<.5: P.side("サッシ",y-.05,y+.85,z0+.95,z0+1.9,x+.02*o,o); P.side("窓",y,y+.8,z0+1,z0+1.85,x+.04*o,o)
+                    if r.random()<.5: P.side("サッシ",y-.05,y+.85,z0+.95,z0+1.9,x+.02*o,o); P.side("窓",y,y+.8,z0+1,z0+1.85,x+.04*o,o); ie.pane(P,y,y+.8,z0+1,z0+1.85,x,o,ri) if fine else 0
                     y+=r.uniform(1.8,2.8)
         P.front("玄関戸",x0+.55,x0+1.45,.45,2.5,y1+.04,1); P.box("壁_灰",x0+.3,x0+1.9,y1,y1+.9,2.65,2.78); P.box("室外機",x1-1.2,x1-.4,y0-.45,y0-.12,.05,.65)
-        if n>1 and r.random()<.6: q=min(3.4,a*.5); P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); window(P,x1-q,x1-.7,3.35,5.3,y1,1,L)
+        if n>1 and r.random()<.6: q=min(3.4,a*.5); P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); glass(P,x1-q,x1-.7,3.35,5.3,y1,1,L,ri,False); ie.balcony(P,x1-q-.3,x1-.3,y1,y1+.95,3.05,ri) if fine else 0
     if L>=3:
+        ie.wall(P,x0,x1,y0,y1,n,ri); ie.door(P,x0+.55,x0+1.45,y1+.04,ri)
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); t=.45 if wa=="生垣" else .12; g=x0+.2
-        P.box(wa,-w/2,g,d/2-t,d/2,0,h); P.box(wa,min(w/2,g+2),w/2,d/2-t,d/2,0,h); [michi.hedge(P,u,v,d/2-t,d/2,h,r) for u,v in((-w/2,g),(min(w/2,g+2),w/2)) if wa=="生垣"]; P.box(wa,-w/2,-w/2+t,-d/2,d/2,0,h)
+        P.box(wa,-w/2,g,d/2-t,d/2,0,h); P.box(wa,min(w/2,g+2),w/2,d/2-t,d/2,0,h); [michi.hedge(P,u,v,d/2-t,d/2,h,r) for u,v in((-w/2,g),(min(w/2,g+2),w/2)) if wa=="生垣"]; P.box(wa,-w/2,-w/2+t,-d/2,d/2,0,h); G2=min(w/2,g+2); ie.gate(P,wa,g+.28,G2-.28,d/2,h,ri) if G2-g>1.6 and g-.0>-w/2 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,h,ri) for u,v in((-w/2,g),(G2,w/2))]
         if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r,.7)
         if w-a>3.4: car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-2.6,r)
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2,random.Random(r.random()))
@@ -120,4 +124,4 @@ def lot(M,l,L,ps=()):
         elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,top,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
         else: block(P,w,d,r,L,max(3,min(top+omote.rnd(P,"高さ").choice((-1,0,0,1)),round(h/3.05*r.uniform(.7,1.7)))),True)
     if e and L>=3 and ps: michi.drop(M,P,*e,ps)
-import michi,omote,parts,akichi,ura      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi,ura,ie      # michi も kit を使うので、最後に読む
