@@ -35,21 +35,48 @@ def night(on,minute=None):
     t=1290 if minute is None else minute; K=((0,.10),(120,.05),(270,.04),(330,.14),(400,.34),(480,.2),(1000,.3),(1110,.58),(1260,.62),(1350,.44),(1440,.10)); part=next(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]) for a,b in zip(K,K[1:]) if t<=b[0])
     for v,w in NODES: v.outputs[0].default_value=(part if w else 1) if on else 0
     for o in NIGHT: o.hide_render=o.hide_viewport=not on
+BOX=(-5.92,7.90,-7.15,5.35)                                                  # モデルが受け持つ四角（x0,x1,y0,y1）。その外はぜんぶ街
+def rest(l,m,c):
+    """街の敷地は四角ではない。モデルの四角からはみ出した所を、うちの裏の草の土手と、両わきの土で埋める"""
+    import city,kit,doboku,random,build as B
+    w=m.inverted(); M=kit.Mesh(); M.L=3; x0,x1,y0,y1=BOX; e=.03; R=random.Random("敷地の外"); Q=[m@Vector((*p[:2],city.ground(*p[:2]))) for p in l["p"]]; n=0
+    def cut(k,v,far):
+        """敷地のふちと、直線（k=0: x=v、k=1: y=v）が交わる所のうち、far の側のもの"""
+        H=[a.lerp(b,(v-a[k])/(b[k]-a[k])) for a,b in zip(Q,Q[1:]+Q[:1]) if (a[k]-v)*(b[k]-v)<=0 and abs(a[k]-b[k])>1e-6]; return (max if far else min)(H,key=lambda p:p[1-k]) if H else None
+    def strip(k,far,edge,V,mat,rows):
+        nonlocal n; G=[]
+        for v in V:
+            f=cut(k,v,far); s=1 if far else -1
+            if f is None: continue
+            a=edge-s*e; b=max(a*s,f[1-k]*s)*s; z=f[2] if b==f[1-k] else -3.02
+            G.append([w@Vector((v,q,h) if k==0 else (q,v,h)) for q,h in((a+(b-a)*i/rows,-3.02+(z+3.02)*(i/rows)**1.3+(R.uniform(-.02,.02) if 0<i<rows else 0)) for i in range(rows+1))]+[w@Vector((v,b+s*.2,z-.03) if k==0 else (b+s*.2,v,z-.03))])      # 最後は、となりの地面の下へ少しもぐらせる
+        for a,b in zip(G,G[1:]):
+            for i in range(rows+1):
+                f=[a[i],b[i],b[i+1],a[i+1]]; nz=(f[1]-f[0]).cross(f[3]-f[0]).z; f=f if nz>0 else f[::-1]
+                if (f[2]-f[0]).cross(f[3]-f[1]).length>1e-5: M.quad(mat,[tuple(p) for p in f]); n+=1
+        return G
+    xs=sorted({x0-e,x0,x1,x1+e,*(x0+.45*i for i in range(int((x1-x0)/.45)+1)),*(p.x for p in Q if x0<p.x<x1)}); S=strip(0,True,y1,xs,"草地",7)
+    strip(0,False,y0,xs,"土",1); lo,hi=min(p.y for p in Q),max(p.y for p in Q); ys=lambda far:sorted({y0,y1,*(lo+.001+(hi-lo-.002)*i/30 for i in range(31)),*(p.y for p in Q if lo<p.y<hi)})
+    strip(1,True,x1,ys(1),"土",1); strip(1,False,x0,[y for y in ys(0) if y<=y1+.1],"土",1)
+    for g in S:
+        for p in g[1:-2]:
+            for _ in range(3): q=p+Vector((R.uniform(-.25,.25),R.uniform(-.25,.25),0)); R.random()<.8 and doboku.grass_(M,q.x,q.y,q.z-.03,R)
+    if n: o=bpy.data.objects.new("街｜敷地の裏の土手",B.solid(M,"街｜敷地の裏の土手")); c.objects.link(o)
 def build(near=1,reach=3):
     """near: 塀や草まで作るますの広さ。reach: 屋根と窓だけのますの広さ（1ます250m）"""
     if not basho.new(): return
     t0=time.time(); D=bpy.data; sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"town"))
-    import city,build as B,michi; michi.LAMPS.clear()
+    import city,build as B,michi; P=getattr(michi,"LAMPS",[]); P.clear()
     old=D.collections.get("TOWN")
     if old: old.name="モデルのTOWN"
     k=city.key(X,Y); L=min((l for l in city.chizu()["敷地"] if l.get("name")=="梨くんのアパート"),key=lambda l:abs(l["r"][0]-X)); n=0; tile=B.tile
     B.tile=lambda x,y,l,omit=():tile(x,y,l,(L["s"],))
     for q in sorted((a,b) for a in range(k[0]-reach,k[0]+reach+1) for b in range(k[1]-reach,k[1]+reach+1) if -8<=a<8 and -8<=b<8): n+=B.build([q],None if max(abs(q[0]-k[0]),abs(q[1]-k[1]))<=near else (99,99))
-    B.tile=tile; c=D.collections["TOWN"]; m=frame()
+    B.tile=tile; c=D.collections["TOWN"]; m=frame(); rest(L,m,c)
     bpy.context.view_layer.update()
     for o in c.objects:
         if o.parent is None: o.matrix_world=m@o.matrix_world
-    c.name="街"; lamps([m@Vector(q[:3]) for q in michi.LAMPS],[q[3] for q in michi.LAMPS]); w=train() if RAIL else 0
+    c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0
     for q,k in LIT.items(): (x:=D.materials.get("街｜"+q)) and glow(x,k,3.1)
     for q,k in(("街灯",14),("灯具",5)): (x:=D.materials.get("街｜"+q)) and glow(x,k)
     night(False); bpy.context.view_layer.update(); print("done 街:",n,"三角形",len(c.objects),"個 列車",w,round(time.time()-t0,1),"秒",flush=True)
