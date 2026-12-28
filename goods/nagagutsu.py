@@ -2,7 +2,8 @@
    片方は胴がくたびれて傾いている。色は頂点ごとに塗る（色あせた赤、乾いた泥はね、すれた爪先）。
    出るのは 2026-12-22 から11日ごとの、晴れた日（1-13、1-24、2-4 など）。TRY もその日に合わせる。
    はじめの黄色は、日なたで白く飛んで室外機に溶けた。昼のベランダには濃い色を使う。
-   晴れた日の夜も出たままになる"""
+   晴れた日の夜も出たままになる。
+   手前（X2.69〜3.14）は、ベランダの猫が香箱で座る場所。長靴は奥の X3.15〜3.43 に置く。X3.435 から先は配管"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_干した長靴","weather":"晴れ","cycle":[11,1]}]
@@ -75,7 +76,7 @@ def boot(seed,x,y,turn,side,slump):
         out.append(("新聞紙",v,grid(n,mm),col,False))
     return out
 
-def parts(): return {"PROP_干した長靴":boot(3,2.795,2.985,math.radians(28),1,(.02,-.05))+boot(9,2.975,3.075,math.radians(8),-1,(-.10,.30))}
+def parts(): return {"PROP_干した長靴":boot(3,3.206,2.985,math.radians(28),1,(.02,-.05))+boot(9,3.386,3.075,math.radians(8),-1,(-.10,.30))}
 
 def build():
     import bpy,fittings as F
