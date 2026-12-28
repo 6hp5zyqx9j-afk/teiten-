@@ -39,12 +39,13 @@ def glass(m,panes,pull,fold):
     foot=s.sub(s.z,z0); head=s.sub(z1,s.z); e=g.m("MINIMUM",e,g.m("MINIMUM",foot,head)); wob=s.M(s.sub(s.mid,.5),.03)
     s.mul(g.ramp(s.big,.34,.68,.1,.75),(.80,.86,.80)); s.mul(g.ramp(s.y,mid-.02,mid+.02,.0,.35),(.86,.92,.90))              # 向こうの暗がりのむらと、2枚の色のちがい
     s.mul(.45,(1.,.95,.84))                                                                                            # 全体の黄ばみ
+    # 水あかは、元の色より何割明るいかで決める。ガラスの色が変わっても、効き方が同じになる
     level=g.ramp(g.m("ADD",foot,s.M(s.sub(s.big,.5),.8)),1.05,.05)                                                     # 水あかは下ほど濃い
-    film=s.M(level,g.ramp(s.mid,.30,.66,.25,1.)); s.mix(s.M(film,.40),(.74,.75,.69))
-    run=s.streak(30,1.3,3,.35); s.mix(s.M(g.ramp(run,.54,.66),g.ramp(foot,1.35,.25),g.ramp(s.big,.44,.62,.0,1.),.34),(.80,.80,.74))   # 乾いた筋
+    film=s.M(level,g.ramp(s.mid,.30,.66,.25,1.)); s.mul(s.M(film,.55),(1.62,1.38,1.28))
+    run=s.streak(30,1.3,3,.35); s.mul(s.M(g.ramp(run,.54,.66),g.ramp(foot,1.35,.25),g.ramp(s.big,.44,.62,.0,1.),.45),(1.70,1.46,1.38))   # 乾いた筋
     run2=s.streak(75,2.4,9,.1); s.mul(s.M(g.ramp(run2,.60,.68),g.ramp(s.big,.62,.42),g.ramp(foot,1.5,.3),.38),(.62,.60,.48))        # 汚れを流した筋
     v=s.t.nodes.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value=62; s.t.links.new(s.P,v.inputs["Vector"]); d=v.outputs["Distance"]
-    s.mix(s.M(g.ramp(d,.34,.26),g.ramp(d,.10,.22,.25,1.),level,g.ramp(s.fine,.48,.60),.35),(.84,.84,.79))                # 水の粒が乾いた輪
+    s.mul(s.M(g.ramp(d,.34,.26),g.ramp(d,.10,.22,.25,1.),level,g.ramp(s.fine,.48,.60),.50),(1.75,1.55,1.45))                # 水の粒が乾いた輪
     for y,z,ry,rz,k in((pull,.98,.10,.20,.55),(fold,.72,.09,.26,.45)): q=s.M(s.spot(y,z,ry,rz),k); s.mul(q,(.70,.64,.50)); s.rough(q,.30)   # 引手と折れ目の手あか
     s.mul(s.M(g.ramp(g.m("ADD",e,wob),.040,.004),.75),(.60,.56,.44)); s.mul(s.M(g.ramp(g.m("ADD",e,s.M(wob,.35)),.011,.002),g.ramp(s.mid,.30,.52,.45,1.),.92),(.16,.16,.13))   # ゴムぎわのくもりと黒ずみ
     low=s.M(g.ramp(foot,.085,.006),g.ramp(s.fine,.50,.60),g.ramp(s.mid,.40,.58)); s.mul(s.M(low,.8),(.24,.24,.19))      # 下のすみの黒い点々
