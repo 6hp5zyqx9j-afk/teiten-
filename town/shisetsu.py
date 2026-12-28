@@ -141,12 +141,33 @@ def konbini(P,l,w,d,r,L,name="ナシノストア"):
     if L>=3: mise(P,-W/2+.25,W/2-.25,max(y0+.3,y1-9),y1-.02,2.75,R("コンビニ",l["s"])); michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
     else: P.front("店の窓",-W/2+.4,W/2-.4,.3,2.7,y1+.01)
     cars(P,-w/2+.6,w/2-3,y1+1.6,min(d/2-.3,y1+7.2),r,L,.4) if d/2-y1>7 else 0; pole_sign(P,w/2-2,d/2-1.3,r,"ナシノ" if name=="ナシノストア" else name[:5],6.5,1.5,m)
+def waki(P,W,y0,y1,h,r,L,m="壁_灰"):
+    """大きな店の横と裏。柱の出っぱり、腰の汚れ止め、高い小窓、搬入口、非常口、太い配管。長いだけの壁にしない"""
+    if L<2: return
+    X=W/2; n=max(2,round((y1-y0)/5.5)); k=max(3,round(W/6))
+    for s in(-1,1):
+        f=lambda y,q,a,b,t,mt: P.box(mt,min(s*X,s*(X+t)),max(s*X,s*(X+t)),y,q,a,b)
+        f(y0,y1,0,.7,.03,m); f(y0,y1,h-.35,h+.02,.1,m); [f(y0+(y1-y0)*i/n-.2,y0+(y1-y0)*i/n+.2,0,h-.35,.16,m) for i in range(n+1)]
+        for i in range(n):
+            a,b=y0+(y1-y0)*i/n+.7,y0+(y1-y0)*(i+1)/n-.7; q=r.random(); c=(a+b)/2
+            if i==0: P.side("シャッター",a,b,.05,3.1,s*(X+.05),s); f(a-.3,b+.3,3.25,3.4,1.5,"屋根_灰")                                   # 搬入口とひさし
+            elif i==n-1: P.side("玄関戸",c-.45,c+.45,.1,2.1,s*(X+.05),s); f(c-.8,c+.8,2.3,2.4,.9,"屋根_灰"); f(c-.15,c+.15,2.5,2.7,.12,"灯具")   # 非常口
+            for z in [2.6 if i not in(0,n-1) else 4.6]+([5.4] if h>9 and i not in(0,n-1) else []):
+                if z+.9<h-.5: P.side("サッシ",a-.06,b+.06,z-.06,z+.86,s*(X+.03),s); P.side("すりガラス",a,b,z,z+.8,s*(X+.045),s); [f(a+(b-a)*j/3-.02,a+(b-a)*j/3+.02,z,z+.8,.07,"サッシ") for j in(1,2)]
+            if L>=3 and .45<q: f(b+.05,b+.2,.3,h+.3,.2,"雨どい"); f(a,a+.5,1.1,1.8,.2,"変圧器") if q>.75 and 0<i<n-1 else 0
+    P.box(m,-X,X,y0-.03,y0,0,.7); P.box(m,-X,X,y0-.1,y0,h-.35,h+.02)
+    for i in range(k+1): x=-X+W*i/k; P.box(m,x-.2,x+.2,y0-.16,y0,0,h-.35)
+    for i in range(k):
+        a,b=-X+W*i/k+.7,-X+W*(i+1)/k-.7
+        if i%4==1: P.front("シャッター",a,b,.05,3.1,y0-.05,-1); P.box("屋根_灰",a-.3,b+.3,y0-1.4,y0,3.25,3.4)
+        elif L>=3 and i%4==3: P.box("変圧器",a,a+1.6,y0-.8,y0-.05,0,1.7); P.box("雨どい",b-.3,b,y0-.35,y0,.2,h+.5)
+        P.front("サッシ",a-.06,b+.06,4.54,5.46,y0-.03,-1); P.front("すりガラス",a,b,4.6,5.4,y0-.045,-1)
 def ooki(P,l,w,d,r,L,fl=1,name=None):
     """大きな駐車場のある店"""
     if w<16 or d<20: return konbini(P,l,w,d,r,L,name or r.choice(("クスリ","サイクル","カメラ","フルーツ")))
     name=name or r.choice(("ナシノストア","レストラン","クスリ","サイクル","カメラ","キッチン")); W,D=min(w-3,95),min(d*.5,62); y0=-d/2+2; y1=y0+D; h=3.2+3.8*fl+1; m=r.choice(("壁_白","壁_クリーム","壁_ベージュ")); b=r.choice(("看板_赤","看板_青","看板_緑","看板_黄")); ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.006)
     P.box(m,-W/2,W/2,y0,y1,0,h,"屋上"); P.box(b,-W/2-.05,W/2+.05,y1,y1+.25,h-1.3,h-.5,bottom=True); c=min(W*.4,24); P.box(m,-c/2,c/2,y1,y1+1.2,0,h+1.6); P.front("店の窓",-c/2+.5,c/2-.5,.2,3,y1+1.22); k=min(1.7,(c-1)/(len(name)*.98)); P.box(b,-c/2+.3,c/2-.3,y1+1.2,y1+1.4,h-1.5,h+1.1,bottom=True); omote.text(P,r.choice(omote.INK[b]),name,omote.width(name,k)/2,h-.2+k/2,k,y1+1.41) if L>=2 else 0
-    P.box("屋根_灰",-W/2,W/2,y1,y1+3,3.3,3.5,bottom=True); [P.box("室外機",x,x+2.4,y0+4,y0+7,h,h+1.6) for x in range(int(-W/2+4),int(W/2-5),9)]
+    waki(P,W,y0,y1,h,r,L,"壁_灰" if m!="壁_ベージュ" else "壁_茶"); P.box("屋根_灰",-W/2,W/2,y1,y1+3,3.3,3.5,bottom=True); [P.box("室外機",x,x+2.4,y0+4,y0+7,h,h+1.6) for x in range(int(-W/2+4),int(W/2-5),9)]
     if d/2-y1>9: cars(P,-w/2+1.2,-w/2+1.2+2.5*int((w-9)/2.5),y1+4.2,d/2-2,r,L,.42)
     pole_sign(P,w/2-3.4,d/2-2,r,name if len(name)<6 else "ナシノ",10,2.4,b); trees(P,L,[(x,d/2-1.1) for x in range(int(-w/2+3),int(w/2-9),8)],r,(3.5,5.5))
 def gs(P,l,w,d,r,L):
@@ -220,6 +241,8 @@ def sento(P,l,w,d,r,L):
     """銭湯。瓦屋根と、街のどこからでも見える煙突"""
     if l.get("name")=="梨野湯" and parts.has("TOWN_銭湯"):                      # dotsくんの形（12.6×18.5m）。敷地は奥が広いので、道から1.5m下げて置く
         P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); parts.on(P,"TOWN_銭湯",-2,-.9); P.box("歩道",-4.4,.4,8.3,9.85,-.05,.03); chimney(P,4.5,-11.5,22,.95,.52,"壁_灰","壁_白")
+        P.poly("店の灯",[(-2.75,4.6,2.27),(-1.25,4.6,2.27),(-1.25,5.0,2.27),(-2.75,5.0,2.27)][::-1])                       # 番台の上の灯り
+        [(P.box("布_紺",-2.8+.405*i,-2.42+.405*i,7.93,7.945,1.62,2.04,bottom=True)) for i in range(4)]; michi.bar(P,"木",(-2.86,7.935,2.05),(-1.14,7.935,2.05),.016,6)      # 入口ののれん
         P.box("板壁",5.4,10.4,-7.6,-3.4,0,2.5); kit.gable(P,"屋根_茶","板壁",5.4,10.4,-7.6,-3.4,2.5,.9,.3); [P.box("木",5.6+.42*i,5.95+.42*i,-3.3,-2.3,0,1.3) for i in range(10)]; [michi.bike(P,5.2+.62*i,8.4,1.57,r) for i in range(8) if r.random()<.7] if L>=3 else 0; trees(P,L,[(-11.5,7.6),(-12.5,1),(10.4,3.5)],r,(4,6.5)); fence(P.M,l,L,r,"塀_ブロック",19,1.5); return
     k=min(1,(w-2)/19,(d-3)/27); f=.62 if k<.62 else k; W,D=9*f,9.5*f; y1=d/2-min(5,d*.18); c=y1-D; ground(P,"土",-w/2+.3,w/2-.3,-d/2+.3,d/2,.01)
     P.box("基礎",-W-.1,W+.1,c-D-.1,c+D+.1,0,.4); P.box("壁_クリーム",-W,W,c-D,c+D,.4,4.6); kit.hip(P,"屋根_黒",-W,W,c-D,c+D,4.6,4.2*f+.6,.9); t=W*.36; P.box("壁_白",-t,t,c-D*.42,c+D*.42,5.4+2*f,8.2); kit.gable(P,"屋根_黒","壁_白",-t,t,c-D*.42,c+D*.42,8.2,1.4,.6); [kit.window(P,x,x+t*.5,6.9+f*.4,7.9,c+D*.42,1,2) for x in(-t*.85,-t*.25,t*.35)]
