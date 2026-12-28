@@ -41,7 +41,7 @@ class W:
 def tiles():
     o=bpy.data.objects.get("油染タイル"); st=box("ガス台"); sk=box("シンク"); top=box("天板")
     if not o or not st or not sk or not top: return "なし"
-    out=[]; users=[m for m in o.data.materials if m and m.node_tree]
+    out=[]; front={p.material_index for p in o.data.polygons if (o.matrix_world.to_3x3()@p.normal).x>.9}; users=[m for i,m in enumerate(o.data.materials) if i in front and m and m.node_tree]   # 正面に貼った材質だけ
     for m in users:
         ims=[n for n in m.node_tree.nodes if n.type=="TEX_IMAGE" and n.image]; s=W(m)
         if not s.ok or not ims: continue
