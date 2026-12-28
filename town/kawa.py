@@ -24,6 +24,10 @@ def over():
                 if abs(k)<1e-9: continue
                 t=((u[0]-p[0])*d-(u[1]-p[1])*c)/k; w=((u[0]-p[0])*b-(u[1]-p[1])*a)/k
                 if 0<=t<1 and 0<=w<1: n=math.hypot(a,b)*math.hypot(c,d); sn=max(.35,abs(k)/n); out.append((W.d[j]+w*(W.d[j+1]-W.d[j]),r,r.d[i]+t*(r.d[i+1]-r.d[i]),r.w/2/sn,(a*c+b*d)/n/sn))
+    Q=sorted(o[0] for o in out); G=[10.]+Q+[W.L-20]                                      # 道の橋が遠い所には、人だけの橋
+    for u,v in zip(G,G[1:]):
+        n=int((v-u)/125)
+        for i in range(1,n+1): q=u+(v-u)*i/(n+1); h=W.h(q)+.03; l=city.Line([W.at(q,o) for o in(-7,-2.5,2.5,7)],[h,h+.22,h+.22,h],no=90000+int(q),w=1.8,walk=0,kind="人道橋",name="",spans=[],ends=[None,None]); out.append((q,l,7.,.9,0.))
     return sorted(out,key=lambda t:t[0])
 def runs(x0,x1,pad,only=None):
     """橋や道の所を空けた区間"""
@@ -134,6 +138,7 @@ def cross(M,way,q0,w0,k0,L):
     """橋。桁、欄干、親柱。面と白線は道の側が描く"""
     w=way.w; P=Over(M,way,q0); r=R("橋",way.no); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
     P.box("護岸",-h-.42,h+.42,-b,b,-.62,-.02,bottom=True); n=max(2,round(w/1.9)); [P.box("側溝",x-.16,x+.16,-b,b,-1.02,-.62,bottom=True) for x in [(-h+.3)+(2*h-.6)*i/n for i in range(n+1)]]
+    if way.kind=="人道橋": [michi.band(M,"歩道",way,0,way.L,-h,h,.0,None,3),michi.band(M,"側溝",way,0,way.L,h,0,-.3,0,3),michi.band(M,"側溝",way,0,way.L,-h,0,-.3,0,3)]
     if L<3: return
     k=r.choice((0,1,2)) if not big else 2; m=r.choice(("壁_薄緑","柵","屋根_青","柵"))
     for s in(-1,1):

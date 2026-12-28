@@ -43,15 +43,15 @@ def mat(n):
             if n in SIDING: d=SIDING[n]; k=t.nodes.new("ShaderNodeMath"); k.operation="PINGPONG"; k.inputs[1].default_value=d/2; t.links.new(up,k.inputs[0]); mul(ramp(k.outputs[0],0,min(.012,d*.13),.62,1))
         v=t.nodes.new("ShaderNodeVectorMath"); v.operation="SCALE"; v.inputs[0].default_value=c; t.links.new(mix,v.inputs["Scale"]); t.links.new(v.outputs[0],b.inputs["Base Color"])
     return m
-def tile(tx,ty,L):
-    """1つのます。L: 1 = 遠くから見る大きさと屋根、2 = 窓、3 = 塀や電柱や草まで"""
+def tile(tx,ty,L,omit=()):
+    """1つのます。omit は、建てない敷地の番号（l["s"]）。L: 1 = 遠くから見る大きさと屋根、2 = 窓、3 = 塀や電柱や草まで"""
     M=kit.Mesh(); M.L=L; B=(tx*T,(tx+1)*T,ty*T,(ty+1)*T); I=lambda k:city.items(tx,ty,k); sp=city.special(tx,ty); skip=sp.get("SKIP",()) if sp else ()
     doboku.nature(M,tx,ty,L)
     for r in I("道"): michi.road(M,r,L); r.kind=="高" and doboku.elevated(M,r,L)
     for n in I("交差点"): michi.corner(M,n,L)
     ps=michi.poles(M,I("電柱")) if L>=3 else []; senro.side(M,B,L); kawa.river(M,B,L); oogawa.river(M,B,L)
     for q in city.chizu()["水面"]: city.key(*q["p"][0])==(tx,ty) and doboku.water(M,q,L)
-    for l in I("敷地"): l.get("name") in skip or kit.lot(M,l,L,ps)
+    for l in I("敷地"): l.get("name") in skip or l["s"] in omit or kit.lot(M,l,L,ps)
     for p in I("点"): shisetsu.busstop(M,p,L)
     if sp: sp["build"](kit,lambda x,y,a=0.: kit.Put(M,x,y,a,city.ground(x,y)),city.ground)
     return M
