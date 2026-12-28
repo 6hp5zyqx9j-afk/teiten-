@@ -68,29 +68,34 @@ def house(P,w,d,r,L):
     return (x0+x1)/2,y1+.1,z-.4
 def block(P,w,d,r,L,floors,shop=False):
     """アパート、マンション、店の入ったビル"""
-    x0,x1,y0,y1=-w/2+r.uniform(.3,1.2),w/2-r.uniform(.3,1.2),-d/2+r.uniform(.6,2),d/2-r.uniform(.4,1.4); wl=r.choice(WALL[:5]+["タイル_茶","タイル_灰"]); H=.2+3.05*floors; nb=max(1,int((x1-x0)/3.4)); inside=shop and L>=3
+    x0,x1,y0,y1=-w/2+r.uniform(.3,1.2),w/2-r.uniform(.3,1.2),-d/2+r.uniform(.6,2),d/2-r.uniform(.4,1.4); wl=r.choice(WALL[:5]+["タイル_茶","タイル_灰"]); H=.2+3.05*floors; nb=max(1,int((x1-x0)/3.4)); inside=shop and L>=3; fine=L>=3
     if inside: omote.shops(P,x0,x1,y0,y1,wl,H,nb,omote.rnd(P,"店")); P.poly("屋上",[(x0,y0,H),(x1,y0,H),(x1,y1,H),(x0,y1,H)])
+    elif fine: P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); P.poly("屋上",[(x0,y0,H),(x1,y0,H),(x1,y1,H),(x0,y1,H)])      # 表の壁は biru.front
     else: P.box(wl,x0,x1,y0,y1,0,H,"屋上")
-    for a in((x0,x1,y0,y0+.18),(x0,x1,y1-.18,y1),(x0,x0+.18,y0,y1),(x1-.18,x1,y0,y1)): P.box(wl,*a,H,H+.9)
+    for a in((x0,x1,y0,y0+.18),(x0,x1,y1-.18,y1),(x0,x0+.18,y0+.18,y1-.18),(x1-.18,x1,y0+.18,y1-.18)): P.box(wl,*a,H,H+.9)
     if floors>3: q=r.uniform(2.4,3.6); u=r.uniform(x0+2,x1-2-q) if x1-x0>q+4 else x0; P.box(wl,u,u+q,y0+1,y0+1+q,H,H+2.7,"屋上")
     if L>=2:
         s=(x1-x0)/nb; bal=not shop or r.random()<.35
+        if fine: q=omote.rnd(P,"ビル"); biru.front(P,x0,x1,y1,wl,H,nb,floors,shop,bal); biru.top(P,x0,x1,y0,y1,H,floors,q); (biru.balconies(P,x0,x1,y1,wl,nb,floors,shop,q),biru.corridor(P,x0,x1,y0,wl,nb,floors,q)) if bal else 0
         for f in range(floors):
             z=.2+3.05*f
             for i in range(nb):
                 a,b=x0+s*i,x0+s*(i+1)
                 if f==0 and inside: r.choice(range(5))
                 elif f==0 and shop: P.front("店の窓",a+.15,b-.15,.25,2.5,y1+.03,1); P.front(r.choice(("看板_赤","看板_青","看板_緑","看板_白","看板_黄")),a+.1,b-.1,2.55,3.1,y1+.12,1)
+                elif fine: pass
                 elif bal: window(P,a+.5,b-.7,z+.1,z+2.1,y1,1,L)
                 else: window(P,a+.3,b-.3,z+.9,z+2.3,y1,1,L)
-                P.front("玄関戸" if bal else "窓",a+.4,a+1.25,z+(.05 if bal else 1),z+2.05,y0-.03,-1)
+                if not(fine and bal): P.front("玄関戸" if bal else "窓",a+.4,a+1.25,z+(.05 if bal else 1),z+2.05,y0-.03,-1)
+                if fine and not bal and f<3: ie.ring(lambda m,L: P.poly(m,[(u,y0-k,v) for u,v,k in L]),a+.4,a+1.25,z+1,z+2.05,.075) if not shop or f else 0      # 裏の小窓の枠
+            if fine: continue
             if bal and f: P.box("壁_白",x0,x1,y1,y1+1.15,z-.12,z,bottom=True); P.box(wl,x0,x1,y1+1.05,y1+1.15,z,z+1.05)
             if bal: P.box("壁_灰",x0,x1,y0-1.2,y0,z-.12,z,bottom=True) if f else 0
         if shop and floors>3: q=r.uniform(3,min(9,H*.6)); omote.tower(P,x1,x1+.7,y1-.3,y1-.05,H-q-1,H-1,omote.rnd(P,"縦")); r.choice(range(4))
     if L>=3:
         for i in range(max(1,int((x1-x0)/4))): P.box("室外機",x0+1+i*3.6,x0+1.9+i*3.6,y0+.6,y0+1,H,H+.8)
         omote.sides(P,x0,x1,y0,y1,floors,.2,3.05,omote.rnd(P,"横")); michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop)
-        if inside and ura.some(P): ura.back(P,x0,x1,y0,d,nb,floors,H,omote.rnd(P,"裏"))
+        if inside and ura.some(P): ura.back(P,x0,x1,y0,d,nb,99 if bal else floors,H,omote.rnd(P,"裏"))
     return x0+.8,y1+.1,min(H-.4,6.2)
 def tree(P,x,y,h,r,n=1):
     if getattr(P.M,"L",3)>=3: return michi.leafy(P,x,y,h,r,n)
@@ -130,4 +135,4 @@ def lot(M,l,L,ps=()):
         elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,top,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
         else: block(P,w,d,r,L,max(3,min(top+omote.rnd(P,"高さ").choice((-1,0,0,1)),round(h/3.05*r.uniform(.7,1.7)))),True)
     if e and L>=3 and ps: michi.drop(M,P,*e,ps)
-import michi,omote,parts,akichi,ura,ie,ki      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi,ura,ie,ki,biru      # michi も kit を使うので、最後に読む

@@ -1,6 +1,6 @@
 """建物の表情。店の中と看板の文字、シャッター、横の壁の小窓と配管、窓のカーテン。
    看板は「クリーニング」「パン」のような、どこにでもある言葉だけを使う（実在の店名は使わない）"""
-import math,random
+import math,random,ie
 from michi import bar
 def rnd(P,k): return random.Random(f"{k}{P.x:.2f}/{P.y:.2f}")      # 建物ごとに決まった乱数。元の形の乱数には触らない
 K={"ア":(((.05,.85),(.92,.85),(.62,.5)),((.5,.68),(.45,.3),(.2,.03))),"イ":(((.85,.95),(.5,.62),(.05,.4)),((.55,.65),(.55,.02))),"カ":(((.05,.7),(.88,.7),(.8,.1),(.62,.06)),((.45,.97),(.4,.5),(.08,.05))),"キ":(((.1,.72),(.85,.8)),((.05,.4),(.95,.48)),((.42,.98),(.6,.02))),
@@ -63,7 +63,7 @@ def unit(P,a,b,y,d,r):
     return word
 def shops(P,x0,x1,y0,y1,wl,H,nb,r):
     """1階が店のビル。表の1階だけ壁を抜いて、中を作る"""
-    P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); P.front(wl,x0,x1,2.56,H,y1,1); s=(x1-x0)/nb; d=min(3.4,(y1-y0)*.45); i=0
+    P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); s=(x1-x0)/nb; d=min(3.4,(y1-y0)*.45); i=0
     P.front(wl,x0,x1,0,.06,y1,1)
     while i<nb:
         n=min(nb-i,r.choice((1,2,2,3)) if nb>2 else nb); a,b=x0+s*i,x0+s*(i+n); [P.box(wl,q,q+.1,y1-.14,y1,0,2.56) for q in(a,b-.1)]; q=random.Random(r.random()); board(P,a,b,y1,q,unit(P,a,b,y1,d,q)); i+=n
@@ -78,6 +78,7 @@ def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True):
             for f in range(floors):
                 if r.random()<.14: continue
                 z=z0+fh*f+b; P.side("サッシ",y-.05,y+w+.05,z-.05,z+h+.05,X(.02),o); P.side(r.choice(("窓","すりガラス","すりガラス")),y,y+w,z,z+h,X(.035),o); P.side("サッシ",y-.08,y+w+.08,z-.10,z-.05,X(.07),o)
+                if big and f<3: ie.ring(lambda m,L: P.poly(m,[(X(k),u,v) for u,v,k in L]),y,y+w,z,z+h,.075)                  # 壁から出た枠と水切り
                 if w<.6 and f<2 and r.random()<.5: [bar(P,"サッシ",(X(.09),y+w*q/4,z-.04),(X(.09),y+w*q/4,z+h+.04),.010,3) for q in range(5)]
         for f in range(floors):
             z=z0+fh*f
