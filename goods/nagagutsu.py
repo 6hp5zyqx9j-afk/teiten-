@@ -1,12 +1,13 @@
 """干した長靴。ベランダの室外機の上に、梨の足に合う小さなゴム長が1足。口に丸めた新聞紙を詰めてある。
-   片方は胴がくたびれて傾いている。色は頂点ごとに塗る（日に焼けた黄色、乾いた泥はね、すれた爪先）。
-   出るのは 2026-12-22 から11日ごとの、晴れた日（1-13、1-24、2-4 など）。TRY もその日に合わせる"""
+   片方は胴がくたびれて傾いている。色は頂点ごとに塗る（色あせた赤、乾いた泥はね、すれた爪先）。
+   出るのは 2026-12-22 から11日ごとの、晴れた日（1-13、1-24、2-4 など）。TRY もその日に合わせる。
+   はじめの黄色は、日なたで白く飛んで室外機に溶けた。昼のベランダには濃い色を使う"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_干した長靴","weather":"晴れ","cycle":[11,1]}]
 TRY=[("2027-01-13","c3_empty_day",240,""),("2027-01-24","c3_empty_day",200,""),("2027-02-04","c3_empty_lit",410,"")]
 TOP=.6712; H=.196                                                     # 室外機の上の面、長靴の高さ
-RUB=(.72,.40,.030); SUN=(.74,.50,.13); SOLE=(.40,.30,.17); MUD=(.27,.19,.115); LINE=(.55,.50,.40)
+RUB=(.225,.016,.013); SUN=(.27,.045,.032); SOLE=(.23,.17,.10); MUD=(.25,.18,.115); LINE=(.55,.50,.40)
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -32,8 +33,8 @@ def boot(seed,x,y,turn,side,slump):
         t=step(.075,.196,z)*(z-.075); return X+slump[0]*t*1.0,Y+slump[1]*t,z-(abs(slump[0])+abs(slump[1]))*.35*t*max(0,(X*slump[0]+Y*slump[1])/.04)
     def world(p): return x+p[0]*ct-p[1]*st,y+p[0]*st+p[1]*ct,TOP+p[2]
     def paint(a,z):
-        c=lerp(RUB,SUN,.30+.25*math.sin(a+f[4])+.35*step(.10,.196,z)); c=lerp(c,(.42,.22,.03),.35*step(.055,.08,z)*(1-step(.10,.13,z))*(.5+.5*math.sin(z*330+1.4*math.sin(a+f[0])+2.6)))      # しわの谷の黒ずみ
-        c=lerp(c,(.80,.62,.30),.55*step(.75,1,math.cos(a))*step(.012,.02,z)*(1-step(.036,.05,z)))                    # すれて白けた爪先
+        c=lerp(RUB,SUN,.30+.25*math.sin(a+f[4])+.35*step(.10,.196,z)); c=lerp(c,(.09,.010,.010),.35*step(.055,.08,z)*(1-step(.10,.13,z))*(.5+.5*math.sin(z*330+1.4*math.sin(a+f[0])+2.6)))      # しわの谷の黒ずみ
+        c=lerp(c,(.40,.16,.11),.55*step(.75,1,math.cos(a))*step(.012,.02,z)*(1-step(.036,.05,z)))                    # すれて白けた爪先
         edge=.019+.007*math.sin(2*a+f[5])+.004*math.sin(7*a+f[6])+.002*math.sin(19*a+f[7]); c=lerp(c,MUD,.80*(1-step(edge-.005,edge+.006,z)))
         for b,h,w in spots:
             g=abs((a-b+math.pi)%(2*math.pi)-math.pi)*.042; d=math.hypot(g,(z-h)*.75)
@@ -43,11 +44,11 @@ def boot(seed,x,y,turn,side,slump):
     n=110; v=[]; col=[]
     for i in range(n+1):
         z=.009+(H-.009)*i/n; g=.0012*step(.186,.189,z)+.0010*(step(.150,.152,z)-step(.158,.160,z))
-        for j in range(m+1): a=2*math.pi*j/m; v.append(world(shape(a,z,g))); k=paint(a,z); col.append(lerp(k,(.45,.22,.03),.45*(z>.186))) 
+        for j in range(m+1): a=2*math.pi*j/m; v.append(world(shape(a,z,g))); k=paint(a,z); col.append(lerp(k,(.13,.012,.012),.45*(z>.186))) 
     out.append(("長靴のゴム",v,grid(n,m),col,True)); v=[]; col=[]
     for i in range(7):
         b=math.pi*i/6
-        for j in range(m+1): a=2*math.pi*j/m; p=shape(a,H,.0012-.0021*(1-math.cos(b))); v.append(world((p[0],p[1],p[2]+.0021*math.sin(b)))); col.append(lerp(SUN,(.45,.22,.03),.35))
+        for j in range(m+1): a=2*math.pi*j/m; p=shape(a,H,.0012-.0021*(1-math.cos(b))); v.append(world((p[0],p[1],p[2]+.0021*math.sin(b)))); col.append(lerp(SUN,(.13,.012,.012),.35))
     out.append(("長靴のゴム",v,grid(6,m),col,True)); v=[]; col=[]
     for i in range(21):
         z=H-.120*i/20
@@ -69,7 +70,7 @@ def boot(seed,x,y,turn,side,slump):
             for j in range(mm+1):
                 a=2*math.pi*(j%mm)/mm; d=(math.sin(t)*math.cos(a),math.sin(t)*math.sin(a),math.cos(t)); L=sorted(h/max(.05,sum(d[q]*N[q] for q in range(3))) if sum(d[q]*N[q] for q in range(3))>.05 else 9 for *N,h in D); e=min(1.12,L[0]); g=L[1]-L[0]      # 平らな面で切った玉。面の境が折り目
                 e*=1+.06*math.sin(11*d[0]+7*d[1]+k)*math.sin(9*d[2]+5*d[1]); v.append(world((cx+ox+R*e*d[0],cy+oy+R*e*d[1]*1.05,H+oz+R*e*d[2]*.85)))
-                w=d[0]*math.cos(ta)+d[1]*math.sin(ta); F0=min(range(len(D)),key=lambda q:D[q][3]/max(.05,sum(d[h]*D[q][h] for h in range(3)))); w=d[0]*math.cos(F0*1.7)+d[1]*math.sin(F0*1.7)+d[2]*math.cos(F0*2.9); ink=step(-.1,.4,math.sin(w*30)) if F0%4 else 1.1*(math.sin(w*9)>.1); c=lerp((.43,.39,.29),(.09,.088,.08),.62*ink+.10*r.random()); col.append(lerp(c,(.52,.48,.37),.5*(1-step(0,.035,g))))      # 面ごとに向きの違う刷り。4面に1つは写真の黒
+                w=d[0]*math.cos(ta)+d[1]*math.sin(ta); F0=min(range(len(D)),key=lambda q:D[q][3]/max(.05,sum(d[h]*D[q][h] for h in range(3)))); w=d[0]*math.cos(F0*1.7)+d[1]*math.sin(F0*1.7)+d[2]*math.cos(F0*2.9); ink=step(-.1,.4,math.sin(w*30)) if F0%4 else 1.1*(math.sin(w*9)>.1); c=lerp((.33,.30,.22),(.07,.068,.062),.62*ink+.10*r.random()); col.append(lerp(c,(.40,.37,.28),.5*(1-step(0,.035,g))))      # 面ごとに向きの違う刷り。4面に1つは写真の黒
         out.append(("新聞紙",v,grid(n,mm),col,False))
     return out
 
@@ -77,8 +78,8 @@ def parts(): return {"PROP_干した長靴":boot(3,2.795,2.985,math.radians(28),
 
 def build():
     import bpy,fittings as F
-    def paint(n,rough,coat=0):
-        m=F.mat("長靴｜"+n,(.5,.4,.2),rough,dirt=0); T=m.node_tree; b=next(x for x in T.nodes if x.type=="BSDF_PRINCIPLED")
+    def paint(n,rough):
+        m=F.mat("長靴｜"+n,(.3,.1,.1),rough,dirt=0); T=m.node_tree; b=next(x for x in T.nodes if x.type=="BSDF_PRINCIPLED")
         if not b.inputs["Base Color"].links: a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="色"; T.links.new(a.outputs["Color"],b.inputs["Base Color"])
         return m
     for k,L in parts().items():
