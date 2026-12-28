@@ -172,6 +172,8 @@ def portal(M,q,s,L):
     for (y0,z0),(y1,z1) in zip(A,A[1:]):                                       # 口のふちの石と、中の壁
         c,d=(y0,z0),(y1,z1); o=lambda y,z:(y*(1+.5/r) if z<=h else y*(1+.5/r),z if z<=h else h+(z-h)*(1+.5/r)); e,g=o(*c),o(*d); face("側溝",[f(*c,.12),f(*d,.12),f(*g,.12),f(*e,.12)]); face("側溝",[f(*c,0),f(*d,0),f(*d,.12),f(*c,.12)]); face("煤",[f(*c,0),f(*d,0),f(*d,-14),f(*c,-14)])
     face("煤",[f(y,z,-14) for y,z in A]); P.box("側溝",*sorted((s*-.5,s*.3)),-W-.2,W+.2,T,T+.45,bottom=True); P.box("側溝",*sorted((s*-.3,s*.18)),-W,W,T-1.0,T-.8,bottom=True); P.box("芝",*sorted((s*-7,s*-.3)),-W,W,T-2.5,T-.15)
+    W_=city.rail(); g=lambda t,y:max(T-.2,city.ground(*W_.at(q-s*t,y))-W_.h(q-s*t))                                                                      # 口の上の土
+    for t in range(0,9,2): u=t+2; [face("草地",[f(y0,g(t,y0),-t-.3),f(y1,g(t,y1),-t-.3),f(y1,g(u,y1),-u-.3),f(y0,g(u,y0),-u-.3)]) for y0,y1 in((-2.7,0),(0,2.7))]
     P.poly("側溝",[f(-.9,6.25,.14),f(.9,6.25,.14),f(.9,6.25+.55,.14),f(-.9,6.25+.55,.14)][::s])
     for e in(-1,1): face("煉瓦",[f(e*W,-.3),f(e*(W+2.6),-.3,4.6),f(e*(W+2.6),1.2,4.6),f(e*W,T)])      # 土をおさえる袖の壁
 def platform(M,q,L):
@@ -205,7 +207,7 @@ def platform(M,q,L):
     Q=On(M,q,s*(b+2.1)); turn=0 if s>0 else math.pi
     if parts.has(T): parts.on(Q,T,0,0,turn=turn)
     else: E=Flip(Q,s); E.box("基礎",-5.4,5.4,-2,2,0,.4); E.box("壁_白",-5.3,5.3,-2,2,.4,3.2); kit.hip(E,"屋根_茶",-5.3,5.3,-2,2,3.2,1.3,.6); E.front("玄関戸",-1.2,1.2,.1,2.4,2.02)
-    y0,y1=sorted((s*b,s*(b+11))); P.box("歩道",-17,17,y0,y1,-.1,.03)                                                                         # 駅舎の前の敷石
+    y0,y1=sorted((s*b,s*(b+11))); P.box("歩道",-28,28,*sorted((s*(b+.05),s*(b+11.4))),-.1,.035); [michi.drum(P,"側溝",x,s*(b+10.6),.09,.09,0,.8,8) for x in range(-26,27,3) if abs(x)>3]; [michi.bike(P,x+.6*i,s*(b+1.4),1.57,R("駅の自転車",i,x)) for x in(-24,10) for i in range(16)] if L>=3 else 0                                                                         # 駅舎の前の敷石
 @functools.lru_cache(None)
 def SOUTH(): W=city.rail(); q=eki(); return 1 if W.at(q,5)[1]>W.at(q,-5)[1] else -1
 class Flip(kit.Put):

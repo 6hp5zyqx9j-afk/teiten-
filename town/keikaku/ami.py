@@ -39,7 +39,7 @@ def slopes(H):
 class Ami:
     def __init__(s,H):
         s.H=H; s.walls={}; L=[[r,C.line(r)[:,:2].copy()] for r in S.ROADS]; L=snap_ends(L); s.L=L
-        rp,rz=C.rail(); s.rail=LineString(rp[:,:2]); d=np.abs(rz-C.at(H,rp[:,0],rp[:,1])); s.railzone=unary_union([Point(p[:2]).buffer(5.6+4.2*w+1.7*min(k,9)*(k>.4),8) for p,k,w in zip(rp,d,C.eki(rp)) if not S.TUNNEL[0]<p[0]<S.TUNNEL[1]]+[C.ekisha()]).buffer(.5)
+        rp,rz=C.rail(); s.rail=LineString(rp[:,:2]); d=np.abs(rz-C.at(H,rp[:,0],rp[:,1])); s.railzone=unary_union([Point(p[:2]).buffer(7.2+2.8*w+1.7*min(k,9)*(k>.4),8) for p,k,w in zip(rp,d,C.eki(rp)) if not S.TUNNEL[0]<p[0]<S.TUNNEL[1]]+[C.ekisha()]).buffer(.5)
         s.river=LineString(C.smooth(S.RIVER,8)).buffer(66,8); b=C.smooth(S.BROOK,8); s.brook=LineString(b).buffer(11.5,cap_style="flat"); s.slope=slopes(H)
         s.kouka=[]; free=[]
         for r,p in L:                                                    # 高い区間を切り分ける

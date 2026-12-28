@@ -1,13 +1,18 @@
 """街を撮る。python town/look.py 出力 [ます …]   例: python town/look.py /tmp/town 0_-1
    ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目
-   見たい所を書くこともできる: 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）"""
+   見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）"""
 import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
 import city,parts,sora,build as B
 from city import T
 from mathutils import Vector
+def street(a):
+    """目=… はそのまま。道=x,y,向き は、いちばん近い道の上に立って、道の先（1 か -1）を見る"""
+    k,v=a.split("="); v=[float(q) for q in v.split(",")]
+    if k=="目": return v
+    r=min((r for r in city.roads() if r.kind!="高"),key=lambda r:r.near(*v[:2])[2]); q=r.near(*v[:2])[0]; d=v[2] if len(v)>2 else 1; p=r.at(q,-d*r.w*.22); t=max(0,min(r.L,q+d*35)); t=t if abs(t-q)>8 else q+d*10; u=r.at(t); g=lambda a,q:r.h(q)-city.ground(*a); return [*p,*u,v[3] if len(v)>3 else 66,1.55+g(p,q),1.6+g(u,t)]
 E0=.45                                                                      # いつもの露出
-out=sys.argv[1]; os.makedirs(out,exist_ok=True); EYE=[[float(v) for v in a[2:].split(",")] for a in sys.argv[2:] if a.startswith("目=")]; tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:] if not a.startswith("目=")]; REACH=int(os.environ.get("TOWN_REACH","3")); tl+=[k for k in dict.fromkeys(city.key(*e[:2]) for e in EYE) if k not in tl]; S=bpy.context.scene; t0=time.time(); parts.load()
+out=sys.argv[1]; os.makedirs(out,exist_ok=True); EYE=[street(a) for a in sys.argv[2:] if "=" in a]; tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:] if "=" not in a]; REACH=int(os.environ.get("TOWN_REACH","3")); tl+=[k for k in dict.fromkeys(city.key(*e[:2]) for e in EYE) if k not in tl]; S=bpy.context.scene; t0=time.time(); parts.load()
 if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
 else: n=B.build(near=(0,-1),reach=2)
 print("三角形",n,"秒",round(time.time()-t0,1))

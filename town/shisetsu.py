@@ -135,6 +135,22 @@ def gs(P,l,w,d,r,L):
     for x in(-W*.3,W*.3):
         for y in(1,6): P.box("歩道",x-1,x+1,y-2,y+2,0,.16); P.box("看板_白",x-.4,x+.4,y-1.4,y-.6,.16,1.9); P.box(m,x-.41,x+.41,y-1.41,y-.59,1.4,1.7)
     P.box("壁_白",-6,6,-12,-6,0,3.6,"屋上"); P.front("店の窓",-5.5,1,.3,2.8,-5.98); P.front("シャッター",1.6,5.6,.05,3,-5.97); P.box("塀_ブロック",-w/2+.1,w/2-.1,-d/2+.1,-d/2+.3,0,2.2); pole_sign(P,w/2-2.4,d/2-1.8,r,"オイル" if all(c in omote.K for c in "オイル") else "カー",9,1.8,m if m in omote.INK else "看板_白"); kit.car(P,-W*.3+2.3,2,r)
+def apaato(P,l,w,d,r,L):
+    """梨くんのアパート。木造2階、1階に2部屋と大家の家、2階に3部屋。北に外階段と外廊下、南の窓の先は線路。201号室は2階の西のはし"""
+    ground(P,"土",-w/2+.1,w/2-.1,-d/2+.1,d/2,.01); W,y0,y1=min(w-1.8,10.8)/2,-d/2+2.6,-d/2+9.4; h=6.0; s=2*W/3; o=(-w/2+.7+W) if w>12 else 0; H=at(P,o,0); c=y1+1.25
+    H.box("基礎",-W-.02,W+.02,y0-.02,y1+.02,0,.4); H.box("板壁",-W,W,y0,y1,.4,1.35); H.box("壁_クリーム",-W+.01,W-.01,y0+.01,y1-.01,1.35,h); kit.gable(H,"屋根_青","壁_クリーム",-W,W,y0,y1+1.1,h,1.5,.55)
+    if L>=3: import ie; ie.roof(H,"切妻","屋根_青",-W,W,y0,y1+1.1,h,1.5,R("アパートの屋根"),.55)
+    H.box("木",-W,W,y1,c,2.85,3.0,bottom=True); [H.box("木",x-.05,x+.05,c-.12,c-.02,0,h) for x in [-W+.05+(2*W-.1)*i/3 for i in range(4)]]; [michi.bar(H,"鉄",(-W,c-.05,3+z),(W-1,c-.05,3+z),.02,5) for z in(.35,.7,1.05)]; [michi.bar(H,"鉄",(-W+.13*i,c-.05,3.05),(-W+.13*i,c-.05,4.05),.008,3) for i in range(int((2*W-1)/.13))] if L>=3 else 0
+    for f in(0,1):
+        z=.4+2.6*f if f else .4
+        for i in range(3):
+            x=-W+s*i; H.front("玄関戸",x+.5,x+1.35,z,z+1.95,y1+.03); H.front("サッシ",x+1.75,x+2.75,z+.95,z+1.75,y1+.02); H.front("すりガラス",x+1.8,x+2.7,z+1,z+1.7,y1+.035); H.box("変圧器",x+.1,x+.35,y1,y1+.14,z+1.3,z+1.7); H.box("灯具",x+1.45,x+1.6,y1,y1+.12,z+1.9,z+2.05)
+            kit.glass(H,x+.45,x+s-.45,z+(.05 if f==0 else .35),z+1.95,y0,-1,L,R("アパートの窓",i,f)); H.box("室外機",x+s-1.1,x+s-.35,y0-.42,y0-.1,z-.35 if f==0 else z+.1-3,z+.25 if f==0 else z+.7-3) if f==0 else (H.box("木",x+.35,x+s-.35,y0-.5,y0,z+.18,z+.24,bottom=True),[michi.bar(H,"鉄",(x+.38,y0-.47,z+q),(x+s-.38,y0-.47,z+q),.014,4) for q in(.45,.7,.95)])
+    n=16; X=W+.15; k=.235                                                                    # 外階段。鉄の板
+    for i in range(n): x=W-1.0+.0-.0-k*i; H.box("鉄",x-.13,x+.13,c+.02,c+.92,3.0-3.0*(i+1)/(n+1)-.03,3.0-3.0*(i+1)/(n+1),bottom=True)
+    x1=W-1.0-k*(n-1); [michi.bar(H,"鉄",(W-.9,y,2.95+q),(x1-.1,y,.1+q),.035,6) for y in(c+.03,c+.93) for q in(0,)]; [michi.bar(H,"鉄",(W-.9,c+.93,3+q),(x1-.1,c+.93,.15+q),.02,5) for q in(.45,.9)]; H.box("鉄",W-.95,W,c-.1,c+.95,2.94,3.0,bottom=True); [michi.bar(H,"鉄",(W-.03,c+.92,0),(W-.03,c+.92,3.95),.035,6)]; michi.bar(H,"鉄",(W-.95,c+.92,3.95),(W-.03,c+.92,3.95),.02,5); michi.bar(H,"鉄",(W-.03,c,3.95),(W-.03,c+.92,3.95),.02,5)
+    if L>=3: [michi.bike(H,-W+.6+.62*i,c+1.3,1.57,r) for i in range(3)]; michi.pots(H,-W+.4,-W+2.6,y0-1.2,r); akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,y0-.2,46,r,.9); [michi.drum(H,"雨どい",x,y0-.09,.035,.035,.1,h,8) for x in(-W+.1,W-.1)]; P.box("塀_ブロック",-w/2+.05,-w/2+.17,-d/2,d/2-.3,0,1.2); P.box("塀_ブロック",w/2-.17,w/2-.05,-d/2,d/2-.3,0,1.2); doboku.fence(P,-w/2+.2,w/2-.2,-d/2+.15,1.1)
+    return H.x*0+o-W+.5,y1+.1,5.4
 # ---- 学校、役所、病院など
 def school(P,l,w,d,r,L):
     """校舎、体育館、プール、校庭、桜、時計"""
@@ -332,7 +348,7 @@ def busstop(M,p,L):
     if L<2: return
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
-F={"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
+F={"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
 def lot(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return

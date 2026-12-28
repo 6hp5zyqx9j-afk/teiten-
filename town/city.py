@@ -73,6 +73,10 @@ def index():
         for i,p in enumerate(c): add(key(*p[:2]),"電柱",(p,c[i+1] if i+1<len(c) else None,i))
     for p in X["点"]: add(key(*p[1:3]),"点",p)
     return I
+@functools.lru_cache(None)
+def fronts():
+    """敷地が面している道の番号"""
+    return {l["e"] for l in chizu()["敷地"]}
 def items(tx,ty,t): return index().get((tx,ty),{}).get(t,[])
 def lots(tx,ty): return items(tx,ty,"敷地")
 def place(name):

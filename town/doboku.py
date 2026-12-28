@@ -49,7 +49,7 @@ def nature(M,tx,ty,L):
             elif kind=="奥":
                 for x,y in scatter(f,int(a/130+r.random()),r): tree(M,x,y,r.uniform(3,7),r,L)
                 if L>=3: [grass(M,x,y,S,r.choice((.9,1,1.5))) for x,y in scatter(f,int(a/2.2+r.random()),r)]
-            elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/2.6+r.random()),r) if city.rail().near(x,y)[2]>5]
+            elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/1.1+r.random()),r) if city.rail().near(x,y)[2]>4.6]
             elif L>=3 and kind in("高架","池","すき間"): [grass(M,x,y,S,r.choice((.9,1))) for x,y in scatter(f,int(a/1.6+r.random()),r)]
     for x0,y0,x1,y1,a,b,c,d in X["土どめ"].get(k,[]): retain(M,(x0,y0),(x1,y1),a,b,c,d,r.choice(STONE[:2]))
 def grass(M,x,y,r,k=1.): import senro; senro.tuft(kit.Put(M,x,y,0,city.ground(x,y)-.01),0,0,r,k)
@@ -180,6 +180,13 @@ def rice(P,r):
             x,y=-1.35+.3*i+r.gauss(0,.012),-1.41+.188*j+r.gauss(0,.012)
             for _ in range(9): kusa.blade(P,"稲" if r.random()<.8 else "草_若",x+r.gauss(0,.012),y+r.gauss(0,.012),0,r.uniform(0,6.283),r.uniform(.34,.55),.0045,r.uniform(.03,.3),r.uniform(.2,.9),3)
 # ---- 材質
+GRASS=("草地","芝生","林床")
+def turf(t,b,n,c):
+    """草や落ち葉の地面。緑と枯れ色と土がまだらに混じる"""
+    from hosou import Net
+    N=Net(t); big=N.noise(.13,4,.62).outputs[0]; mid=N.noise(1.9,5,.72).outputs[0]; fine=N.noise(27,4,.8).outputs[0]; dry,soil=((.215,.185,.105),(.135,.108,.072)) if n!="林床" else ((.150,.098,.045),(.060,.046,.030))
+    col=N.scale(c,N.m("MULTIPLY",N.ramp(fine,.30,.70,.45,1.55),N.ramp(big,.3,.7,.78,1.22))); col=N.mix(N.m("MULTIPLY",N.ramp(N.m("ADD",N.m("MULTIPLY",mid,.6),N.m("MULTIPLY",fine,.4)),.46,.62),.62 if n!="芝生" else .28),col,N.scale(dry,N.ramp(fine,.3,.7,.6,1.3))); k=N.m("ADD",N.m("MULTIPLY",mid,.7),N.m("MULTIPLY",big,.3)); col=N.mix(N.ramp(k,.57,.66,0,.8 if n!="芝生" else .35),col,N.scale(soil,N.ramp(fine,.3,.7,.7,1.2)))
+    t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=1; b.inputs["Specular IOR Level"].default_value=.1; p=t.nodes.new("ShaderNodeBump"); p.inputs["Strength"].default_value=1; p.inputs["Distance"].default_value=.06; t.links.new(fine,p.inputs["Height"]); t.links.new(p.outputs[0],b.inputs["Normal"])
 def surface(t,b,n,c):
     """石や煉瓦を積んだ面。UV は (横, 高さ) の m"""
     from hosou import Net

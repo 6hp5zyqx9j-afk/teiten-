@@ -44,9 +44,9 @@ def walls(L):
 def natural(k):
     """1ますの自然の地面。[(種類, 面の列)] と、道ぎわの擁壁"""
     tx,ty=k; b=box(-(tx+1)*T,-(ty+1)*T,-tx*T,-ty*T); hit=lambda t,P:[P[i] for i in t.query(b,predicate="intersects")]
-    solid=unary_union(hit(TN,NP)+hit(TE,SP)+hit(TF,FP)+[A.river.intersection(b),A.brook.intersection(b)]).buffer(.003); rest=b.difference(solid); src=[]
+    solid=unary_union(hit(TN,NP)+hit(TE,SP)+hit(TF,FP)+[A.river.intersection(b),A.brook.intersection(b),MOUTH.intersection(b)]).buffer(.003); rest=b.difference(solid); src=[]
     for l in slop:
-        if l.poly.intersects(b): src.append((l.use,l.poly))
+        if l.poly.intersects(b): src.append((l.name if l.name=='塚山公園' else l.use,l.poly))
     for p,M,u in s.green:
         if p.intersects(b): src.append(((u or "奥").split(":")[-1] if u else "奥",p))
     src.append(("線路",A.railzone)); src.append(("高架",A.kpoly)); out=[]; W=[]
@@ -79,6 +79,9 @@ def natural(k):
         if g.is_empty: continue
         emit(kind,g); rest=rest.difference(p.buffer(.002))
     emit("すき間",rest); return k,out,W
+from shapely.ops import substring
+_r=A.rail; _p=np.array(_r.coords); _f=lambda e:_r.project(Point(_p[np.abs(_p[:,0]-e).argmin()]))
+MOUTH=unary_union([substring(_r,_f(S.TUNNEL[0])-1,_f(S.TUNNEL[0])+8).buffer(2.4,cap_style="flat"),substring(_r,_f(S.TUNNEL[1])-8,_f(S.TUNNEL[1])+1).buffer(2.4,cap_style="flat")])      # トンネルの口の所は、地面に穴をあける
 RZ=shapely.simplify(A.railzone,.3).buffer(1); shapely.prepare(RZ)
 def chains():
     """まっすぐ続く道を1本につないで、電柱を立てる"""

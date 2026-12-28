@@ -58,11 +58,13 @@ def grade(z,d,g):
     """勾配を g までに抑える。削る分と盛る分を半分ずつにする"""
     k=np.abs(d[:,None]-d[None,:])*g; return (np.max(z[None,:]-k,1)+np.min(z[None,:]+k,1))/2
 def length(p): return np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]
-def cut(H,p,z,hw,up=1.1,down=1.6,reach=40,only=None):
+def cut(H,p,z,hw,up=1.1,down=1.6,reach=40,square=False):
     """道や線路の高さに、地面を削る・盛る。up,down は斜面のゆるさ（横÷縦）"""
     H=H.copy(); T=[(np.array([1e9]),)]; from scipy.spatial import cKDTree
     q=np.vstack([np.c_[np.linspace(a[0],b[0],5)[:-1],np.linspace(a[1],b[1],5)[:-1],np.linspace(s,t,5)[:-1]] for a,b,s,t in zip(p[:,:2],p[1:,:2],z,z[1:])]); t=cKDTree(q[:,:2]); m=(EE>q[:,0].min()-reach)&(EE<q[:,0].max()+reach)&(NN>q[:,1].min()-reach)&(NN<q[:,1].max()+reach)
     d,i=t.query(np.c_[EE[m],NN[m]],distance_upper_bound=reach); ok=np.isfinite(d); i=np.where(ok,i,0); zz=q[i,2]; k=np.where(ok,(d-hw).clip(0),1e9); h=H[m]
+    if square:                                                       # 線の両はしより先は、けずらない（トンネルの口）
+        for e,f in((q[0],q[4]),(q[-1],q[-5])): u=(e-f)[:2]; u=u/np.hypot(*u); k=np.where((EE[m]-e[0])*u[0]+(NN[m]-e[1])*u[1]>.5,1e9,k)
     H[m]=np.where(ok,np.minimum(np.maximum(h,zz-k/down),zz+k/up),h); return H
 def line(r):
     n,w,t,P,f=r

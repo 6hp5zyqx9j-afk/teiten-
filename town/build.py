@@ -24,6 +24,7 @@ def mat(n):
     if n in hosou.PAVE: hosou.surface(t,b,n,c); return m
     if n in hosou.SLAB: hosou.slab(t,b,n,c); return m
     if n in kusa.SOIL: kusa.soil(t,b,n,c); return m
+    if n in doboku.GRASS: doboku.turf(t,b,n,c); return m
     if n in doboku.STONE: doboku.surface(t,b,n,c); return m
     if n in hosou.PAINT: hosou.paint(t,b,n,c); return m
     if n not in GLOSS:   # 大きなむらと、近くで見える細かい粒

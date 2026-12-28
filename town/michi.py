@@ -116,7 +116,7 @@ def road(M,way,L):
             q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); P=Lay(M,way,q,o); P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
     if big and b-a>14: walk(M,way,a,b,r,hi)
-    elif w>=6 and not hi and b-a>30 and way.no%3==0: rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
+    elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
     for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
         if way.ends[i] is None: continue
         n,cross,stop_,sig=E[i]; q=b-.35 if i else a+.35
@@ -193,9 +193,10 @@ def stop(P):
     drum(P,"看板_白",0,0,.03,.03,0,2.75,6)
     for m,k,x in(("看板_白",.40,-.045),("看板_赤",.345,-.052)): P.poly(m,[(x,0,2.42-k*1.0),(x,-k,2.42+k*.72),(x,k,2.42+k*.72)][::-1])
 def mirror(P,s):
-    drum(P,"橙",0,0,.045,.045,0,2.9,8); n=16
-    for m,k,x in(("橙",.36,.07),("鏡",.31,.085)):
-        for g in(1,-1): P.poly(m,[(.12*g+x*g+.0,k*math.cos(6.2832*i/n)*1.0,2.55+k*math.sin(6.2832*i/n)) for i in range(n)][::g])
+    """カーブミラー。丸い鏡と、橙の裏とひさし。s は横へ少し向ける向き"""
+    drum(P,"橙",0,0,.045,.045,0,2.9,8); n=18; c,q=math.cos(.45*s),math.sin(.45*s); f=lambda x,y,z:(-x*c-y*q,-x*q*-1+y*c,2.55+z); O=[(math.cos(math.tau*i/n),math.sin(math.tau*i/n)) for i in range(n)]
+    for m,k,x,g in(("橙",.36,.05,1),("橙",.36,.07,-1),("鏡",.31,.078,1)): P.poly(m,[f(x,k*a,k*b) for a,b in O][::g]); g==1 and m=="鏡" and P.poly(m,[f(x,k*a,k*b) for a,b in O][::-1])
+    for (a,b),(d,e) in zip(O[1:n//2],O[2:n//2+1]): [P.poly("橙",[f(.06,.36*a,.36*b),f(.06,.36*d,.36*e),f(.22,.36*d,.36*e),f(.22,.36*a,.36*b)][::g]) for g in(1,-1)]
 def signal(P,a):
     drum(P,"鉄_灰",0,0,.1,.08,0,5.7,8); bar(P,"鉄_灰",(0,0,5.45),(0,-a,5.55),.045,6); x=-.1; P.box("鉄_灰",x-.1,x+.1,-a-.6,-a+.6,5.2,5.62,bottom=True)
     for i,m in enumerate(("信号_青","信号_黄","信号_赤")): P.poly(m,[(x-.11,-a+(.38-.38*i)+.15*math.cos(k*.6283),5.41+.15*math.sin(k*.6283)) for k in range(10)][::-1])

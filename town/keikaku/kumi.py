@@ -194,7 +194,7 @@ class Machi:
         for sg,p in((1.0,.05),(2.4,.012),(5.,.004)):
             k=gaussian_filter(K,sg); q=gaussian_filter(D,sg)/np.maximum(k,1e-9); w=np.clip(k/p,0,1); out+=left*w*q; left*=1-w
         G=H+out
-        p,z=C.rail(); m=p[:,0]<S.TUNNEL[0]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30); m=p[:,0]>S.TUNNEL[1]; G=C.cut(G,p[m],z[m],5.0,up=1.0,down=1.6,reach=30); d=np.hypot(*(p[:,:2]-np.array(S.STATION)).T); [G:=C.cut(G,p[d<r],z[d<r],w,up=1.0,down=1.6,reach=40) for r,w in((90,10),(20,20))]
+        p,z=C.rail(); m=p[:,0]<S.TUNNEL[0]+3; G=C.cut(G,p[m],z[m],7.6,up=1.0,down=1.6,reach=34,square=True); m=p[:,0]>S.TUNNEL[1]-3; G=C.cut(G,p[m],z[m],7.6,up=1.0,down=1.6,reach=34,square=True); d=np.hypot(*(p[:,:2]-np.array(S.STATION)).T); [G:=C.cut(G,p[d<r],z[d<r],w,up=1.0,down=1.6,reach=40) for r,w in((90,13),(20,21))]
         for q in S.IKE:                                                  # 池の底
             m=shapely.contains_xy(C.ike(q),C.EE,C.NN); lv=np.percentile(G[m],20) if m.any() else 0; dd=C.dist(C.ike(q).boundary); G=np.where(m,np.minimum(G,lv-.5-np.clip(dd,0,5)*.22),G)
         s.G=G; return s
