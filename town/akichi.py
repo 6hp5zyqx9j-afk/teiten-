@@ -38,7 +38,7 @@ def parking(P,w,d,r,L,car):
             y=y1+3.2+k*5.2
             if r.random()<.6: car(P,a+1.5,y,random.Random(r.random()))
     if L<3: return
-    for _ in range(r.randint(2,4)): x=r.uniform(a+1,b-3); y=r.uniform(c+1,e-2); q=r.uniform(.8,2.4); P.poly("道_継ぎ",[(x,y,.0155),(x+q,y+.1,.0155),(x+q,y+1,.0155),(x,y+.9,.0155)])      # つぎはぎ
+    for i in range(r.randint(2,4)): x=r.uniform(a+1,b-3); g=.0147+.0004*i; y=r.uniform(c+1,e-2); q=r.uniform(.8,2.4); P.poly("道_継ぎ",[(x,y,g),(x+q,y+.1,g),(x+q,y+1,g),(x,y+.9,g)])      # つぎはぎ
     net(P,a,c,b,c); net(P,a,c,a,e-.3); net(P,b,c,b,e-.3); edges(P,a,b,c,r,int(w+d)*2)
     x=b-.55; [michi.bar(P,"鉄_灰",(x+u,e-.5,0),(x+u,e-.5,2.75),.03,6) for u in(-.42,.42)]; m=r.choice(("看板_白","看板_青","看板_黄")); P.box(m,x-.55,x+.55,e-.54,e-.46,1.45,2.75,bottom=True); i=r.choice(omote.INK[m]); h=.20; t="パーキング"; omote.text(P,i,t,x+omote.width(t,h)/2,2.62,h,e-.455); [P.front(i,x-.42,x+.42,z,z+.02,e-.455) for z in(2.25,2.05,1.85)]; P.front("看板_赤",x-.42,x+.42,1.55,1.72,e-.455)      # 看板。細かい字は線だけ
     for u in(a+.35,a+.35+min(3.4,w*.3)): senro.stripe(P,u,e-.45,.045,0,.75,.19,8)       # 入口の杭と、たるんだ鎖

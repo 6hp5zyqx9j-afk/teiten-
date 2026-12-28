@@ -112,8 +112,8 @@ def road(M,ax,p,w,c,d,L):
             while q<b-.6: band(M,"鉄",ax,p,q,q+.018,s*(e-.42),s*e,.0105); q+=2
             q=a+r.uniform(2,9)
             while q<b-1: band(M,"鉄",ax,p,q,q+.55,s*(e-.38),s*(e-.05),.0118); q+=r.uniform(12,20)
-        for _ in range(int((b-a)/16+r.random())):                                          # 掘り返した跡
-            q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),ax,p,q,q+l,o,o+r.uniform(.6,1.3),.0068)
+        for i in range(int((b-a)/16+r.random())):                                          # 掘り返した跡
+            q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),ax,p,q,q+l,o,o+r.uniform(.6,1.3),.0052+.0003*(i%12))      # 重なっても黒く抜けないように、高さを変える
         for _ in range(int((b-a)/26+r.random())):                                          # マンホール
             P=Way(M,ax,p,r.uniform(a+1,b-1),r.uniform(-e*.6,e*.6))
             if ok(ax,p,(a+b)/2): P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
