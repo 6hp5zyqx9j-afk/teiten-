@@ -3,7 +3,7 @@
 import math,random
 from city import R,warp,turn,tall,G
 class Mesh:
-    def __init__(s): s.v={}; s.f={}
+    def __init__(s): s.v={}; s.f={}; s.uv={}      # uv は舗装のわだち用（hosou.py）
     def quad(s,m,P): v=s.v.setdefault(m,[]); a=len(v); v+=P; s.f.setdefault(m,[]).append(tuple(range(a,a+len(P))))
 class Put:
     """敷地の座標（中心が 0、+y が道の側、z は地面から）で置く。曲がった道に合わせて回す"""
@@ -97,8 +97,12 @@ def tree(P,x,y,h,r,n=1):
         a=r.uniform(.25,.42)*h; u,v,z=x+r.uniform(-.24,.24)*h,y+r.uniform(-.24,.24)*h,h*r.uniform(.5,.92); q=[(u+a*math.cos(t+.3)*.62,v+a*math.sin(t+.3)*.62) for t in(0,1.26,2.51,3.77,5.03)]
         for i in range(5): P.poly("葉",[(*q[i],z),(*q[(i+1)%5],z),(u,v,z+a*.62)]); P.poly("葉",[(*q[(i+1)%5],z),(*q[i],z),(u,v,z-a*.5)])
 CARS={"白":(.70,.70,.67),"銀":(.40,.41,.42),"黒":(.028,.028,.032),"青灰":(.13,.18,.24),"赤":(.26,.03,.03),"ベージュ":(.44,.39,.29)}
+TRUCKS={"白":(.66,.66,.62),"銀":(.42,.43,.43),"紺":(.05,.075,.13)}
 def car(P,x,y,r):
     m=r.choice(("車_白","車_白","車_銀","車_黒","車_青","車_赤")); l=r.uniform(3.4,4.5)/2
+    if getattr(P.M,"L",3)>=3 and parts.has("TOWN_軽トラック"):      # 10台に1台ほどは、dotsくんの軽トラック。たいてい白
+        k=omote.rnd(P,f"軽トラ{x:.1f}/{y:.1f}")
+        if k.random()<.12: N=parts.colors("TOWN_軽トラック","TOWN_軽トラック_塗装",TRUCKS); parts.on(P,N[k.choice((0,0,0,0,1,2))],x,y,turn=k.choice((0,math.pi))+k.uniform(-.04,.04)); return
     if getattr(P.M,"L",3)>=3 and parts.has("TOWN_車"):      # dotsくんの軽。色は箱の車と同じ割合で、向きは半分ずつ
         q=omote.rnd(P,"車")
         N=parts.colors("TOWN_車","TOWN_車_塗装",CARS); n={"車_白":q.choice((0,0,5)),"車_銀":1,"車_黒":2,"車_青":3,"車_赤":4}[m]; parts.on(P,N[n],x,y,turn=q.choice((0,math.pi))+q.uniform(-.03,.03)); return
