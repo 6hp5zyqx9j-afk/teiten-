@@ -3,7 +3,7 @@
 import bpy,math,itertools,kit
 MESH={}; COUNT=itertools.count()
 class Local(kit.Put):
-    def __init__(s,M): s.M=M; s.x=s.y=s.s=0.; s.c=1.
+    def __init__(s,M): s.M=M; s.x=s.y=s.z=s.s=0.; s.c=1.
     def p(s,x,y,z): return (x,y,z)
 def put(P,name,make,x,y,z=0,a=0,size=1):
     if name not in MESH: import build; M=kit.Mesh(); M.L=9; make(Local(M)); MESH[name]=build.solid(M,"形｜"+name)

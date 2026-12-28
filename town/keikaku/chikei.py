@@ -70,3 +70,10 @@ def line(r):
     q=[]; [q.extend(np.linspace(a,b,max(2,int(np.hypot(*np.subtract(b,a))/6))+1)[(1 if i else 0):].tolist()) for i,(a,b) in enumerate(zip(P,P[1:]))]; return np.array(q)
 def rail():
     p=smooth(S.RAIL,6); a=np.array(S.RAIL_Z); d=length(p); z=np.interp(p[:,0],a[:,0],a[:,1]); z=gaussian_filter(z,14,mode="nearest"); return p,z
+def eki(p):
+    """駅の広がり。上り下りがすれ違うので、駅の前後だけ線路の敷地が広い: 0〜1"""
+    return ss((118-np.hypot(*(np.asarray(p)[...,:2]-np.array(S.STATION)).T))/45)
+def ekisha():
+    """駅舎と、その前後の平らな所"""
+    from shapely.affinity import rotate; p,_=rail(); i=int(np.hypot(*(p[:,:2]-np.array(S.STATION)).T).argmin()); d=p[i+2,:2]-p[i-2,:2]; a=np.arctan2(d[1],d[0]); n=np.array([np.sin(a),-np.cos(a)]); c=p[i,:2]+n*12.6
+    return rotate(shapely.box(c[0]-17,c[1]-5.4,c[0]+17,c[1]+5.4),np.degrees(a),origin=tuple(c))

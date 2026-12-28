@@ -31,18 +31,11 @@ def bucket(P,x,y,r): m=r.choice(("箱_青","箱_青","側溝")); tube(P,m,x,y,.0
 def boxes(P,x,y0,r):
     """壁に立てかけた、たたんだ段ボール"""
     for i in range(r.randint(2,5)): w,h=r.uniform(.5,.95),r.uniform(.6,1.1); u=x+r.uniform(-.08,.08); v=y0-.07-.045*i; P.poly("段ボール",[(u+w,v-.16,.02),(u,v-.16,.02),(u,v,h),(u+w,v,h)]); P.poly("段ボール",[(u,v-.13,.02),(u+w,v-.13,.02),(u+w,v+.02,h),(u,v+.02,h)])
-def seen(t):
-    """裏が駐車場や空き地に面した店の場所"""
-    import kit,akichi; A,B=[],[]
-    for x,y,w,d,_,z,_s,f in city.lots(*t):
-        if not city.free(x,y,w,d) or z not in("繁華街","商店街","住宅"): continue
-        (B if akichi.pick(kit.Put(None,x,y,f),w,d,z)[0] else A).append((x,y,w,d,f))
-    return {(round(q[0],1),round(q[1],1)) for x,y,w,d,f in A if any(g==-f and abs(x-u)<(w+v)/2-2 and abs(abs(y-k)-(d+e)/2)<1.5 for u,k,v,e,g in B) for q in(city.warp(x,y),)}
 def some(P):
     """空き地ごしに見える裏手は必ず作る。ほかは、店の多いますほど数をしぼって重さをそろえる"""
-    t=(math.floor(P.x/city.T),math.floor(P.y/city.T))
-    if t not in N: N[t]=(sum(l[5] in("繁華街","商店街") for l in city.lots(*t)) or 1,seen(t))
-    n,S=N[t]; return (round(P.x,1),round(P.y,1)) in S or omote.rnd(P,"裏の数").random()<60/n
+    t=city.key(P.x,P.y)
+    if t not in N: N[t]=sum(l["use"] in("店","ビル") for l in city.lots(*t)) or 1,[l["r"] for l in city.lots(*t) if l["use"] in("駐車場","空き地") and "r" in l]
+    n,S=N[t]; x,y,_=P.p(0,-getattr(P,"d",12)/2-3,0); return any(math.hypot(x-a,y-b)<max(w,d)/2 for a,b,_c,w,d in S) or omote.rnd(P,"裏の数").random()<60/n
 def back(P,x0,x1,y0,d,nb,floors,H,r):
     g=y0+d/2; w=x1-x0; e=y0-g
     if g<.95 or w<5: return      # 狭いすき間は見えないので、置かない

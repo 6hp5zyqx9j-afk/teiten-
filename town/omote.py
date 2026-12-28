@@ -34,7 +34,7 @@ GOODS=("看板_赤","看板_青","看板_緑","看板_黄","看板_白","壁_ク
 def item(P,m,a,b,c,d,z,t): P.front(m,a,b,z,t,d); P.poly(m,[(a,c,t),(b,c,t),(b,d,t),(a,d,t)])      # 表と上だけの箱
 def unit(P,a,b,y,d,r):
     """1軒の店。a〜b が間口、y が表、d が奥行き。中身に合う看板の言葉を返す"""
-    z0,z1=.14,2.56; k=r.random(); a+=.1; b-=.1
+    z0,z1=.14,2.56; k=r.random()*(0 if getattr(P,"shut",0) else 1); a+=.1; b-=.1
     if k<.27:                                                                             # 閉まったシャッター
         P.front(r.choice(("シャッター","シャッター","シャッター_緑")),a,b,.06,z1-.18,y-.07); P.box("壁_灰",a,b,y-.09,y+.02,z1-.2,z1+.02,bottom=True); n=max(1,round((b-a)/2.6)); [P.box("サッシ",a+(b-a)*i/n-.03,a+(b-a)*i/n+.03,y-.09,y-.03,.02,z1-.2) for i in range(1,n)]
         if r.random()<.5: u=r.uniform(a+.4,b-.7); P.front("看板_白",u,u+.3,1.3,1.72,y-.062)

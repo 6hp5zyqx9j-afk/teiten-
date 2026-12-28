@@ -1,15 +1,6 @@
 """建物の無い敷地。月ぎめの駐車場、土管のある空き地、家のあいだの小さな畑。並びすぎた家と店に、すき間と空を作る"""
 import math,random
 import michi,omote,senro
-def width(P,face_y,x,y,face):
-    """敷地の前の道の幅"""
-    import city
-    return min(((abs(q-(y+face*face_y)),w) for q,w in city.lines("y")))[1]
-def pick(P,w,d,z):
-    r=omote.rnd(P,"空き"); q=r.random()
-    if not 8<=w<=34 or d<9: return None,r
-    a,b,c={"住宅":(.040,.028,.014),"商店街":(.060,.022,0),"繁華街":(.040,.008,0)}.get(z,(0,0,0))
-    return ("駐車場" if q<a else "空き地" if q<a+b else "畑" if q<a+b+c else None),r
 def net(P,x0,y0,x1,y1,h=1.25):
     """金網のフェンス。ブロック2段の上に立つ"""
     l=math.hypot(x1-x0,y1-y0); n=max(1,round(l/2)); f=lambda k,z:(x0+(x1-x0)*k,y0+(y1-y0)*k,z); a,b=min(x0,x1)-.06,max(x0,x1)+.06; c,e=min(y0,y1)-.06,max(y0,y1)+.06; P.box("塀_ブロック",a,b,c,e,0,.4)
