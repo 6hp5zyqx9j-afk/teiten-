@@ -139,7 +139,10 @@ if __name__=="__main__":
     X["交差点"]=[]
     for n,(R,Q) in K.N.items():
         P,p=K.poly.get(n,(None,None)); c=[round(-n[0]/20,2),round(-n[1]/20,2)]; X["交差点"].append({"c":c,"z":round(K.nz[n],2),"p":rd(-np.array(p.exterior.coords)[:-1]) if p is not None else [],"e":[[no[id(e)],i] for a,e,i,u in R]})
-    print("道",round(time.time()-t0,1)); W=walls(flat); print("擁壁",sum(map(len,W)),round(time.time()-t0,1))
+    print("道",round(time.time()-t0,1)); W=walls(flat); high=lambda l,w:max((l.z-min(q[4:6]) for q in w),default=0)
+    gake=[i for i,(l,w) in enumerate(zip(flat,W)) if not l.name and high(l,w)>5.5]      # 高すぎる擁壁の上には建てない。林の斜面に戻す
+    if gake: k=set(gake); s.green+=[(flat[i].poly,None,"林") for i in gake]; flat=[l for i,l in enumerate(flat) if i not in k]; FP=[l.poly for l in flat]; FZ=np.array([l.z for l in flat]); TF=STRtree(FP); W=walls(flat); print("林に戻した敷地",len(gake),"残った高い壁",sum(high(l,w)>5.5 for l,w in zip(flat,W)))
+    print("擁壁",sum(map(len,W)),round(time.time()-t0,1))
     def lot(l,w=None):
         d={"p":rd(-ring(l.poly)[:-1]),"z":l.z,"use":l.use,"k":l.m[5],"m":l.m[0],"s":l.seed,"e":no[id(E[0])] if l.edge is None else no[id(s.edges[l.edge])],"w":l.w}
         if l.rect: x,y,a,ww,dd=l.rect; d["r"]=[round(-x,2),round(-y,2),round(a,4),round(ww,2),round(dd,2)]
