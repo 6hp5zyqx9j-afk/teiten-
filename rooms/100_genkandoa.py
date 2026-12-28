@@ -22,7 +22,7 @@ def door(m,lo,hi,knob,post):
     run=g.noise(g.vec(M(x,24),side,M(z,.8)),1,4,.2); s.mul(M(g.ramp(run,.53,.68),g.ramp(s.big,.40,.60,.15,1.),.55),(.62,.61,.54))
     # 郵便受けの下へたれる、ほこりとさびの筋。両はしほど濃い
     c,h=(a+b)/2,(b-a)/2; d=g.m("ABSOLUTE",s.sub(x,c)); fall=s.sub(p0+.01,z); th=g.noise(g.vec(M(x,48),side,M(z,1.4)),1,4,.15)
-    drip=M(g.ramp(d,h+.012,h-.012),g.ramp(d,h*.45,h*.97,.35,1.),g.m("GREATER_THAN",fall,0.),g.ramp(fall,.62,.02),g.ramp(th,.38,.62,.10,1.)); s.mul(M(drip,.90),(.46,.36,.25))
+    drip=M(g.ramp(d,h+.012,h-.012),g.ramp(d,h*.45,h*.97,.35,1.),g.m("GREATER_THAN",fall,0.),g.ramp(fall,.62,.02),g.ramp(th,.38,.62,.10,1.)); s.mul(M(drip,.95),(.34,.26,.18))
     dx=g.m("SUBTRACT",d,h); dz=g.m("MAXIMUM",s.sub(p0,z),s.sub(z,p1)); s.mul(M(g.ramp(g.m("ADD",g.m("MAXIMUM",dx,dz),M(wob,.03)),.045,.002),.65),(.48,.44,.35))   # 投入口のまわりのすす
     # 手あか: 握り玉と錠、押して開ける所、郵便受けの上
     for px,pz,rx,rz,k,f in((kx+.05,kz+.03,.15,.23,.85,1.),(kx+.13,kz+.30,.11,.17,.45,inn),(c+.02,p1+.05,.15,.08,.45,1.)):
