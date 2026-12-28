@@ -141,7 +141,7 @@ def walk(M,ax,p,w,a,b,r):
     for s in(-1,1):
         o=s*(w/2-WALK+.32); q=a+3; n=0; S=s*left(ax,1)
         while q<b-3:
-            if n%6==3 and ok(ax,p,q): T=Way(M,ax,p,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); kit.tree(T,0,0,r.uniform(4.6,6.6),r)
+            if n%6==3 and ok(ax,p,q): T=Way(M,ax,p,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,R("並木",ax,round(p)).randrange(3))
             elif n%6!=0 and q+2<b-3 and ok(ax,p,q) and ok(ax,p,q+2):
                 A,B=Way(M,ax,p,q,o),at(ax,p,q+2,o); W=World(M); drum(A,"柵",0,0,.03,.03,.13,.93,6)
                 for z in(.5,.88): bar(W,"柵",(A.x,A.y,G+z),(*B,G+z),.022,5)
@@ -207,25 +207,6 @@ def drop(M,P,x,y,z,ps):
     for a in near:
         l=math.hypot(a[0]-b[0],a[1]-b[1])
         if 1.5<l<30: wire(M,(a[0],a[1],G+7.3),b,l*.022,.009,6); wire(M,(a[0],a[1],G+6.1),(b[0]+.15,b[1],b[2]-.25),l*.028,.007,6)
-def leafy(P,x,y,h,r,n=1):
-    """木。高さごとに3つの形を使い回し、向きと大きさを変えて並べる"""
-    import share; H=max(2,round(h)); k=r.randrange(3); share.put(P,f"木{H}_{n}_{k}",lambda Q: _leafy(Q,0,0,H,R("木",H,n,k),n),x,y,0,r.uniform(0,6.283),h/H)
-def _leafy(P,x,y,h,r,n):
-    """近くで見る木。幹と枝、暗い芯、そのまわりに小さな葉。n は葉の多さ"""
-    drum(P,"幹",x,y,.022*h,.012*h,0,h*.6,7,False); B=[]
-    for i in range(8):
-        a=i*2.4+r.uniform(-.4,.4); k=r.uniform(.10,.24)*h; z=h*(.52+.045*i+r.uniform(-.04,.04)); q=.13*h if i==7 else k; B.append((x+(0 if i==7 else k*math.cos(a)),y+(0 if i==7 else k*math.sin(a)),z,h*r.uniform(.13,.19)))
-        bar(P,"幹",(x,y,h*r.uniform(.3,.5)),B[-1][:3],.007*h,4)
-    for u,v,z,k in B:
-        o=[(math.cos(1.0472*i),math.sin(1.0472*i)) for i in range(6)]
-        for i in range(6): a,b=o[i],o[(i+1)%6]; P.poly("葉_暗",[(u+a[0]*k*.38,v+a[1]*k*.38,z),(u+b[0]*k*.38,v+b[1]*k*.38,z),(u,v,z+k*.38)]); P.poly("葉_暗",[(u+b[0]*k*.38,v+b[1]*k*.38,z),(u+a[0]*k*.38,v+a[1]*k*.38,z),(u,v,z-k*.32)])
-        for _ in range(int(min(118,34+17*h)*n)): leaf(P,u,v,z,k,r,(.021*h+.05)/n**.5)
-def leaf(P,u,v,z,k,r,t):
-    a,b=r.uniform(0,6.283),math.asin(r.uniform(-.8,1)); c=k*r.uniform(.45,1.2); X=(u+c*math.cos(a)*math.cos(b),v+c*math.sin(a)*math.cos(b),z+c*math.sin(b)*.85); g,h=r.uniform(0,6.283),r.uniform(-1,1); t*=r.uniform(.7,1.2); p=(t*math.cos(g),t*math.sin(g),t*r.uniform(-.4,.4)); q=(-t*.55*math.sin(g)*math.cos(h),t*.55*math.cos(g)*math.cos(h),t*.55*math.sin(h))
-    P.poly(r.choice(("葉","葉","葉_明","葉_明","葉_暗")),[tuple(X[i]-p[i] for i in range(3)),tuple(X[i]-q[i] for i in range(3)),tuple(X[i]+p[i] for i in range(3)),tuple(X[i]+q[i] for i in range(3))])
-def hedge(P,x0,x1,y0,y1,h,r):
-    """生垣の表と上に葉を出す"""
-    for _ in range(int((x1-x0)*(y1-y0+h)*24)):
-        k=r.uniform(0,h+y1-y0); g=r.uniform(0,6.283); t=r.uniform(.05,.09); m=r.choice(("葉","葉_明","生垣")); u=r.uniform(x0,x1); c,s=t*math.cos(g),t*math.sin(g); j=r.uniform(-.05,.05)
-        if k<h: P.poly(m,[(u-c,y1+.03+j,k-s),(u+s*.6,y1+.03,k-c*.6),(u+c,y1+.03-j,k+s),(u-s*.6,y1+.03,k+c*.6)])
-        else: v=y1-(k-h); P.poly(m,[(u-c,v-s,h+.02+j),(u+s*.6,v-c*.6,h+.03),(u+c,v+s,h+.02-j),(u-s*.6,v+c*.6,h+.03)])
+def leafy(P,x,y,h,r,n=1,kind=None):
+    """木。形は ki.py。n は前の作り方のなごりで、いまは使わない"""
+    import ki; ki.tree(P,x,y,h,r,kind)

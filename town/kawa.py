@@ -109,7 +109,7 @@ def side(M,x0,x1):
         for a,b in runs(x0,x1,1.7):
             q=a+r.uniform(.5,3); n=0
             while q<b:
-                T=On(M,q,Y+s*13.1); michi.leafy(T,0,0,r.uniform(4.6,6.4),_z(r),.42)
+                T=On(M,q,Y+s*13.1); michi.leafy(T,0,0,r.uniform(4.6,6.4),_z(r),.42,2)
                 if n%3==1 and q+4.4<b: bench(On(M,q+3.6,Y+s*12.55),s)
                 q+=r.uniform(6.6,8.4); n+=1
 def bench(P,s):
