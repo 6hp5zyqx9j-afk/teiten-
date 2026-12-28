@@ -105,7 +105,7 @@ def side(M,x0,x1):
         for a,b in runs(x0,x1,0):
             for c,d in cut(a,b,10): u,v=sorted((s*9.05,s*11.9)); P.box("道_古い",c,d,u,v,-.04,.010); u,v=sorted((s*11.9,s*12.02)); P.box("側溝",c,d,u,v,-.04,.07); u,v=sorted((s*12.02,s*14.4)); P.box("土",c,d,u,v,-.04,.03)
             for _ in range(int((b-a)/9)): q=r.uniform(a+.5,b-2.5); y=s*r.uniform(9.3,10.8); P.poly("道_継ぎ",[(q,y,.014),(q+r.uniform(1,2.2),y,.014),(q+1.8,y+s*.8,.014),(q+.1,y+s*.8,.014)][::s])
-            for _ in range(int((b-a)*3.0)): senro.tuft(On(M,r.uniform(a+.1,b-.1),Y+s*(12.1+2.2*r.random()**.7)),0,0,_z(r),.8)
+            for _ in range(int((b-a)*4.5)): senro.tuft(On(M,r.uniform(a+.1,b-.1),Y+s*(12.1+2.2*r.random()**.7)),0,0,_z(r),.8)
         for a,b in runs(x0,x1,1.7):
             q=a+r.uniform(.5,3); n=0
             while q<b:

@@ -82,11 +82,9 @@ def shut(M,p,w,L):
         if abs(p-city.STATION[0])<62: continue
         _shut(P,a,b,s,r); m=r.choice(("看板_赤","橙")); [disc(P,m,x,s*(FENCE+.42),.58,.05,s,8) for x in(a+.3,0,b-.3)]
         for _ in range(int(w*5)): tuft(P,r.uniform(a,b),s*r.uniform(2.0,FENCE+.45),r)
-def tuft(P,x,y,r,k=1):
-    """草のひと株"""
-    m=r.choice(("葉","葉_明","葉_明","芝","生垣")); h=r.choice((.12,.18,.25,.4))*r.uniform(.8,1.3)*k
-    for i in range(r.randint(4,7)):
-        a=r.uniform(0,6.283); l=h*r.uniform(.25,.7); c,s=math.cos(a),math.sin(a); t=.005+h*.019; z=h*r.uniform(.7,1.1); P.poly(m,[(x-s*t,y+c*t,0),(x+s*t,y-c*t,0),(x+c*l*.5,y+s*l*.5,z*.75),(x+c*l,y+s*l,z)])
+def tuft(P,x,y,r,k=1,z=0):
+    """草のひと株。形は kusa.py"""
+    import kusa; kusa.tuft(P,x,y,r,k,z)
 def fence(M,a,b,s,r):
     """古い枕木に針金 / コンクリートの柱に鉄の管 / 金網"""
     y=s*FENCE; q=r.random(); W=michi.World(M); Q=along(a,b); pt=lambda x,z:(*city.warp(x,Y+y),city.G+z)
@@ -117,7 +115,7 @@ def side(M,x0,x1,L):
                 d=min(b,c+r.uniform(22,60)); d=b if b-d<8 else d; fence(M,c,d,s,r); c=d
             q=a
             while q<b:                                                       # 草は柵の足もとに多く、線路の近くは少ない
-                q+=r.uniform(.12,.55) if math.sin(q*.21+s)+math.sin(q*.083)>-.6 else r.uniform(.5,1.6); y=s*(FENCE+r.gauss(0,.22) if r.random()<.6 else r.uniform(1.75,FENCE)); x=min(b-.1,q); tuft(kit.Put(M,x,Y+y),0,0,r)
+                q+=r.uniform(.10,.36) if math.sin(q*.21+s)+math.sin(q*.083)>-.6 else r.uniform(.5,1.6); y=s*(FENCE+r.gauss(0,.22) if r.random()<.6 else r.uniform(1.75,FENCE)); x=min(b-.1,q); tuft(kit.Put(M,x,Y+y),0,0,r)
         michi.band(M,"側溝","y",Y,a,b,2.35,2.67,.075,None,8); [michi.band(M,"側溝","y",Y,a,b,o,0,-.03,.075,8) for o in(2.35,2.67)]; [kit.Put(M,q,Y+2.51).box("側溝",-.03,.03,-.16,.16,-.03,.074) for q in(a+.03,b-.03)]      # ケーブルを通す溝のふた
         q=math.ceil(a/.9)*.9
         while q<b-.05: P=kit.Put(M,q,Y+2.51); P.poly("鉄",[(-.007,-.16,.0765),(.007,-.16,.0765),(.007,.16,.0765),(-.007,.16,.0765)]); q+=.9
