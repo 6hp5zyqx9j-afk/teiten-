@@ -120,7 +120,7 @@ def car(P,x,y,r):
     if getattr(P.M,"L",3)>=3 and parts.has("TOWN_車"):      # dotsくんの軽。色は箱の車と同じ割合で、向きは半分ずつ
         q=omote.rnd(P,"車")
         N=parts.colors("TOWN_車","TOWN_車_塗装",CARS); n={"車_白":q.choice((0,0,5)),"車_銀":1,"車_黒":2,"車_青":3,"車_赤":4}[m]; parts.on(P,N[n],x,y,turn=q.choice((0,math.pi))+q.uniform(-.03,.03)); return
-    P.box(m,x-.8,x+.8,y-l,y+l,.32,.85); P.box("窓",x-.7,x+.7,y-l*.55,y+l*.75,.85,1.38,m)
+    P.box(m,x-.8,x+.8,y-l,y+l,.32,.85); P.box("窓_昼",x-.7,x+.7,y-l*.55,y+l*.75,.85,1.38,m)
     for u in(-.72,.72):
         for v in(-l*.62,l*.62): P.box("タイヤ",x+u-.1,x+u+.1,y+v-.3,y+v+.3,0,.6)
 def lot(M,l,L,ps=()):
