@@ -72,7 +72,7 @@ def block(P,w,d,r,L,floors,shop=False):
     if inside: omote.shops(P,x0,x1,y0,y1,wl,H,nb,omote.rnd(P,"店")); P.poly("屋上",[(x0,y0,H),(x1,y0,H),(x1,y1,H),(x0,y1,H)])
     elif fine: P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); P.poly("屋上",[(x0,y0,H),(x1,y0,H),(x1,y1,H),(x0,y1,H)])      # 表の壁は biru.front
     else: P.box(wl,x0,x1,y0,y1,0,H,"屋上")
-    for a in((x0,x1,y0,y0+.18),(x0,x1,y1-.18,y1),(x0,x0+.18,y0,y1),(x1-.18,x1,y0,y1)): P.box(wl,*a,H,H+.9)
+    for a in((x0,x1,y0,y0+.18),(x0,x1,y1-.18,y1),(x0,x0+.18,y0+.18,y1-.18),(x1-.18,x1,y0+.18,y1-.18)): P.box(wl,*a,H,H+.9)
     if floors>3: q=r.uniform(2.4,3.6); u=r.uniform(x0+2,x1-2-q) if x1-x0>q+4 else x0; P.box(wl,u,u+q,y0+1,y0+1+q,H,H+2.7,"屋上")
     if L>=2:
         s=(x1-x0)/nb; bal=not shop or r.random()<.35
