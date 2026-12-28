@@ -1,8 +1,9 @@
 """建物と道の矛盾を直す（モデル側で直ったものは、何もしない）。寸法は m。+Y が南（線路側）、+X が西、2 階の床が Z=0、地面が Z=-3"""
-import bpy
+import bpy,basho
 from mathutils import Vector
 def box(o): b=[o.matrix_world@Vector(v) for v in o.bound_box]; return [min(v[i] for v in b) for i in range(3)],[max(v[i] for v in b) for i in range(3)]
 def fix():
+    if not basho.at("直し"): return
     D=bpy.data; bpy.context.view_layer.update(); done=[]
     if D.objects.get("冬至｜西の踊り場"):   # 階段の踊り場と 2 階の廊下の間をふさいでいる壁
         w=[o for o in D.objects if o.name.split(".")[0] in("突き当たり","塀筋") and box(o)[0][0]<-5.2 and box(o)[1][0]>-5.6 and box(o)[1][1]>-5.4]
