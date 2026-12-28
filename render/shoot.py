@@ -42,7 +42,7 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
-import town,fittings,events,basho; town.fix(); fittings.fit(); events.build()
+import town,fittings,events,basho,machi; town.fix(); fittings.fit(); events.build(); machi.build()
 # 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
 def add_parts():
     import glob
