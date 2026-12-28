@@ -1,34 +1,28 @@
-"""道ばた。側溝、歩道、白線、止まれ、横断歩道、信号、電柱と電線、自販機、植木鉢、自転車。
-   場所は「どの道の、どこまで進んだ所（q）で、中心からどれだけ横（o）」で決める。道の曲がりにはそのまま沿う"""
+"""道ばた。側溝、歩道、白線、止まれ、横断歩道、信号、電柱と電線、階段、自販機、植木鉢、自転車。
+   場所は「どの道の、どこまで進んだ所（q）で、中心から左へどれだけ（o）」で決める。道の曲がりと坂には、そのまま沿う。道は city.Line"""
 import math,city,kit
-from city import R,G,warp,lines
-WALK=2.6; ARMS=((8.55,(-.75,0,.75)),(7.75,(-.75,.75)),(6.6,(.12,)),(6.25,(.12,)),(5.9,(.12,)))       # 歩道の幅 / 電線の高さと横の位置
-def at(ax,p,q,o): return warp(p+o,q) if ax=="x" else warp(q,p+o)
-def ok(ax,p,q):
-    x,y=(p,q) if ax=="x" else (q,p); H=city.HOME
-    return not(H[0]-1<x<H[1]+1 and H[2]-1<y<H[3]+1) and abs(y-6.55)>6.6 and abs(y-city.RIVER)>13.5
-def cuts(ax,p,a,b,wet=False):
-    """a〜b から、アパートの範囲（wet なら線路と川も）をぴったり除いた残り"""
-    H=city.HOME; u,v,s,t=(H[2],H[3],H[0],H[1]) if ax=="x" else H; X=[(u,v)] if s<p<t else []
-    if wet and ax=="x": X+=[(6.55-3.2,6.55+3.2),(city.RIVER-13.5,city.RIVER+13.5)]
-    out=[(a,b)]
-    for u,v in X: out=[q for c,d in out for q in((c,min(d,u)),(max(c,v),d)) if q[1]-q[0]>.01]
-    return out
+from city import R
+ARMS=((8.55,(-.75,0,.75)),(7.75,(-.75,.75)),(6.6,(.12,)),(6.25,(.12,)),(5.9,(.12,)))       # 電線の高さと横の位置
 class Way(kit.Put):
     """道の上の1点。x は進む向き（d=1 で数字が増える方）、y は左"""
-    def __init__(s,M,ax,p,q,o,d=1):
-        s.M=M; s.x,s.y=at(ax,p,q,o); a,b=at(ax,p,q-1,o),at(ax,p,q+1,o); t=math.atan2((b[1]-a[1])*d,(b[0]-a[0])*d); s.c,s.s=math.cos(t),math.sin(t)
-def left(ax,d): return -d if ax=="x" else d        # 左が、o のどちら側か
-def band(M,m,ax,p,a,b,o0,o1,z,z1=None,step=12):
+    def __init__(s,M,way,q,o,d=1): x,y=way.at(q,o); kit.Put.__init__(s,M,x,y,way.ang(q)+(0 if d>0 else math.pi),way.h(q)); s.way,s.q,s.o,s.d=way,q,o,d
+class Lay(kit.Put):
+    """道に沿って、曲がりも坂もなぞって置く。x は q0 からの道のり、y は左への横"""
+    def __init__(s,M,way,q0=0.,o0=0.): kit.Put.__init__(s,M,*way.at(q0,o0),way.ang(q0),way.h(q0)); s.way,s.q0,s.o0=way,q0,o0
+    def p(s,x,y,z): return (*s.way.at(s.q0+x,s.o0+y),s.way.h(s.q0+x)+z)
+def stops(way,a,b,step=12):
+    """a〜b を、道の折れ目と step で切る"""
+    k=[a]+[d for d in way.d if a+.05<d<b-.05]+[b]; out=[]
+    for u,v in zip(k,k[1:]): n=max(1,math.ceil((v-u)/step)); out+=[u+(v-u)*i/n for i in range(n)]
+    return out+[b]
+def band(M,m,way,a,b,o0,o1,z,z1=None,step=12):
     """道に沿う帯。z1 を書くと、o0 の所に立つ面（縁石の横など）"""
-    for c,d in cuts(ax,p,a,b,True): _band(M,m,ax,p,c,d,o0,o1,z,z1,step)
-def _band(M,m,ax,p,a,b,o0,o1,z,z1,step):
-    n=max(1,math.ceil((b-a)/step))
-    for i in range(n):
-        s,e=a+(b-a)*i/n,a+(b-a)*(i+1)/n
-        A,B=at(ax,p,s,o0),at(ax,p,e,o0)
-        if z1 is not None: M.quad(m,[(*A,G+z),(*B,G+z),(*B,G+z1),(*A,G+z1)]); continue
-        C,D=at(ax,p,e,o1),at(ax,p,s,o1); M.quad(m,[(*q,G+z) for q in((A,D,C,B) if (o1>o0)==(ax=="x") else (A,B,C,D))][::-1 if ax=="x" else 1])
+    if b-a<.005: return
+    K=stops(way,a,b,step)
+    for s,e in zip(K,K[1:]):
+        A,B=way.at(s,o0),way.at(e,o0); u,v=way.h(s),way.h(e)
+        if z1 is not None: M.quad(m,[(*A,u+z),(*B,v+z),(*B,v+z1),(*A,u+z1)]); continue
+        C,D=way.at(e,o1),way.at(s,o1); P=[(*A,u+z),(*B,v+z),(*C,v+z),(*D,u+z)]; M.quad(m,P if o1>o0 else P[::-1])
 def bar(P,m,a,b,t,n=4):
     """2点をつなぐ細い棒"""
     d=[b[i]-a[i] for i in range(3)]; l=math.sqrt(sum(k*k for k in d)) or 1; d=[k/l for k in d]; u=(-d[1],d[0],0) if abs(d[2])<.95 else (1,0,0); k=math.sqrt(sum(i*i for i in u)); u=[i/k for i in u]; v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]]
@@ -45,18 +39,12 @@ class World:
 def wire(M,a,b,sag,t=.011,n=7):
     W=World(M); P=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n-sag*4*(i/n)*(1-i/n)) for i in range(n+1)]
     for p,q in zip(P,P[1:]): bar(W,"電線",p,q,t,3)
-# ---- 電柱
-def poles(ax,p,w,c,d):
-    """c から d までの電柱の場所。ますが変わっても同じ所に立つ"""
-    out=[]; s=1 if ax=="x" else -1; o=s*(w/2-.3); k=math.floor((c-9)/31.25)-1
-    while 9+31.25*k<d:
-        q=9+31.25*k+R("電柱",ax,round(p),k).uniform(-3,3); k+=1; e=(p+o,q) if ax=="x" else (q,p+o)
-        if c<=q<d and ok(ax,p,q) and city.free(*e,1,1) and not any(abs(q-u)<v/2+1.2 for u,v in lines("y" if ax=="x" else "x")): out.append((q,o))
-    return out
-def arms(ax,w): return ARMS[1:] if ax=="x" and w<5 else ARMS
-def pole(M,ax,p,w,q,o,seed):
-    r=R("柱",seed); P=Way(M,ax,p,q,o,1); s=1 if P_side(ax,o)>0 else -1; A=arms(ax,w); h=A[0][0]+.65
-    drum(P,"電柱",0,0,.165,.105,0,h,10)
+# ---- 電柱。並びは chizu の「電柱」。p は (x,y,標高,道の向き,右左,道の幅)
+def arms(w): return ARMS[1:] if w<4.3 else ARMS
+def post(M,p): return kit.Put(M,p[0],p[1],p[3],p[2])
+def pole(M,p):
+    r=R("柱",p[0],p[1]); P=post(M,p); s=1 if p[4]>0 else -1; A=arms(p[5]); h=A[0][0]+.65
+    drum(P,"電柱",0,0,.165,.105,-.4,h,10)
     for z,a in((8.55,1.0),(7.75,.9))[-len(A)+3:]:
         P.box("鉄",-.045,.045,-a,a,z-.13,z-.05)
         for y in((-.75,0,.75) if a==1 else (-.75,.75)): drum(P,"碍子",0,y,.045,.03,z-.05,z+.02,6)
@@ -68,92 +56,147 @@ def pole(M,ax,p,w,q,o,seed):
     if r.random()<.5: P.box(r.choice(("看板_白","看板_緑","看板_青","看板_黄")),-.19,.19,s*-.2-.012,s*-.2+.012,1.9,2.9)    # 巻き看板
     if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("看板_白",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29)       # 街灯
     if r.random()<.7: bar(P,"鉄",(-.13,s*.05,0),(-.13,s*.05,6),.025)                          # 引き下げの管
-def P_side(ax,o): return o*left(ax,1)
-def ends(ax,p,w,q,o):
-    P=Way(None,ax,p,q,o,1); return [P.p(0,y,z) for z,Y in arms(ax,w) for y in Y]
+def ends(p): P=post(None,p); return [P.p(0,y,z) for z,Y in arms(p[5]) for y in Y]
+def poles(M,L):
+    """このますの電柱と、次の柱への電線。L は city.items の「電柱」"""
+    for p,q,i in L:
+        pole(M,p)
+        if q:
+            l=math.dist(p[:2],q[:2]); A,B=ends(p),ends(q); m=min(len(A),len(B)); [wire(M,a,b,l*.012*(1+.25*(k%3)),.011 if k<5 else .017) for k,(a,b) in enumerate(zip(A[-m:],B[-m:]))]
+    return [p for p,_,_ in L]
 # ---- 道の面
 TOMARE=([[(.55,.97),(.55,.08)],[(.55,.55),(.9,.55)],[(.22,.64),(.22,.08)],[(.03,.08),(.97,.08)]],
  [[(.12,.8),(.88,.8)],[(.17,.58),(.83,.58)],[(.53,.98),(.53,.28),(.42,.1),(.22,.08),(.12,.18),(.22,.3),(.5,.27),(.9,.07)]],
  [[(.27,.98),(.27,.02)],[(.05,.74),(.42,.74),(.05,.26)],[(.05,.3),(.4,.62),(.58,.78),(.69,.68),(.65,.25),(.73,.09),(.97,.24)]])
-def paint(M,ax,p,q0,o0,d,u0,u1,v0,v1,z=.0125):
-    """路面の白。u は前へ、v は左へ。q0,o0 が起点"""
-    l=left(ax,d); M.quad("線",[(*at(ax,p,q0+d*u,o0+l*v),G+z) for u,v in((u0,v0),(u1,v0),(u1,v1),(u0,v1))])
-def tomare(M,ax,p,q,o,d,w=1.25,h=1.75):
-    l=left(ax,d); z=.0125                              # 重なる所が黒くならないように、1画ずつわずかに高くする
+def tomare(M,way,q,o,d,w=1.25,h=1.75):
+    z=.0125                                            # 重なる所が黒くならないように、1画ずつわずかに高くする
     for k,S in enumerate(TOMARE):
         b=-(k+1)*(h+.45)
         for s in S:
             for (a0,c0),(a1,c1) in zip(s,s[1:]):
                 z+=.0003; x0,y0,x1,y1=a0*w,c0*h,a1*w,c1*h; n=math.hypot(x1-x0,y1-y0); tx,ty=(x1-x0)/n,(y1-y0)/n; e=.05; Q=[(x0-tx*e-ty*.085,y0-ty*e+tx*.085*1.3),(x1+tx*e-ty*.085,y1+ty*e+tx*.085*1.3),(x1+tx*e+ty*.085,y1+ty*e-tx*.085*1.3),(x0-tx*e+ty*.085,y0-ty*e-tx*.085*1.3)]
-                M.quad("線",[(*at(ax,p,q+d*(b+y),o+l*(w/2-x)),G+z) for x,y in Q][::-1])
-def road(M,ax,p,w,c,d,L):
-    """1本の道の、このますの分"""
-    other="y" if ax=="x" else "x"; X=[(u,v) for u,v in lines(other) if c-20<u<d+20 and not(ax=="x" and abs(u-city.RIVER)<14)]; big=w>=14; key=(ax,round(p)); e=w/2-(WALK if big else 0)
-    cut=sorted([(u-v/2,u+v/2) for u,v in X]); a=c; runs=[]; wide={round(z,2) for u,v in X if v>=6 and w>=6 for z in(u-v/2,u+v/2)}; pad=lambda z: 3.7 if round(z,2) in wide else 1.2
-    for s,t in cut:
-        if s>a: runs.append((a,min(s,d)))
-        a=max(a,t)
-        if a>=d: break
-    if a<d: runs.append((a,d))
-    for a,b in runs:
-        if b-a<1: continue
-        r=R("道ばた",*key,round(a)); A,B=a+(pad(a) if a>c else 0),b-(pad(b) if b<d else 0)
-        for s in(-1,1):
-            band(M,"側溝",ax,p,a,b,s*(e-.42),s*e,.009)
-            if big: band(M,"歩道",ax,p,a,b,s*e,s*w/2,.13); band(M,"側溝",ax,p,a,b,s*e,0,0,.13); band(M,"側溝",ax,p,a,b,s*e,s*(e+.16),.134); band(M,"側溝",ax,p,a,b,s*w/2,0,-.03,.13); [M.quad("側溝",[(*at(ax,p,z,s*e),G),(*at(ax,p,z,s*w/2),G),(*at(ax,p,z,s*w/2),G+.13),(*at(ax,p,z,s*e),G+.13)]) for z in(a,b) if ok(ax,p,z)]
-            else: band(M,"側溝",ax,p,a,b,s*e,0,-.04,.009)
-            if (big or w>=5 or r.random()<.55) and B>A: band(M,"線",ax,p,A,B,s*(e-(.62 if w<5 else .95)),s*(e-(.62 if w<5 else .95)+.14),.012)
-        if w>=8 and B>A:                                                                  # 中央の線
-            q=A+3
-            while q+3<B-3: band(M,"線",ax,p,q,q+3.2,-.07,.07,.012); q+=8
-        if L<3: continue
-        for s in(-1,1):                                                                   # 側溝のふたの継ぎ目と、ます目の鉄ぶた
-            q=a+r.uniform(.3,2)
-            while q<b-.6: band(M,"鉄",ax,p,q,q+.018,s*(e-.42),s*e,.0105); q+=2
-            q=a+r.uniform(2,9)
-            while q<b-1: band(M,"鉄",ax,p,q,q+.55,s*(e-.38),s*(e-.05),.0118); q+=r.uniform(12,20)
-        for i in range(int((b-a)/16+r.random())):                                          # 掘り返した跡
-            q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),ax,p,q,q+l,o,o+r.uniform(.6,1.3),.0052+.0003*(i%12))      # 重なっても黒く抜けないように、高さを変える
-        for _ in range(int((b-a)/26+r.random())):                                          # マンホール
-            P=Way(M,ax,p,r.uniform(a+1,b-1),r.uniform(-e*.6,e*.6))
-            if ok(ax,p,(a+b)/2): P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
-        if big and b-a>14: walk(M,ax,p,w,a,b,r)
-    if L<3: return
-    for u,v in X:                                                                         # 交差点
-        if not(c<=u<d): continue
-        r=R("角",*key,round(u)); yld=v>w+.6 or (abs(v-w)<=.6 and ax=="x"); zeb=w>=6 and v>=6
-        for t in(1,-1):
-            q=u-t*(v/2+.7); l=left(ax,t)
-            if not(ok(ax,p,q-t*9) and ok(ax,p,q)): continue
-            if zeb:
-                o=-e+.55
-                while o+.45<e-.4: band(M,"線",ax,p,min(q,q-t*2.6),max(q,q-t*2.6),o,o+.45,.0122); o+=.92
-                q-=t*3.6
-            if zeb or (yld and r.random()<.75):
-                band(M,"線",ax,p,min(q,q-t*.4),max(q,q-t*.4),l*.12,l*(e-(1 if w>=5 else .5)),.0121)
-                if not zeb: tomare(M,ax,p,q-t*.7,l*min(e*.5,e-1.15),t)
-            if yld and not zeb and r.random()<.6: stop(Way(M,ax,p,q,l*(w/2-.12),t))
-            if v>=14 and w>=6 or w>=14 and v>=6: signal(Way(M,ax,p,u+t*(v/2+.9),l*(w/2-.35),t),min(4.2,e*.75))
-        if not zeb and w<7 and v<7 and r.random()<.22 and ax=="x" and ok(ax,p,u+v/2+.5):
-            s=r.choice((-1,1)); mirror(Way(M,ax,p,u+v/2+.25,s*(w/2+.2),1),-s*left(ax,1))
-def walk(M,ax,p,w,a,b,r):
-    """大通りの歩道。防護柵、街路樹、街灯"""
+                M.quad("線",[(*way.at(q+d*(b+y),o+d*(w/2-x)),way.h(q+d*(b+y))+z) for x,y in Q][::-1])
+def node(j): return city.chizu()["交差点"][j]
+def rule(way,i):
+    """i の端の交差点での立場: (ほかの道の数, いちばん広い相手の幅, 止まる側か, 信号か)"""
+    n=node(way.ends[i]); O=[(city.roads()[k],m) for k,m in n["e"] if not(k==way.no and m==i)]; O=[(r,m) for r,m in O if r.kind!="段"]
+    if len(O)<2: return len(O),max([r.w for r,_ in O],default=0),False,False
+    u=lambda r,m:(lambda a,b:math.atan2(b[1]-a[1],b[0]-a[0]))(r.at(0 if m==0 else r.L),r.at(min(8,r.L) if m==0 else max(0,r.L-8))); me=u(way,i); st=min(O,key=lambda t:abs(math.cos(u(*t)-me)+1)); go=math.cos(u(*st)-me)<-.86; big=max(r.w for r,_ in O); cross=max((r.w for r,m in O if (r,m)!=st or not go),default=0)
+    stop=(not go and cross>=way.w-.6) or cross>way.w+.6 or(abs(cross-way.w)<=.6 and way.no%2==1 and len(O)>2); W=sorted([way.w]+[r.w for r,_ in O])[::-1]; sig=(W[0]>=14 and any(r.w>=6.4 for r,m in O+[(way,i)] if r.w<14) or sum(w>=14 for w in W)>2) and way.w>=5; return len(O),cross,stop,sig
+def surface(M,way,m="道"):
+    """道の面。交差点の形とぴったり合う"""
+    k=1+hosou.lane(way.w); w=way.w/2; P=[(way.at(d,w),way.at(d,-w),z) for d,z in zip(way.d,way.z)]
+    for (a,b,u),(c,d,v) in zip(P,P[1:]):
+        M.quad(m,[(*b,u),(*d,v),(*c,v),(*a,u)])
+        if m=="道": M.uv.setdefault(m,{})[len(M.f[m])-1]=[(-w,k),(-w,k),(w,k),(w,k)]      # わだちの場所
+    for o in(w,-w): band(M,"側溝",way,0,way.L,o,0,-.35,0)
+def road(M,way,L):
+    """1本の道。端は交差点の手前まで"""
+    if way.kind=="段": return steps(M,way,L)
+    surface(M,way)
+    if L<2: return
+    w=way.w; e=w/2-way.walk; big=way.walk>0; r=R("道ばた",way.no); a,b=0,way.L; E=[rule(way,i) if way.ends[i] is not None else (0,0,False,False) for i in(0,1)]; pad=lambda t: 3.4 if t[1]>=6 and w>=6 else 1.0 if t[0]>1 else 0; A,B=a+pad(E[0]),b-pad(E[1]); hi=way.kind=="高"
     for s in(-1,1):
-        o=s*(w/2-WALK+.32); q=a+3; n=0; S=s*left(ax,1)
+        band(M,"側溝",way,a,b,s*(e-.42),s*e,.009)
+        if big: band(M,"歩道",way,a,b,s*e,s*w/2,.13); band(M,"側溝",way,a,b,s*e,0,0,.13); band(M,"側溝",way,a,b,s*e,s*(e+.16),.134); band(M,"側溝",way,a,b,s*w/2,0,-.03,.13); [M.quad("側溝",[(*way.at(z,s*e),way.h(z)),(*way.at(z,s*w/2),way.h(z)),(*way.at(z,s*w/2),way.h(z)+.13),(*way.at(z,s*e),way.h(z)+.13)]) for z in(a,b)]
+        if (big or w>=5 or r.random()<.55) and B-A>1: k=.62 if w<5 else .95; band(M,"線",way,A,B,s*(e-k),s*(e-k+.14),.012)
+    if e>=3.6 and B-A>8:                                                                  # 中央の線
+        q=A+3
+        while q+3<B-2: band(M,"線",way,q,q+3.2,-.07,.07,.012); q+=8
+    if L<3: return
+    for s in(-1,1):                                                                       # 側溝のふたの継ぎ目と、ます目の鉄ぶた
+        q=a+r.uniform(.3,2)
+        while q<b-.6: band(M,"鉄",way,q,q+.018,s*(e-.42),s*e,.0105); q+=2
+        q=a+r.uniform(2,9)
+        while q<b-1: band(M,"鉄",way,q,q+.55,s*(e-.38),s*(e-.05),.0118); q+=r.uniform(12,20)
+    if b-a>4:
+        for i in range(int((b-a)/16+r.random())):                                         # 掘り返した跡
+            q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),way,q,q+l,o,o+r.uniform(.6,1.3),.0052+.0003*(i%12))      # 重なっても黒く抜けないように、高さを変える
+        for _ in range(int((b-a)/26+r.random())):                                         # マンホール
+            q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); P=Lay(M,way,q,o); P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
+    g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
+    if big and b-a>14: walk(M,way,a,b,r,hi)
+    elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
+    for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
+        if way.ends[i] is None: continue
+        n,cross,stop_,sig=E[i]; q=b-.35 if i else a+.35
+        if n<2 or b-a<9: continue
+        zeb=w>=6 and cross>=6 or sig
+        if zeb:
+            o=-e+.55
+            while o+.45<e-.4: band(M,"線",way,min(q,q-t*2.6),max(q,q-t*2.6),o,o+.45,.0122); o+=.92
+            q-=t*3.4
+        if zeb or(stop_ and r.random()<.8):
+            band(M,"線",way,min(q,q-t*.4),max(q,q-t*.4),t*.12,t*(e-(1 if w>=5 else .5)),.0121)
+            if not zeb and b-a>13: tomare(M,way,q-t*.7,t*min(e*.5,e-1.15),t)
+        if stop_ and not zeb and r.random()<.6: stop(Way(M,way,q,t*(w/2-.12),t))
+        if sig: signal(Way(M,way,b-.4 if i else a+.4,t*(w/2-.35),t),min(4.2,e*.75))
+        if stop_ and not zeb and w<7 and r.random()<.2: s=r.choice((-1,1)); mirror(Way(M,way,b if i else a,s*(w/2+.12),1),-s)
+def corner(M,n,L):
+    """交差点の面と、角をまわる歩道"""
+    P=n["p"]; z=n["z"]
+    if not P: return
+    M.quad("道",[(x,y,z) for x,y in P]); [M.quad("側溝",[(*a,z-.35),(*b,z-.35),(*b,z),(*a,z)]) for a,b in zip(P,P[1:]+P[:1])]
+    if L<2: return
+    E=[(city.roads()[k],i) for k,i in n["e"]]; E=[t for t in E if t[0].kind!="段"]; m=len(E)
+    if m<2: return
+    def cut(r,i,o): """出ていく向きで見て、左へ o の点"""; return r.at(0 if i==0 else r.L,o if i==0 else -o)
+    import bisect
+    ix=lambda p: min(range(len(P)),key=lambda k:math.dist(P[k],p))
+    for k in range(m):
+        (r,i),(s,j)=E[k],E[(k+1)%m]
+        if r is s or not(r.walk and s.walk): continue
+        a0,a1=cut(r,i,r.w/2-r.walk),cut(r,i,r.w/2); b1,b0=cut(s,j,-s.w/2),cut(s,j,-s.w/2+s.walk); u,v=ix(a1),ix(b1); C=[]; q=u
+        while q!=v and len(C)<9: q=(q+1)%len(P); C.append(tuple(P[q])) if q!=v else None
+        ra,sa=r.ang(0 if i==0 else r.L)+(math.pi if i else 0),s.ang(0 if j==0 else s.L)+(math.pi if j else 0); d=math.sin(sa-ra); inner=[]
+        if abs(d)>.25: t=((b0[0]-a0[0])*math.sin(sa)-(b0[1]-a0[1])*math.cos(sa))/d; c=(a0[0]+math.cos(ra)*t,a0[1]+math.sin(ra)*t); inner=[c] if math.dist(c,a0)<9 and math.dist(c,b0)<9 else []
+        Q=[a1,*C,b1,b0,*inner,a0]; M.quad("歩道",[(*p,z+.13) for p in Q]); I=[b0,*inner,a0]; [M.quad("側溝",[(*p,z),(*q_,z),(*q_,z+.13),(*p,z+.13)]) for p,q_ in zip(I,I[1:])]
+def rail_guard(M,way,a,b,o,r):
+    """ガードレール。歩道の無い、少し広い道の片がわ"""
+    if b-a<6: return
+    m=r.choice(("看板_白","看板_白","柵")); K=stops(way,a,b,2)
+    for q in K: drum(Way(M,way,q,o),"柵",0,0,.055,.055,0,.78,8)
+    W=World(M); s=1 if o>0 else -1
+    for u,v in zip(K,K[1:]):
+        for z0,z1,k in((.42,.52,.05),(.52,.62,.085),(.62,.72,.05)): A,B=way.at(u,o-s*k),way.at(v,o-s*k); W.poly(m,[(*A,way.h(u)+z0),(*B,way.h(v)+z0),(*B,way.h(v)+z1),(*A,way.h(u)+z1)])
+def steps(M,way,L):
+    """階段の道。けあげ16cmほど、ところどころに踊り場、まん中か横に手すり"""
+    w=way.w/2; up=way.z[-1]>way.z[0]; H=.165; W=World(M); q=0.; T=[(0.,way.z[0])]; n=max(2,int(way.L/.12)); lv=way.z[0]
+    for i in range(1,n+1):
+        q=way.L*i/n; z=way.h(q)
+        if abs(z-lv)>=H and q-T[-1][0]>=.27: lv+=H if z>lv else -H; T.append((q,lv))
+    T.append((way.L,way.z[-1]))
+    for (a,z),(b,y) in zip(T,T[1:]):
+        t=z if b<way.L-.01 or abs(y-z)<.02 else y; A,B,C,D=way.at(a,-w),way.at(b,-w),way.at(b,w),way.at(a,w)
+        flat=b-a>3; h0,h1=(t,way.h(b)) if flat and abs(way.h(b)-t)>.1 else (t,t); M.quad("歩道",[(*A,h0),(*B,h1),(*C,h1),(*D,h0)]); lo,hi=min(h1,y),max(h1,y)
+        if hi-lo>.01 and b<way.L-.01: M.quad("側溝",[(*B,lo),(*C,lo),(*C,hi),(*B,hi)])
+        if L>=2:
+            for o in(-w,w): p,q_=way.at(a,o),way.at(b,o); k=min(way.h(a),way.h(b),h0,h1)-.5; M.quad("塀_ブロック",[(*p,k),(*q_,k),(*q_,h1),(*p,h0)])
+    if L<3: return
+    r=R("手すり",way.no); K=stops(way,.3,way.L-.3,1.8); O=(0,) if way.w>=3 else (r.choice((-1,1))*(w-.1),)
+    for o in O:
+        for q in K: drum(Way(M,way,q,o),"柵",0,0,.024,.024,-.15,.86,6)
+        for u,v in zip(K,K[1:]): [bar(W,"柵",(*way.at(u,o),way.h(u)+z),(*way.at(v,o),way.h(v)+z),.021,6) for z in(.86,.5)]
+def walk(M,way,a,b,r,hi=False):
+    """大通りの歩道。防護柵、街路樹、街灯"""
+    w,wk=way.w,way.walk
+    for s in(-1,1):
+        o=s*(w/2-wk+.32); q=a+3; n=0; tree=w>=14 and not hi; k=R("並木",way.name or way.no).randrange(3)
         while q<b-3:
-            if n%6==3 and ok(ax,p,q): T=Way(M,ax,p,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,R("並木",ax,round(p)).randrange(3))
-            elif n%6!=0 and q+2<b-3 and ok(ax,p,q) and ok(ax,p,q+2):
-                A,B=Way(M,ax,p,q,o),at(ax,p,q+2,o); W=World(M); drum(A,"柵",0,0,.03,.03,.13,.93,6)
-                for z in(.5,.88): bar(W,"柵",(A.x,A.y,G+z),(*B,G+z),.022,5)
-            if n%16==8 and ok(ax,p,q): T=Way(M,ax,p,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-S*1.7,7.3),.035); T.box("看板_白",-.12,.12,min(-S*1.5,-S*2.2),max(-S*1.5,-S*2.2),7.24,7.36)
+            if n%6==3 and tree: T=Way(M,way,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,k)
+            elif (n%6!=0 or not tree) and q+2<b-3:
+                A,B=Way(M,way,q,o),way.at(q+2,o); W=World(M); g,h=way.h(q),way.h(q+2); drum(A,"柵",0,0,.03,.03,.13,.93,6)
+                for z in(.5,.88): bar(W,"柵",(A.x,A.y,g+z),(*B,h+z),.022,5)
+            if n%16==8: T=Way(M,way,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-s*1.7,7.3),.035); T.box("看板_白",-.12,.12,min(-s*1.5,-s*2.2),max(-s*1.5,-s*2.2),7.24,7.36)
             q+=2; n+=1
 def stop(P):
     drum(P,"看板_白",0,0,.03,.03,0,2.75,6)
     for m,k,x in(("看板_白",.40,-.045),("看板_赤",.345,-.052)): P.poly(m,[(x,0,2.42-k*1.0),(x,-k,2.42+k*.72),(x,k,2.42+k*.72)][::-1])
 def mirror(P,s):
-    drum(P,"橙",0,0,.045,.045,0,2.9,8); n=16
-    for m,k,x in(("橙",.36,.07),("鏡",.31,.085)):
-        for g in(1,-1): P.poly(m,[(.12*g+x*g+.0,k*math.cos(6.2832*i/n)*1.0,2.55+k*math.sin(6.2832*i/n)) for i in range(n)][::g])
+    """カーブミラー。丸い鏡と、橙の裏とひさし。s は横へ少し向ける向き"""
+    drum(P,"橙",0,0,.045,.045,0,2.9,8); n=18; c,q=math.cos(.45*s),math.sin(.45*s); f=lambda x,y,z:(-x*c-y*q,-x*q*-1+y*c,2.55+z); O=[(math.cos(math.tau*i/n),math.sin(math.tau*i/n)) for i in range(n)]
+    for m,k,x,g in(("橙",.36,.05,1),("橙",.36,.07,-1),("鏡",.31,.078,1)): P.poly(m,[f(x,k*a,k*b) for a,b in O][::g]); g==1 and m=="鏡" and P.poly(m,[f(x,k*a,k*b) for a,b in O][::-1])
+    for (a,b),(d,e) in zip(O[1:n//2],O[2:n//2+1]): [P.poly("橙",[f(.06,.36*a,.36*b),f(.06,.36*d,.36*e),f(.22,.36*d,.36*e),f(.22,.36*a,.36*b)][::g]) for g in(1,-1)]
 def signal(P,a):
     drum(P,"鉄_灰",0,0,.1,.08,0,5.7,8); bar(P,"鉄_灰",(0,0,5.45),(0,-a,5.55),.045,6); x=-.1; P.box("鉄_灰",x-.1,x+.1,-a-.6,-a+.6,5.2,5.62,bottom=True)
     for i,m in enumerate(("信号_青","信号_黄","信号_赤")): P.poly(m,[(x-.11,-a+(.38-.38*i)+.15*math.cos(k*.6283),5.41+.15*math.sin(k*.6283)) for k in range(10)][::-1])
@@ -206,7 +249,8 @@ def drop(M,P,x,y,z,ps):
     b=P.p(x,y,z); near=sorted(ps,key=lambda q:(q[0]-b[0])**2+(q[1]-b[1])**2)[:1]
     for a in near:
         l=math.hypot(a[0]-b[0],a[1]-b[1])
-        if 1.5<l<30: wire(M,(a[0],a[1],G+7.3),b,l*.022,.009,6); wire(M,(a[0],a[1],G+6.1),(b[0]+.15,b[1],b[2]-.25),l*.028,.007,6)
+        if 1.5<l<30: wire(M,(a[0],a[1],a[2]+7.3),b,l*.022,.009,6); wire(M,(a[0],a[1],a[2]+6.1),(b[0]+.15,b[1],b[2]-.25),l*.028,.007,6)
 def leafy(P,x,y,h,r,n=1,kind=None):
     """木。形は ki.py。n は前の作り方のなごりで、いまは使わない"""
     import ki; ki.tree(P,x,y,h,r,kind)
+import hosou
