@@ -117,12 +117,14 @@ def fence(M,a,b,s,r):
                     if B>A: michi.bar(W,"柵",f(A if g>0 else 1-A,.1+1.37*c0),f(B if g>0 else 1-B,.1+1.37*d0),.0028,3)
 def bed(M,L,x):
     """砕石、枕木、レール。x はますの四角"""
-    out=[]
+    out=[]; W=city.rail(); s=eki()
     for t,a,b in tracks():
         for u,v in t.inside(*x):
             u,v=max(a,u),min(b,v)
             if t is city.rail(): out+=[(t,c,d) for c,d in clear(u,v,[(tunnel()[0]+14,tunnel()[1]-14)]) if d>c]
             elif v>u: out.append((t,u,v))
+    for u,v in W.inside(*x):                                                 # 2本の線の間も砕石
+        u,v=max(u,s-LOOP[1]+14),min(v,s+LOOP[1]-14); v>u and michi.band(M,"砕石",W,u,v,-1.0,1.0,.04,None,6)
     for t,a,b in out:
         gap=spans() if t is city.rail() else []
         for u,v in clear(a,b,gap):

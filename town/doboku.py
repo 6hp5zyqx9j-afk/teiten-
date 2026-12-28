@@ -110,8 +110,8 @@ def pear(P,r):
     for i in range(4):
         a=.785+1.5708*i+r.uniform(-.2,.2); b=(.9*math.cos(a),.9*math.sin(a),1.72); c=(2.0*math.cos(a+.1),2.0*math.sin(a+.1),H+.03); d=(3.7*math.cos(a+.05),3.7*math.sin(a+.05),H+.05); t((.05,.02,.72),b,.07,.052,6); t(b,c,.052,.04,6); t(c,d,.04,.018,5)
         for k in range(5): f=(k+1)/6; u=tuple(b[j]+(d[j]-b[j])*f for j in range(3)); [t(u,(u[0]+e*math.cos(a+g*1.57),u[1]+e*math.sin(a+g*1.57),H+r.uniform(.02,.22)),.014,.006,3) for g in(-1,1) for e in(r.uniform(.5,1.1),)]
-    for i in range(1500):
-        x,y=r.uniform(-s,s),r.uniform(-s,s); z=H+.04+abs(r.gauss(0,.11))+.1*(math.sin(x*3.1)*math.cos(y*2.7)>.2); m="葉_明" if r.random()<.3 else "葉" if r.random()<.8 else "葉_暗"; ki.leaf(P,m,(x,y,z),ki.unit((r.gauss(0,.35),r.gauss(0,.35),1)),r.uniform(.045,.075),r,.1)
+    for i in range(3300):
+        x,y=r.uniform(-s,s),r.uniform(-s,s); z=H+.04+abs(r.gauss(0,.11))+.1*(math.sin(x*3.1)*math.cos(y*2.7)>.2); m="葉_明" if r.random()<.3 else "葉" if r.random()<.8 else "葉_暗"; ki.leaf(P,m,(x,y,z),ki.unit((r.gauss(0,.35),r.gauss(0,.35),1)),r.uniform(.060,.105),r,.1)
     for i in range(70): x,y=r.uniform(-s,s),r.uniform(-s,s); q=.045; z=H-r.uniform(.12,.2); P.box(r.choice(("看板_白","壁_クリーム","壁_クリーム")),x-q,x+q,y-q*.8,y+q*.8,z-.07,z+.05,bottom=True)      # 紙の袋をかけた梨
     import michi
     for i in range(12): c=-s+PEAR*i/12; michi.bar(P,"電線",(c,-s,H),(c,s,H),.003,3); michi.bar(P,"電線",(-s,c,H),(s,c,H),.003,3)

@@ -65,7 +65,7 @@ def key(x,y): return math.floor(x/T),math.floor(y/T)
 @functools.lru_cache(None)
 def index():
     """ますごとの、道、交差点、敷地、電柱の列、点"""
-    I={}; X=chizu(); add=lambda k,t,v: I.setdefault(k,{}).setdefault(t,[]).append(v)
+    I={}; X=chizu(); add=lambda k,t,v: I.setdefault(tuple(max(-N,min(N-1,i)) for i in k),{}).setdefault(t,[]).append(v)
     for r in roads(): add(key(*r.at(r.L/2)),"道",r)
     for n in X["交差点"]: add(key(*n["c"]),"交差点",n)
     for l in X["敷地"]: p=l["p"]; add(key(*(l["r"][:2] if "r" in l else [sum(q[i] for q in p)/len(p) for i in(0,1)])),"敷地",l)
@@ -85,7 +85,7 @@ def place(name):
 def level(tx,ty):
     L=json.load(open(os.path.join(HERE,"tiles.json"))); return int(L.get(f"{tx}_{ty}",3))
 def special(tx,ty):
-    """手で作った場所。town/special/<tx>_<ty>.py の build(M,L)、自動の建物をやめる敷地 SKIP={"施設の名前",…}、見に行く向き VIEW"""
+    """手で作った場所。town/special/<tx>_<ty>.py の build(kit,put,ground)、自動の建物をやめる敷地 SKIP={"施設の名前",…}、見に行く向き VIEW"""
     f=os.path.join(HERE,"special",f"{tx}_{ty}.py"); return runpy.run_path(f,run_name="town") if os.path.exists(f) else None
 if __name__=="__main__":
     import sys
