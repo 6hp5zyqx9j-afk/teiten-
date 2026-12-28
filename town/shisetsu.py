@@ -42,8 +42,8 @@ def saw(P,m,x0,x1,y0,y1,h,r,L,step=7.):
         if L>=2:
             q=x0+1.6
             while q<x1: P.box("サッシ",q-.03,q+.03,a-.0,a+.05,h+.5,h+k-.15); q+=1.6
-def windows(P,x0,x1,y0,y1,z,h,step,L,side=True,m="窓"):
-    """四角い建物のまわりの窓"""
+def windows(P,x0,x1,y0,y1,z,h,step,L,side=True,m="窓_昼"):
+    """四角い建物のまわりの窓。窓_昼 は、夜に人がいない建物（学校、園、工場）の窓。見た目は同じで、夜の写真で灯らない"""
     if L<2: return
     for y,o in((y1,1),(y0,-1)):
         q=x0+.7

@@ -10,6 +10,7 @@ class Lay(kit.Put):
     """道に沿って、曲がりも坂もなぞって置く。x は q0 からの道のり、y は左への横"""
     def __init__(s,M,way,q0=0.,o0=0.): kit.Put.__init__(s,M,*way.at(q0,o0),way.ang(q0),way.h(q0)); s.way,s.q0,s.o0=way,q0,o0
     def p(s,x,y,z): return (*s.way.at(s.q0+x,s.o0+y),s.way.h(s.q0+x)+z)
+LAMPS=[]      # 街灯の場所（x,y,標高, 0=電柱の小さい灯 1=大通りの灯）。夜の写真と、散歩アプリの夜が使う
 def stops(way,a,b,step=12):
     """a〜b を、道の折れ目と step で切る"""
     k=[a]+[d for d in way.d if a+.05<d<b-.05]+[b]; out=[]
@@ -54,7 +55,7 @@ def pole(M,p):
     if r.random()<.6:                                                                     # 足もとの黄と黒
         for i in range(6): drum(P,"黄" if i%2 else "鉄",0,0,.172,.171,.35+i*.2,.55+i*.2,10,False)
     if r.random()<.5: P.box(r.choice(("看板_白","看板_緑","看板_青","看板_黄")),-.19,.19,s*-.2-.012,s*-.2+.012,1.9,2.9)    # 巻き看板
-    if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("看板_白",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29)       # 街灯
+    if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("街灯",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29,bottom=True); LAMPS.append((*P.p(0,s*-1.25,5.16),0))       # 街灯
     if r.random()<.7: bar(P,"鉄",(-.13,s*.05,0),(-.13,s*.05,6),.025)                          # 引き下げの管
 def ends(p): P=post(None,p); return [P.p(0,y,z) for z,Y in arms(p[5]) for y in Y]
 def poles(M,L):
@@ -187,7 +188,7 @@ def walk(M,way,a,b,r,hi=False):
             elif (n%6!=0 or not tree) and q+2<b-3:
                 A,B=Way(M,way,q,o),way.at(q+2,o); W=World(M); g,h=way.h(q),way.h(q+2); drum(A,"柵",0,0,.03,.03,.13,.93,6)
                 for z in(.5,.88): bar(W,"柵",(A.x,A.y,g+z),(*B,h+z),.022,5)
-            if n%16==8: T=Way(M,way,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-s*1.7,7.3),.035); T.box("看板_白",-.12,.12,min(-s*1.5,-s*2.2),max(-s*1.5,-s*2.2),7.24,7.36)
+            if n%16==8: T=Way(M,way,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-s*1.7,7.3),.035); T.box("街灯",-.12,.12,min(-s*1.5,-s*2.2),max(-s*1.5,-s*2.2),7.24,7.36,bottom=True); LAMPS.append((*T.p(0,-s*1.85,7.2),1))
             q+=2; n+=1
 def stop(P):
     drum(P,"看板_白",0,0,.03,.03,0,2.75,6)
