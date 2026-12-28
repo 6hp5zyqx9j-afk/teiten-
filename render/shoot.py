@@ -42,7 +42,7 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
-import town,fittings,events; town.fix(); fittings.fit(); events.build()
+import town,fittings,events,basho; town.fix(); fittings.fit(); events.build()
 # 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
 def add_parts():
     import glob
@@ -184,7 +184,7 @@ def setup(j,day=None):
     if "通過する電車・光" in D.collections: vis("通過する電車・光",train and L!="day")
     if train and L=="day":
         o=D.objects.get("線路側の空")
-        if o: o.data.energy*=.30   # 車体が近すぎて白く飛ぶ
+        if o: o.data.energy*=basho.at("電車の陰り")   # 車体が近すぎて白く飛ぶ
     for o in D.collections["通過する電車"].all_objects:
         if o.type=="LIGHT": o.hide_render=L=="day" or "通過する電車・光" in D.collections
     m=D.materials.get("車窓")   # 車内の明かり。昼は外の方が明るい
