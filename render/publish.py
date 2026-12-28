@@ -10,8 +10,8 @@ for d,names in need.items():
     if not got: print(d,"写真なし"); continue
     path=f"{d}-{rev}"; subprocess.run([sys.executable,os.path.join(here,"grade.py"),f"{raw}/{d}",os.path.join(dst,path)],check=True)
     before=I["days"].get(d,{}); old=before.get("path"); s=P["days"][d]; vis={n for n in got if SEE.get(f"{d}/{n}")}
-    if s.get("partial") and old and old!=path:   # 足りない分だけ撮った回: 前の写真に足す
-        for n in set(before["frames"])-got:
+    if old and old!=path:   # 前の写真に足す。足りない分だけ撮った回は全部、撮り直した回は、途中で止まった機械の分だけ
+        for n in set(before["frames"])-got if s.get("partial") else (set(before["frames"])&names)-got:
             if all(os.path.exists(os.path.join(dst,old,k,n+".jpg")) for k in "ws"):
                 for k in "ws": shutil.copy2(os.path.join(dst,old,k,n+".jpg"),os.path.join(dst,path,k,n+".jpg"))
                 got.add(n); (n in before["vis"] if "vis" in before else "_x_" in n) and vis.add(n)

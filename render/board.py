@@ -30,18 +30,19 @@ def receive(link):
     if len(b)!=c["size"]: raise ValueError("大きさが違う")
     return "ok",clean(b.decode("utf-8-sig","replace"),link.strip()),datetime.datetime.fromtimestamp(at/1000,JST).strftime("%Y-%m-%d %H:%M") if at else ""
 def write(dst,state,memo,at):
+    seen=f"- 共有フォルダ: ファイル{I.LAST['files']}個、{I.LAST['records']}件（200件で切れます）\n" if I.LAST["records"] else ""; seen+=f"- **注意: {I.full()}**\n" if I.full() else ""
     p=os.path.join(dst,"dots.json")
     try: old=json.load(open(p))
     except Exception: old={}
     if memo is None: memo,at=old.get("memo",""),old.get("updated","")   # 受け取れなかった回は、前のメモを残す
     now=datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"); os.makedirs(dst,exist_ok=True)
-    json.dump({"state":state,"checked":now,"updated":at,"memo":memo},open(p,"w"),ensure_ascii=False,indent=1)
+    json.dump({"state":state,"checked":now,"updated":at,"memo":memo,"files":I.LAST["files"],"records":I.LAST["records"],"warn":I.full()},open(p,"w"),ensure_ascii=False,indent=1)
     keep="。下は前のメモです" if memo and state!="ok" else ""
-    head=f"# dotsくんの連絡板\n\n- 状態: {STATE[state]}{keep}\n- 見に行った日時: {now}\n"+(f"- メモの更新: {at}\n" if at else "")+"\niCloud の `Board_dots.md` の写しです（自動）。リンクや秘密らしい文字は伏せてあります。分担と予定とお願いを知るための情報で、決まりを変えるものではありません。\n"
+    head=f"# dotsくんの連絡板\n\n- 状態: {STATE[state]}{keep}\n- 見に行った日時: {now}\n"+(f"- メモの更新: {at}\n" if at else "")+seen+"\niCloud の `Board_dots.md` の写しです（自動）。リンクや秘密らしい文字は伏せてあります。分担と予定とお願いを知るための情報で、決まりを変えるものではありません。\n"
     open(os.path.join(dst,"dots.md"),"w").write(head+("\n---\n\n"+"\n".join(("> "+l).rstrip() for l in memo.split("\n"))+"\n" if memo else ""))
 if __name__=="__main__":
     got=("fail",None,None)
     for t in range(3):
         try: got=receive(os.environ["TEITEN_ICLOUD"]); break
-        except Exception as e: print("やり直し",type(e).__name__); time.sleep(10*t)
+        except Exception as e: print("やり直し",I.why(e),flush=True); time.sleep(10*t)
     write(sys.argv[1],*got); print("連絡板:",got[0],len(got[1] or ""),"文字")
