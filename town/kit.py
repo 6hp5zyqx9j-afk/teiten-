@@ -59,7 +59,9 @@ def house(P,w,d,r,L):
     if L>=3:
         ie.wall(P,x0,x1,y0,y1,n,ri); ie.door(P,x0+.55,x0+1.45,y1+.04,ri)
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); t=.45 if wa=="生垣" else .12; g=x0+.2
-        P.box(wa,-w/2,g,d/2-t,d/2,0,h); P.box(wa,min(w/2,g+2),w/2,d/2-t,d/2,0,h); [michi.hedge(P,u,v,d/2-t,d/2,h,r) for u,v in((-w/2,g),(min(w/2,g+2),w/2)) if wa=="生垣"]; P.box(wa,-w/2,-w/2+t,-d/2,d/2,0,h); G2=min(w/2,g+2); ie.gate(P,wa,g+.28,G2-.28,d/2,h,ri) if G2-g>1.6 and g-.0>-w/2 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,h,ri) for u,v in((-w/2,g),(G2,w/2))]
+        G2=min(w/2,g+2)
+        for n_,q in enumerate(((-w/2,g,d/2-t,d/2),(G2,w/2,d/2-t,d/2),(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0)))): ki.hedge(P,*q,h,n_) if wa=="生垣" else P.box(wa,*q,0,h)
+        ie.gate(P,wa,g+.28,G2-.28,d/2,h,ri) if G2-g>1.6 and g-.0>-w/2 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,h,ri) for u,v in((-w/2,g),(G2,w/2))]
         if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r,.7)
         if w-a>3.4: car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-2.6,r)
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2,random.Random(r.random()))
@@ -128,4 +130,4 @@ def lot(M,l,L,ps=()):
         elif z=="商店街": e=block(P,w,d,r,L,max(2,min(7,top,round(h/3.05*r.uniform(1,2.1)))),q<.75) if q<.82 else house(P,w,d,r,L)
         else: block(P,w,d,r,L,max(3,min(top+omote.rnd(P,"高さ").choice((-1,0,0,1)),round(h/3.05*r.uniform(.7,1.7)))),True)
     if e and L>=3 and ps: michi.drop(M,P,*e,ps)
-import michi,omote,parts,akichi,ura,ie      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi,ura,ie,ki      # michi も kit を使うので、最後に読む
