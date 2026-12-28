@@ -35,7 +35,7 @@ def glass(m,panes,pull,fold):
     if not s.ok: return 0
     g=s.g; z0=min(a[2] for a,b in panes); z1=max(b[2] for a,b in panes); mid=(panes[0][0][1]+panes[-1][1][1])/2
     e=1.
-    for a,b in panes: ey=g.m("MINIMUM",s.sub(s.y,a[1]),s.sub(b[1],s.y)); e=ey if e==1. else g.m("MAXIMUM",e,ey)       # 横のふちまでの近さ（ガラスの外は負）
+    for a,b in panes: ey=g.m("MINIMUM",s.sub(s.y,a[1]),s.sub(b[1],s.y)); e=ey if e==1. else g.m("MAXIMUM",e,ey)       # 横のふちまでの近さ（ガラスの外では負）
     foot=s.sub(s.z,z0); head=s.sub(z1,s.z); e=g.m("MINIMUM",e,g.m("MINIMUM",foot,head)); wob=s.M(s.sub(s.mid,.5),.03)
     s.mul(g.ramp(s.big,.34,.68,.1,.75),(.80,.86,.80)); s.mul(g.ramp(s.y,mid-.02,mid+.02,.0,.35),(.86,.92,.90))              # 向こうの暗がりのむらと、2枚の色のちがい
     s.mul(.45,(1.,.95,.84))                                                                                            # 全体の黄ばみ
