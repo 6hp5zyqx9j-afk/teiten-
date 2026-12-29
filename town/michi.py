@@ -302,9 +302,10 @@ def shopfront(P,x0,x1,y,d,r,shop):
         m=r.choice(("看板_赤","看板_緑","看板_青","壁_茶")); P.poly(m,[(x0+.3,y+.05,2.60),(x1-.3,y+.05,2.60),(x1-.3,y+1.05,2.24),(x0+.3,y+1.05,2.24)][::-1]); P.front(m,x0+.3,x1-.3,2.06,2.24,y+1.05)
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
-    if r.random()<.6: pots(P,x0+2.1,min(x1-.3,x0+2.1+r.uniform(.6,3)),y+.24,r)
-    if r.random()<.45: u=(min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
-    P.box("変圧器",x0+.1,x0+.34,y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),x0+1.6,x0+1.95,y,y+.16,1.15,1.42)
+    g=getattr(P,"gx",x0+1.0); a,b=(g+1.1,x1-.3) if x1-g>=g-x0 else (x0+.3,g-1.0); e=r.uniform(.6,3)                      # 玄関の横の、広い方
+    if r.random()<.6 and b-a>.5: pots(P,a,min(b,a+e),y+.24,r)
+    if r.random()<.45 and b-a>1.4: u=(min(b-.7,a+r.uniform(.8,2.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
+    P.box("変圧器",*((x0+.1,x0+.34) if g-x0>1 else (x1-.34,x1-.1)),y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),g+.6,g+.95,y,y+.16,1.15,1.42)
 def drop(M,P,x,y,z,ps):
     """いちばん近い電柱から建物へ引く線"""
     b=P.p(x,y,z); near=sorted(ps,key=lambda q:(q[0]-b[0])**2+(q[1]-b[1])**2)[:1]

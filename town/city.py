@@ -5,7 +5,15 @@ import math,random,json,os,gzip,runpy,functools
 HERE=os.path.dirname(os.path.abspath(__file__)); T=250; N=8; G=0.0                       # ますは -8〜7。高さは標高そのもの
 def R(*k): return random.Random("梨野"+"/".join(map(str,k)))
 @functools.lru_cache(None)
-def chizu(): return json.load(gzip.open(os.path.join(HERE,"chizu.json.gz"),"rt",encoding="utf8"))
+def nashi():
+    """門の前に道が無い家の直し（keikaku/setudo.py が作る）。「左右」は間取りの左右を入れかえ、「空き地」は家を建てない（道に2m以上つかない土地には、本物の街でも家が建たない）"""
+    f=os.path.join(HERE,"keikaku","setudo.json"); return json.load(open(f,encoding="utf8")) if os.path.exists(f) else {}
+@functools.lru_cache(None)
+def chizu():
+    C=json.load(gzip.open(os.path.join(HERE,"chizu.json.gz"),"rt",encoding="utf8")); N=nashi()
+    for l in C["敷地"]:
+        if N.get(l["s"])=="空き地" and l["use"]=="家": l["use"]="空き地"
+    return C
 @functools.lru_cache(None)
 def _z():
     import numpy as np; d=np.load(os.path.join(HERE,"takasa.npz")); return d["z"],float(d["o"][0]),float(d["o"][1])

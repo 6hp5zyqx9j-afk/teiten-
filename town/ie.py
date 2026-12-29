@@ -2,6 +2,7 @@
    形は kit.house が決め、ここは近くで見る所だけを足す。乱数は家ごとに別なので、足しても家の形は変わらない"""
 import math
 from michi import bar,drum
+import kit
 L3=lambda a,b,t: tuple(a[i]+(b[i]-a[i])*t for i in range(3))
 def slope(P,m,A,B,b,a,kind,back=False):
     """屋根の1面。A→B が軒先、a→b が棟の側（同じ点でもよい）。瓦は段と筋、スレートは段だけ、金属は筋だけ"""
@@ -46,9 +47,44 @@ def roof(P,shape,m,x0,x1,y0,y1,z,h,r,e=.45):
     front=[l for l in L if abs(l[0][0]-l[1][0])>1] or L                                  # たてどい。軒から壁へ曲がって、地面まで
     for A,B in front:
         for p in((A,B) if front is L else (A,)):
-            sx=1 if p[0]>cx else -1; sy=1 if p[1]>cy else -1; w=((x1 if sx>0 else x0)-sx*.12,(y1 if sy>0 else y0)+sy*.06); g=(w[0],p[1]+sy*.075) if front is not L else (p[0]+sx*.075,w[1]); bar(P,D,(*g,ze-.06),(*g,ze-.2),.032,5); bar(P,D,(*g,ze-.2),(*w,ze-.5),.032,5); bar(P,D,(*w,ze-.5),(*w,.08),.032,5)
-            for k in(1.0,2.6,4.2): (P.box(D,w[0]-.045,w[0]+.045,min(w[1],w[1]-sy*.06),max(w[1],w[1]+sy*.04),k,k+.025) if k<ze-.6 else 0)
+            sx=1 if p[0]>cx else -1; sy=1 if p[1]>cy else -1; w=((x1 if sx>0 else x0)-sx*.12,(y1 if sy>0 else y0)+sy*.06); g=(w[0],p[1]+sy*.075) if front is not L else (p[0]+sx*.075,w[1]); bar(P,D,(*g,ze-.06),(*g,ze-.2),.032,5); bar(P,D,(*g,ze-.2),(*w,ze-.5),.032,5); lo=P.low(*w) if getattr(P,"low",0) else .08; bar(P,D,(*w,ze-.5),(*w,lo),.032,5); lo>1 and bar(P,D,(*w,lo),(w[0]+(sx*.3 if front is not L or P.low(w[0]+sx*.2,w[1])>1 else 0),w[1]+sy*.3,lo-.1),.032,5)
+            for k in(1.0,2.6,4.2): (k<lo) or (P.box(D,w[0]-.045,w[0]+.045,min(w[1],w[1]-sy*.06),max(w[1],w[1]+sy*.04),k,k+.025) if k<ze-.6 else 0)
     if r.random()<.55: antenna(P,cx+r.uniform(-1,1)*(1 if long else 0),cy+(0 if long else r.uniform(-1,1)),t+.02,r)
+def geya(P,m,wl,R1,R2,z,k,r,L,e=.45):
+    """2階より広い1階の、下の屋根。2階の壁から外へ下がる。2方にある時は、角で合わせる"""
+    ex={"L":R2[0]-R1[0],"R":R1[1]-R2[1],"B":R2[2]-R1[2],"F":R1[3]-R2[3]}; ex={a:b for a,b in ex.items() if b>.05}; kind="瓦" if r.random()<.75 and getattr(P,"era",1985)<1995 else "スレート"; T=.13; Fc=r.choice(("鼻_白","鼻_茶","鼻_茶"))
+    for fc,d in ex.items():
+        lr=fc in "LR"; s=1 if fc in "RF" else -1; at=dict(L=R1[0],R=R1[1],B=R1[2],F=R1[3])[fc]; u0,u1=(R1[2],R1[3]) if lr else (R1[0],R1[1]); lo,hi=("B","F") if lr else ("L","R"); f=lambda dist,u,dz=0.: ((at-s*dist,u) if lr else (u,at-s*dist))+(z+k*dist+dz,)
+        a0,b0=(u0-e,u0+d) if lo in ex else (u0-.28,u0-.28); a1,b1=(u1+e,u1-d) if hi in ex else (u1+.28,u1+.28); A,B,b,a=f(-e,a0),f(-e,a1),f(d,b1),f(d,b0); cw=(B[0]-A[0])*(a[1]-A[1])-(B[1]-A[1])*(a[0]-A[0])
+        if cw<0: A,B,a,b=B,A,b,a
+        dn=lambda p,t:(p[0],p[1],p[2]-t); P.poly(m,[A,B,b,a]); P.poly("軒裏",[dn(q,T) for q in(A,a,b,B)])
+        P.poly(Fc,[dn(A,T+.02),dn(B,T+.02),dn(B,-.03),dn(A,-.03)])
+        for p,q in((A,a),(B,b)): P.poly(Fc,[dn(p,T+.02),dn(q,T+.02),dn(q,-.03),dn(p,-.03)]); P.poly(Fc,[dn(p,T+.02),dn(p,-.03),dn(q,-.03),dn(q,T+.02)])
+        for end,u,o in((lo,u0,-1),(hi,u1,1)):                                 # 平らな端の、三角の壁
+            if end in ex: continue
+            q=[f(0,u),f(d,u),(*f(d,u)[:2],z)]; P.poly(wl,q); P.poly(wl,q[::-1])
+        if L>=3:
+            slope(P,m,A,B,b,a,kind); W=math.dist(A,B); x,y=(B[0]-A[0])/W,(B[1]-A[1])/W; o=(y,-x); g=lambda q,v,h:(A[0]+x*q+o[0]*v,A[1]+y*q+o[1]*v,A[2]+h); D=r.choice(("雨どい","サッシ","鼻_茶")); bar(P,D,g(0,.075,-.055),g(W,.075,-.055),.05,6); q=.5
+            while q<W: P.poly(D,[g(q-.012,.014,-.12),g(q+.012,.014,-.12),g(q+.012,.115,-.105),g(q-.012,.115,-.105)]); q+=.9
+            bar(P,"サッシ",(*f(d-.03,b0 if lo in ex else u0)[:2],z+k*d+.03),(*f(d-.03,b1 if hi in ex else u1)[:2],z+k*d+.03),.03,4)
+    if len(ex)>1:                                                              # 角の棟
+        X=(R1[0]-e,R2[0]) if "L" in ex else (R1[1]+e,R2[1]); Y=(R1[2]-e,R2[2]) if "B" in ex else (R1[3]+e,R2[3]); d=min(ex.values()); bar(P,m,(X[0],Y[0],z-k*e+.03),(X[1],Y[1],z+k*d+.03),.08,5)
+def mado(Q,o,R,L,r):
+    """間取りから出た窓1つ。Q は madori.Men（+y が外）"""
+    a,b,z,t,k=o["u0"],o["u1"],o["z0"],o["z1"],o["k"]; lim=(R[0],R[1]) if o["face"] in "FB" else (R[2],R[3])
+    if k in("玄関","勝手口"):
+        Q.front("玄関戸",a,b,z,t,.04,1)
+        if k=="勝手口" and L>=2:
+            [Q.box("サッシ",u-.05,u,0,.08,z-.03,t+.05,bottom=True) for u in(a,b+.05)]; Q.box("サッシ",a,b,0,.08,t,t+.05,bottom=True); Q.box("壁_灰",a-.25,b+.25,0,.62,t+.18,t+.24,bottom=True); Q.box("側溝",a-.1,b+.1,0,.55,0,.24); L>=3 and bar(Q,"車_銀",(b-.1,.09,z+.95),(b-.1,.09,z+1.1),.016,5)
+        return
+    if k in("すり","細窓"):
+        g="すりガラス" if k=="すり" else "窓"; Q.front("サッシ",a-.05,b+.05,z-.05,t+.05,.025,1); Q.front(g,a,b,z,t,.05,1)
+        if L>=3:
+            W=lambda m,P_: Q.poly(m,[(u,v,h) for u,h,v in P_]); ring(W,a,b,z,t,.10); b-a>.5 and Q.front("サッシ",(a+b)/2-.018,(a+b)/2+.018,z,t,.06,1)
+            if z<3 and k=="すり" and r.random()<.75: grid(W,a,b,z,t,.15,max(3,round((b-a)/.12)))
+        return
+    kit.glass(Q,a,b,z,t,0,1,L,r,b-a>1.3,lim)
+    if k=="掃き出し" and z<1 and L>=3 and r.random()<.7: Q.box("側溝",a+.1,b-.1,.12,.52,0,.24)                    # 庭へ下りる石
 def antenna(P,x,y,z,r):
     """屋根のテレビのアンテナ。少し傾いている"""
     a=.7+r.uniform(-.06,.06); H=r.uniform(1.5,2.3); k=r.uniform(-.06,.06); c,s=math.cos(a),math.sin(a); top=(x+k,y,z+H); bar(P,"鉄_灰",(x,y,z),top,.018,4)
@@ -110,7 +146,7 @@ def door(P,x0,x1,y,r,e=9):
     """玄関。枠、細い硝子、取っ手、段、郵便受けの上の灯り。e は道までのあき。せまければ段を短くして、道へ出ないようにする"""
     f=lambda m,a,b,c,d,k: P.box(m,a,b,y,y+k,c,d,bottom=True); [f("サッシ",a,a+.05,.42,2.55,.09) for a in(x0-.05,x1)]; f("サッシ",x0,x1,2.5,2.55,.09)
     q=x0+r.uniform(.15,.55); P.front("すりガラス",q,q+.16,.95,2.3,y+.046); bar(P,"車_銀",(x1-.12,y+.10,1.15),(x1-.12,y+.10,1.6),.014,5)
-    t=min(1.05,max(.45,e-.29)); P.box("側溝",x0-.35,x1+.45,y,y+t,0,.30); P.box("側溝",x0-.2,x1+.3,y+t,y+t+.31,0,max(.03,(.30-getattr(P,"hr",0))/2) if e<1.5 else .15); P.box("灯",x1+.22,x1+.36,y,y+.10,2.05,2.25,bottom=True)
+    t=min(1.05,max(.45,e-.80)); P.box("側溝",x0-.35,x1+.45,y,y+t,0,.30); P.box("側溝",x0-.2,x1+.3,y+t,y+t+.31,0,max(.03,(.30-getattr(P,"hr",0))/2) if e<1.5 else .15); P.box("灯",x1+.22,x1+.36,y,y+.10,2.05,2.25,bottom=True)
 def gate(P,wa,x0,x1,y,h,r):
     """門柱と、低い鉄の門。塀の上の笠木は wall で"""
     m="壁_灰" if wa=="生垣" else wa; g=x0-.28,x1+.28; H=max(1.25,h+.12)
@@ -134,6 +170,8 @@ def masu(P,wl,x0,x1,y0,y1,w,d,r):
     else: return
     a,b,c,e=Q
     if b-a<1.4 or e-c<1.4: return
+    D=getattr(P,"D",None); fc,u,v=("B",a,b) if e==y0 else ("R",c,e)
+    if D and any(o["f"]==0 and o["face"]==fc and o["u0"]<v+.1 and o["u1"]>u-.1 for o in D["mado"]): return        # 窓や勝手口はふさがない
     if hut: [bar(P,"木" if i%2 else "鉄_灰",(x,y,0),(x,y,top(x,y)),.04,4) for i,(x,y) in enumerate(((a+.08,c+.08),(b-.08,c+.08)) if e==y0 else ((b-.08,c+.08),(b-.08,e-.08)))]
     else:
         C=[(a,c),(b,c),(b,e),(a,e)]
@@ -147,7 +185,7 @@ def tsuchi(P,x0,x1,y0,y1,w,d,cut,r):
     E=getattr(P,"era",1985); q=r.random(); m=("土","土","砕石") if E<1975 else ("土","砕石","地面") if E<2000 else ("砕石","砕石","芝生","地面"); A,B,C_,D=-w/2+.13,w/2-.05,-d/2+.05,d/2-.16; F=[]
     for a,b,c,e in((A,x0-.05,C_,y1),(x1+.05,B,C_,y1),(x0-.05,x1+.05,C_,y0-.05)): F.append((r.choice(m),a,b,c,e))      # 両わきと裏
     k=r.choice(m); X=[(A,B)]
-    for a,b,_ in list(cut)+[(x0+.15,x0+2.25,0)]: X=[(u,v) for p,s in X for u,v in((p,min(s,a-.05)),(max(p,b+.05),s)) if v-u>.3]
+    for a,b,_ in list(cut)+[(getattr(P,'gx',x0+1)-.85,getattr(P,'gx',x0+1)+1.25,0)]: X=[(u,v) for p,s in X for u,v in((p,min(s,a-.05)),(max(p,b+.05),s)) if v-u>.3]
     F+=[(k,a,b,y1+.05,D) for a,b in X]
     for n,(g,a,b,c,e) in enumerate(F):
         if g=="地面" or b-a<.35 or e-c<.35: continue
@@ -169,7 +207,7 @@ def wall(P,x0,x1,y0,y1,n,r):
     for z,t,k,m in(((.45,.05,.05,"サッシ"),) + (((3.22,.13,.028,r.choice(("鼻_茶","鼻_白"))),) if n>1 and r.random()<.55 else ())): P.box(m,x0-k,x1+k,y0-k,y1+k,z,z+t,bottom=True)
 def niwa(P,x0,x1,y0,y1,w,d,n,r):
     """家の足もと。門から玄関までの踏み石、横と裏の物（物置、ガスのボンベ、水栓、物干し）、妻の換気口、表札"""
-    e=d/2-getattr(P,"fumi",0); u=x0+1.0; k=r.random()
+    e=d/2-getattr(P,"fumi",0); u=getattr(P,'gx',x0+1.0); k=r.random()
     if e-y1>1.5:                                                                          # 門から玄関まで
         if k<.5: P.box("歩道",u-.55,u+.55,y1+1.3,e-.02,-.04,.035)
         else: z=y1+1.62; m=r.choice(("側溝","段石")); [P.box(m,u-.27+.1*(i%2),u+.23+.1*(i%2),z+.62*i-.2,z+.62*i+.22,-.03,.04) for i in range(int((e-z-.1)/.62)+1)]
@@ -183,8 +221,10 @@ def niwa(P,x0,x1,y0,y1,w,d,n,r):
         a,b=x0+.6,min(x1-.4,x0+3.4); v=y0-.95; [bar(P,"車_銀",(q,v,0),(q,v,1.95),.02,6) for q in(a,b)]; [bar(P,"車_銀",(q,v-.3,1.8),(q,v+.3,1.8),.014,4) for q in(a,b)]; hang(P,a-.2,b+.2,v-.26,1.84,r) if r.random()<.6 else bar(P,"車_銀",(a-.2,v-.26,1.84),(b+.2,v-.26,1.84),.014,5)
     for y,o in((y1,1),(y0,-1)):                                                           # 床下の換気口
         x=x0+2.4
-        while x<x1-.6: P.front("鉄",x,x+.36,.17,.33,y+.034*o,o); [P.front("基礎",x+.09*i-.008,x+.09*i+.008,.17,.33,y+.038*o,o) for i in range(1,4)]; x+=1.82
-    P.box(r.choice(("墓石","木","看板_白")),x0+1.62,x0+1.86,y1,y1+.03,1.62,1.74)                 # 表札
+        while x<x1-.6:
+            if o>0 and abs(x+.18-getattr(P,'gx',x0+1))<1.1: x+=1.82; continue
+            P.front("鉄",x,x+.36,.17,.33,y+.034*o,o); [P.front("基礎",x+.09*i-.008,x+.09*i+.008,.17,.33,y+.038*o,o) for i in range(1,4)]; x+=1.82
+    P.box(r.choice(("墓石","木","看板_白")),u0_:=getattr(P,'gx',x0+1)+.62,u0_+.24,y1,y1+.03,1.62,1.74)                 # 表札
 def tsuma(P,m,x0,x1,y0,y1,z,h,r):
     """切妻の三角の壁。換気の格子と、梁の先"""
     q=r.choice(("サッシ","鼻_茶")); w=.26; c=z+h*.42; long=x1-x0>=y1-y0
