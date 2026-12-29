@@ -165,6 +165,7 @@ if __name__=="__main__":
     X["点"]=[]
     for k,i,f,sd,name in s.pts:
         e=s.edges[i]; j=max(1,min(len(e.q)-1,int(f*len(e.q)))); c=e.q[j]+e.nrm[j]*sd*(e.w/2); v=e.q[j]-e.q[j-1]; X["点"].append([k,round(-c[0],2),round(-c[1],2),round(float(e.z[j]),2),round(math.atan2(-v[1],-v[0]),3),sd,name])
+    X["送電線"]=[[[round(-e,2),round(-n,2),round(float(l.z if l and l.use=="鉄塔" else C.at(G,np.array([e]),np.array([n]))[0]),2)] for e,n,l in O] for O in s.souden]
     X["施設"]=[[k[0],k[1],-k[2],-k[3],k[7]] for k in S.SITES]+[[k[0],k[1],-k[2],-k[3],""] for k in S.KOMONO]
     j=json.dumps(X,ensure_ascii=False,separators=(",",":")); f=os.path.join(HERE,"..","chizu.json.gz"); gzip.GzipFile(f,"wb",mtime=0).write(j.encode()); np.savez_compressed(os.path.join(HERE,"..","takasa.npz"),z=np.round(G[::-1,::-1]*50).astype(np.int16),o=np.array([-C.A[-1],C.STEP]))
     print("書き出し",round(len(j)/1e6,1),"MB →",round(os.path.getsize(f)/1e6,2),"MB",round(os.path.getsize(os.path.join(HERE,"..","takasa.npz"))/1e6,2),"MB  電柱",sum(map(len,X["電柱"])),round(time.time()-t0,1))
