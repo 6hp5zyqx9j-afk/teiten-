@@ -1,5 +1,5 @@
 """敷地の使い道、階数、建った年、高さ。高い建物は、広い道に面した所だけ（日本の決まり: 前の道が12mより細いと、建てられる床の広さが道幅で決まる）"""
-import numpy as np,math,random,shapely
+import numpy as np,math,random,shapely,json,os
 from shapely.geometry import Point,LineString
 from scipy.spatial import cKDTree
 import sekkei as S,chikei as C
@@ -83,9 +83,27 @@ def assign(s):
         if l.w<6 or l.use not in("店","沿道店","家","ビル","駐車場") or not 130<area[i]<1500 or l.name or l.m[5] in("田",): continue
         if all(math.hypot(P[i][0]-x,P[i][1]-y)>470 for x,y in pts): pts.append(tuple(P[i])); l.use,l.fl,l.name,l.state,l.year="コンビニ",1,"コンビニ","",2005
     print("コンビニ",len(pts))
+    s.souden=[]
+    for PL in S.SOUDEN:                                                   # 送電の鉄塔
+        g=LineString(PL); n=max(1,round(g.length/230)); O=[]
+        for j in range(n+1):
+            q=g.interpolate(j/n,normalized=True); best=None
+            for i in T.query([q.x,q.y],k=160)[1] if abs(q.x)<1985 else ():
+                l=L[i]; c=(l.use in("駐車場","空き地","資材置き場","畑","田","梨園","農家","倉庫","家","町工場")) and l.rect and not l.name and min(l.rect[3:])>8.5 and not(l.poly.area>600 and l.use in("倉庫","家","町工場","農家"))
+                if not c: continue
+                k=math.hypot(l.rect[0]-q.x,l.rect[1]-q.y)+{"家":38,"倉庫":45,"町工場":38,"農家":25}.get(l.use,0)
+                if best is None or k<best[0]: best=(k,i)
+            if best and best[0]<105:
+                l=L[best[1]]; big=l.poly.area>600
+                if not big: l.use="鉄塔"; l.name="鉄塔"; l.state=""; l.fl=1; l.year=1969; O.append((l.rect[0],l.rect[1],l))
+                else: v=np.array([-math.sin(l.rect[2]),math.cos(l.rect[2])]); O.append((l.rect[0]-v[0]*(l.rect[4]/2-5),l.rect[1]-v[1]*(l.rect[4]/2-5),l))
+            elif abs(q.x)>=1985 or j in(0,n): O.append((q.x,q.y,None))
+        s.souden.append(O)
+    print("鉄塔",[[(round(e),round(m),l and l.use) for e,m,l in O] for O in s.souden])
     kai(L)
     return s
 BIG={"学校","公園","工場","大型店","処理場","病院","配水場","墓地","梨園","畑","田","寺","神社","池"}
+DZ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"soroe.json")))       # 門の所の高さを石段に合わせる直し（soroe.py が作る）
 def kai(L):
     """敷地の高さ。坂の横の家は、土地の高さに合わせて、道より上げたり下げたりする（段は saka.py）。平らな所の家も、水はけのために少しずつちがう高さに盛ってある。店やビルは、道と同じ高さ"""
     for l in L:
@@ -94,15 +112,15 @@ def kai(L):
         zf,g=l.z; k=g-zf; r=rnd("高さ",l.seed)
         if l.use in BIG: k=max(-.8,min(.8,k*.62)); k=k if abs(k)>.16 else .05
         elif l.use=="家" and l.rect and min(l.rect[3:])>=5.5:
-            d=l.rect[4]; hi=max(.17 if d>=7.5 else .06,min(2.7,((d-7.5)/.27+1)*.175)); k*=.85
+            d=l.rect[4]; hi=max(.17 if d>=7.9 else .06,min(2.7,((d-7.95)/.27+1)*.175)); k*=.85
             if l.state=="旗竿": hi=min(hi,.7)
             q=r.random(); b=.05 if q<.42 else r.uniform(.09,.19) if q<.74 else r.uniform(.3,.55); b=b if l.m[5] not in("区画整理","丘の町","小開発") else min(b,.19) if q<.9 else r.uniform(.4,.8)
-            b=min(b,.06) if d<7.5 else b; k=max(k,b) if k>-.35 else k; k=max(-min(1.7,hi),min(hi,k))
+            b=min(b,.06) if d<7.9 else b; k=max(k,b) if k>-.35 else k; k=max(-min(1.7,hi),min(hi,k))
         elif l.use in("家","アパート","駐車場","空き地","農家"): k=max(-.2,min(.2,k*.62)); k=k if abs(k)>.12 else .05
         elif l.use=="すき間": k=max(-.4,min(.9,k*.62)); k=k if abs(k)>.16 else .05
         elif l.use in("梨くんのアパート","地下道"): k=.05
         else: k=max(-.05,min(.15,k*.4)); k=k if abs(k)>.09 else .05
-        l.z=round(zf+k,3)
+        l.z=round(zf+k+(DZ.get(l.seed,0) if l.use=="家" else 0),3)
 def points(s):
     """停留所とごみ置き場。[(種類, 道の番号, 道のりの位置, 右左, 名前)]"""
     out=[]; seen=[]

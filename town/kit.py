@@ -92,6 +92,7 @@ def house(P,w,d,r,L):
         if ake: V=[]; ie.monchu(P if not dz else saka.Shift(P,dz,dy),g+.02,d/2,qs)
         for n_,q in enumerate([(u,v,d/2-t,d/2) for u,v in V]+[(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0))][:yoko]): u=hf if q[1]-q[0]>t+.01 or q[2]>0 else h; ki.hedge(P,*q,u,n_) if wa=="生垣" else P.box(wa,*q,0,u)
         ie.gate(saka.Shift(P,dz,dy) if dz else P,wa,g+.28,G2-.28,d/2,h,ri) if not ake and G2-g>1.6 and g>-w/2-.01 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,hf,ri) for u,v in V]
+        ie.tsuchi(P,x0,x1,y0,y1,w,d,[(*q[:2],q[2]) for q in k_["ana"]]+([(*c["x"],c["y"]-c["dep"])] if c else []) if k_ else [(x1,w/2,d/2-5)] if w-a_>3.4 else [],omote.rnd(P,"庭の土"))
         if n<3 and E<1988: P.masu=ie.masu(P,wl,x0,x1,y0,y1,w,d,omote.rnd(P,"建て増し"))
         if k_: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
         if r.random()<.45: q=(r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5); e=r.uniform(2,4.2); tree(P,*q,e,r,.7) if not k_ or not any(u-.5<q[0]<v+.5 and q[1]>y_-.5 for u,v,y_ in k_["ana"]+[(*k_["g"],d/2-k_["mae"])]) else 0

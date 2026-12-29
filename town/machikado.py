@@ -85,6 +85,8 @@ def shisetsu_at(P,x,y,a=0): import shisetsu; return shisetsu.at(P,x,y,a)
 def kado(P,l,w,d,L):
     """道に面したすき間へ、2つ3つ"""
     if L>=3 and min(w,d)>=2.4 and w*d>=16 and l["s"]!="-660.183": oku(P,l,w,d,random.Random("すき間の奥/"+l["s"]))
+    import tsuji
+    if l["s"] in tsuji.old(): tsuji.michishirube(P,l,w,d,L); return
     if L<3 or w<6 or d<2.2: return
     r=random.Random("町かど/"+l["s"]); n=1 if w<9 else 2 if w<18 else 3; bag=list(THING); x=-w/2+.6; room=(w-1.2)/n
     for i in range(n):
