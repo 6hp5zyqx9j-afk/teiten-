@@ -172,7 +172,7 @@ def setup(j,day=None):
     for n in PROPS: vis(n,n in show)
     for n in ALLPROP: vis(n,n in j.get("props",()))   # メモで足された小物
     vis("TV_ON",bool(tv)); prog.hide_render=prog.hide_viewport=True
-    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day"); [h(L!="day") for h in HEADS]; machi.night(L!="day",j.get("minute"))
+    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day"); [h(L!="day") for h in HEADS]; machi.night(L!="day",j.get("minute")); machi.sky(show)
     vis("LIGHTS_BATH_201",bool(j.get("bath"))); BATHDOOR and BATHDOOR(bool(j.get("bath")))
     bg.inputs[1].default_value={"day":.38,"lit":.015,"glow":.03,"dark":.004}[L]
     daylight.reset()
