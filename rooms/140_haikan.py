@@ -1,4 +1,4 @@
-"""外廊下の竪樋（排水管）、電気メーターの箱、壁の配管、給湯器とガスメーターに、雨ざらしの年月を足す。竪樋は、日の当たる側の白ちゃけと黄ばみ、帯の下へたれたさび水と黒い筋、数か所の塗りはがれ、足もとのはね。メーターの箱は、ひさしの下の黒い筋、ビスのさび、はがした札の跡。細い管は、亜鉛の白さびのむらと、支えと床ぎわの赤さび。形と名前は変えず、材質に掛ける。同じ材質を使うほかの物を汚さないよう、ここだけの写しにする"""
+"""外廊下の竪樋（排水管）、電気メーターの箱、壁の配管、給湯器とガスメーターに、雨ざらしの年月を足す。竪樋は、日の当たる側の白ちゃけと黄ばみ、帯の下へたれたさび水と黒い筋、数か所の塗りはがれ、足もとのはね。メーターの箱は、ひさしの下の黒い筋、ビスのさび、はがした札の跡。上の太い管には、土ぼこり。形と名前は変えず、材質に掛ける。同じ材質を使うほかの物を汚さないよう、ここだけの写しにする"""
 import bpy,os,runpy
 V=runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)),"120_beranda.py")); W,box=V["W"],V["box"]      # 汚れを重ねる道具は、ベランダの改良と同じ物を使う
 PRE="外廊下｜"
@@ -35,7 +35,7 @@ def case(m,lo,hi,screws,body):
     if not s.ok: return 0
     g=s.g; M=s.M; wob=s.sub(s.mid,.5); foot=s.sub(s.z,lo[2]); fall=s.sub(hi[2],s.z); side=g.m("GREATER_THAN",g.m("ABSOLUTE",s.nx),.5); u=s.add(M(side,s.y),M(s.sub(1.,side),s.x)); k=1. if body else .7
     ex=g.m("MINIMUM",s.sub(s.x,lo[0]),s.sub(hi[0],s.x)); edge=g.m("MINIMUM",ex,g.m("MINIMUM",foot,fall))
-    s.mul(g.ramp(s.big,.30,.64,.35,1.),(.90,.83,.67)); s.mul(M(g.ramp(s.add(edge,M(wob,.045)),.050,.004),.75*k),(.50,.44,.34))     # 黄ばみと、ふちの黒ずみ
+    s.mul(g.ramp(s.big,.30,.64,.35,1.),(.89,.84,.72)); s.mul(M(g.ramp(s.add(edge,M(wob,.045)),.050,.004),.75*k),(.49,.45,.37))     # 黄ばみと、ふちの黒ずみ
     run=g.noise(g.vec(M(u,24),side,M(s.z,3.)),1,4,.35); wide=g.noise(g.vec(M(u,11),side,2.),1,2)
     s.mul(M(s.wall,g.ramp(run,.46,.68),g.ramp(wide,.40,.60,.1,1.),g.ramp(fall,.32,.01,.15,1.),.75*k),(.50,.46,.39))                 # 上のふちから流れた筋
     s.mix(M(s.up,g.ramp(s.add(s.big,M(wob,.6)),.30,.62,.35,.80)),(.27,.245,.20)); s.rough(M(s.up,.9),.9)                         # ひさしの上の土ぼこり
@@ -47,18 +47,11 @@ def case(m,lo,hi,screws,body):
         s.mix(M(face,g.ramp(q,.0015,-.0005),g.ramp(s.add(s.mid,M(s.fine,.4)),.56,.68,.15,.85)),(.56,.54,.49)); s.mul(M(face,g.ramp(g.m("ABSOLUTE",q),.0035,.0005),.7),(.45,.38,.28))   # はがした札の、残った紙と糊
     near=M(g.m("MAXIMUM",g.ramp(foot,.045,.004),M(g.ramp(edge,.016,.002),.8)),g.ramp(g.noise(s.P,9.,2,.3),.50,.62)); q=s.add(s.add(M(s.mid,.6),M(s.fine,.4)),M(near,.22))
     s.mul(M(near,g.ramp(q,.55,.66),.9),(.76,.50,.30)); s.mix(M(near,g.ramp(q,.645,.680),.95*k),(.150,.062,.028)); s.rough(M(near,g.ramp(q,.645,.68)),.9); return s.end()
-def tube(m,lo,hi,zinc):
-    """細い管。zinc は亜鉛びきの地肌。被覆の管は、ほこりと日焼けだけ"""
+def cover(m):
+    """被覆の管。ほこりと日焼けだけ。メーターの下の細い管（配管、管支持）は、モデルにもうさびがあるので触らない"""
     s=W(m)
     if not s.ok: return 0
-    g=s.g; M=s.M; wob=s.sub(s.mid,.5); n=g.noise(g.vec(M(s.x,30),M(s.y,30),M(s.z,9)),1,4,.4)
-    if zinc:
-        s.mix(M(g.ramp(n,.40,.60),.55),(.245,.247,.240)); s.mix(M(g.ramp(s.mid,.44,.66),.45),(.165,.165,.158)); s.rough(g.ramp(n,.36,.60,.5,1.),.72)
-        t=s.b.inputs["Metallic"]
-        if not t.is_linked: t.default_value=min(t.default_value,.35)                                         # 白さびの粉で、光らなくなった亜鉛
-        rust=g.m("MAXIMUM",g.ramp(s.add(s.sub(s.z,max(lo[2],0.)),M(wob,.20)),.20,.02),g.ramp(s.add(g.m("ABSOLUTE",s.sub(s.z,hi[2])),M(wob,.10)),.10,.01)); s.mix(M(rust,g.ramp(n,.38,.56),.85),(.165,.070,.034))
-    else: s.mix(M(g.ramp(s.add(s.big,M(wob,.7)),.34,.64),.45),(.20,.185,.155)); s.rough(.8,.8)
-    s.mix(M(s.up,.5),(.24,.215,.175)); return s.end()
+    g=s.g; s.mix(s.M(g.ramp(s.add(s.big,s.M(s.sub(s.mid,.5),.7)),.34,.64),.45),(.20,.185,.155)); s.rough(.8,.8); s.mix(s.M(s.up,.5),(.24,.215,.175)); return s.end()
 def improve():
     bpy.context.view_layer.update(); L=[]
     for o in bpy.data.objects:
@@ -80,6 +73,5 @@ def improve():
     put("帯",bands,ring)
     put("箱",pick("メーター箱"),lambda m,a,b: case(m,a,b,[((q[1][0]+q[2][0])/2,(q[1][2]+q[2][2])/2) for q in screws if inside(q,a,b)],True),("象牙",))
     put("機器",pick("~屋外給湯器","~給湯器｜屋外筐体","~屋外のガスメータ"),lambda m,a,b: case(m,a,b,[],False),("亜鉛引板",))
-    put("管",pick("配管","~管支持"),lambda m,a,b: tube(m,a,b,True),("アルミ",))
-    put("被覆",pick("~電力量計から分電盤","~給湯器のガス口","~給湯器の給水入口"),lambda m: tube(m,(0,0,0),(0,0,9),False))
+    put("被覆",pick("~電力量計から分電盤","~給湯器のガス口","~給湯器の給水入口"),cover)
     return f"{n}、帯 {len(bands)}、ビス {len(screws)}、材質 {len(made)}"
