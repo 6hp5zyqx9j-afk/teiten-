@@ -25,6 +25,7 @@
 配置は2段です。**ふだんの回で直すのは部品だけ**。配置を変えるときは、必ず `keikaku/` から作り直します。
 - `keikaku/sekkei.py` 手で決める物は、ここだけ（川と崖の線、街道、線路、駅、施設と「なぜそこか」、町の型、池）。`keikaku/tsukuru.sh` で、`chizu.json.gz`（道、敷地、擁壁、電柱、用途）と `takasa.npz`（標高）ができる。約2分。`pip install shapely scipy contourpy` が要る。流れは `chikei.py` 地形 → `ami.py` 道の網 → `kumi.py` 交差点と高さ → `shikichi.py` 敷地 → `tsukai.py` 用途と階数 → `kakidasu.py` 書き出し
 - 坂の家の門の高さは、石段の3、6、10段（45、90、150cm）にそろえてある。直しの表は `keikaku/soroe.json`。地形や道を変えたら、`tsukuru.sh` を通した後に `keikaku/soroe.py --new` を走らせ、`tsukai.py` と `kakidasu.py` をもう一度通す
+- **同じ形の新しい家の並び:** `tsukai.narabi` が、はばと奥行の近い、となり合う3〜5軒を選び、敷地に同じ印 `g` を付ける。家の形の乱数は `kit.tane(l)` から取る（`R(l["s"])` ではない）。塀と庭の中は家ごとにちがう
 - **送電線**は (2230, 770) から来て (-2230, -365) へ抜ける
 - `chizu.json.gz` と `takasa.npz` は、手で書き換えない
 - `city.py` 上の2つを読む所。`ground(x,y)` 標高、`roads()` `rail()` `river()` `brook()` 道や線路のすじ、`lots(tx,ty)` 敷地、`place(名前)` 施設の場所。`python town/city.py 0_-2` で、そのますに何があるか出る

@@ -38,6 +38,7 @@ def hip(P,m,x0,x1,y0,y1,z,h,e=.45):
 def glass(P,x0,x1,z0,z1,y,out,L,ri,box=True,lim=(0,0)):
     """家の窓。近くでは、枠と雨戸も付ける"""
     window(P,x0,x1,z0,z1,y,out,L); ie.frame(P,x0,x1,z0,z1,y,out,ri,box and x1-x0>1,lim) if L>=3 else 0
+def tane(l): return R(l.get("g") or l["s"])                              # 家の形の乱数。同じ会社が同じ年に建てた並びの家（g）は、同じ形になる
 def age(P,wl,rf):
     """建った年ごとの、壁と屋根。古い家は板と土の壁に瓦、新しい家は白や灰の壁"""
     y=getattr(P,"era",1985); q=omote.rnd(P,"時代")
@@ -80,6 +81,7 @@ def house(P,w,d,r,L):
     if L>=3:
         fumi=k_["dep"] if k_ and k_.get("mono") and not k_["hata"] else 0; P.fumi=fumi
         ie.wall(P,x0,x1,y0,y1,n,ri); P.hr=k_["h"] if k_ and not k_.get("mono") else 0; ie.door(P,x0+.55,x0+1.45,y1+.04,ri,d/2-fumi-y1+(.12 if not fumi else -.1))
+        if getattr(P,"g",None): r=omote.rnd(P,"庭先")                                  # 並びの家も、塀の中の暮らしは家ごとにちがう
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); E=getattr(P,"era",1985); qs=omote.rnd(P,"囲い"); u=qs.random(); ake=E>=2000 and u<.62 and not(k_ and k_.get("mono")=="下り" and k_["h"]<-.5)      # 平成の終わりからは、表に塀の無い家が多い
         if E<1972 and u<.42: wa=qs.choice(("板壁","板壁","鉄板_灰","石垣"))                      # 古い家の板塀、トタン塀、大谷石
         elif E>=1990 and wa=="塀_ブロック" and u<.75: h=.62

@@ -149,7 +149,7 @@ if __name__=="__main__":
     def lot(l,w=None):
         d={"p":rd(-ring(l.poly)[:-1]),"z":l.z,"use":l.use,"k":l.m[5],"m":l.m[0],"s":l.seed,"e":no[id(E[0])] if l.edge is None else no[id(s.edges[l.edge])],"w":l.w}
         if l.rect: x,y,a,ww,dd=l.rect; d["r"]=[round(-x,2),round(-y,2),round(a,4),round(ww,2),round(dd,2)]
-        for k,v in(("fl",l.fl),("y",l.year),("st",l.state),("name",l.name)):
+        for k,v in(("fl",l.fl),("y",l.year),("st",l.state),("g",getattr(l,"g",None)),("name",l.name)):
             if v: d[k]=v
         if w: d["h"]=[rd(-np.array(q[:4])).__add__(rd(q[4:6]))+[q[6]] for q in w]
         return d

@@ -74,7 +74,7 @@ def bus(P,x,y,a=0.):
     share.put(P,"バス",make,x,y,0,a)
 # ---- 毎日の暮らしの建物
 def ie_(P,l,w,d,r,L):
-    P.dz=0; P.l=l; P.saka=saka.foot(l); e=kit.house(P,min(w,17),d,r,L)
+    P.dz=0; P.l=l; P.g=l.get("g"); P.saka=saka.foot(l); e=kit.house(P,min(w,17),d,kit.tane(l) if P.g else r,L)
     if L>=3 and l.get("st")=="空き家": akichi.weeds(P,-w/2+.4,w/2-.4,-d/2+.3,d/2-.3,int(w*d*.35),R("荒れ",l["s"]),1)
     return e
 def nouka(P,l,w,d,r,L):

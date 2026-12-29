@@ -33,9 +33,9 @@ def _make(l):
     if max(abs(v) for v in zs)>.21: f["mae"]=run(hm)[1]+1.47
     if d<7.9 and max(abs(v) for v in zs)>.1:                                # 奥行の浅い敷地は、道とのちがいのいちばん小さい所に玄関を置く
         f["gap"]=0; C=[]
-        for q in(0,.25,.5,.75,1): f["q"]=q; u=kit.plan(f,w,d,R(l["s"]))[0]+1.2; C.append((abs(z-road(l,P,u,d/2)-.05),q))
+        for q in(0,.25,.5,.75,1): f["q"]=q; u=kit.plan(f,w,d,kit.tane(l))[0]+1.2; C.append((abs(z-road(l,P,u,d/2)-.05),q))
         f["q"]=min(C)[1]; f["mae"]=0 if min(C)[0]<.2 else f["mae"]
-    x0,x1,y0,y1=kit.plan(f,w,d,R(l["s"])); g=(x0+.48,x0+1.92); yf=front(Q,sum(g)/2,0) or d/2; yf=min(yf,d/2+4); h=z-road(l,P,sum(g)/2,yf); n,dep=run(h); f.update(g=g,yf=yf,h=h,n=n,dep=dep)
+    x0,x1,y0,y1=kit.plan(f,w,d,kit.tane(l)); g=(x0+.48,x0+1.92); yf=front(Q,sum(g)/2,0) or d/2; yf=min(yf,d/2+4); h=z-road(l,P,sum(g)/2,yf); n,dep=run(h); f.update(g=g,yf=yf,h=h,n=n,dep=dep)
     if abs(h)>.21: f["mono"]="段" if h>0 else "下り"
     if h>.21: f["ana"].append((*g,yf-dep))
     L,Rr=x0+w/2,w/2-x1; s=1 if Rr>=L else -1; gap=max(L,Rr)                  # 車は、あいている方の横
