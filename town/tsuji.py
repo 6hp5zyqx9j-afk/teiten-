@@ -25,7 +25,7 @@ def michishirube(P,l,w,d,L):
 def futa(M,w,L):
     """ふたをした水路の道。まん中にコンクリートのふたが並び、両はしに車止め。広い道に出る所に、低い橋の親柱"""
     from michi import band,drum,Way
-    h=min(.8,w.w/2-.35); band(M,"歩道",w,0,w.L,-h,h,.013); r=R("ふた",w.no); q=r.uniform(.1,.5)
+    h=min(.8,w.w/2-.35); band(M,"歩道",w,0,w.L,-h,h,.013); r=R("ふた",w.id); q=r.uniform(.1,.5)
     if L>=3:
         while q<w.L: band(M,"鉄",w,q,q+.028,-h,h,.0146); q+=.6
     for i in(0,1):
@@ -42,7 +42,7 @@ def hikikomi(M,w,L):
     for o in(-.53,.53): band(M,"レール",w,0,w.L,o-.032,o+.032,.014); band(M,"鉄",w,0,w.L,o+.035*(1 if o<0 else -1),o+.085*(1 if o<0 else -1),.0135)
     for s in(-1,1): band(M,"砕石",w,0,w.L,s*(w.w/2-.45),s*w.w/2,.011)
     if L<3: return
-    r=R("引き込み線",w.no); q=1.
+    r=R("引き込み線",w.id); q=1.
     while q<w.L-1:
         for s in(-1,1): r.random()<.55 and kusa.tuft(Way(M,w,q,s*(w.w/2-r.uniform(.05,.4))),0,0,r,r.choice((.7,1,1.4)))
         q+=r.uniform(.5,1.1)
@@ -83,7 +83,7 @@ def build(M,tx,ty,L):
         if w.name.endswith("ふた道"): futa(M,w,L)
         if w.name=="引き込み線の道": hikikomi(M,w,L)
         if L<3 or w.kind!="道" or w.walk or not 4<=w.w<=6.5 or w.L<18: continue
-        r=R("飛び出し",w.no)
+        r=R("飛び出し",w.id)
         for i in(0,1):
             if w.ends[i] is not None and r.random()<.045: s=r.choice((-1,1)); tobidashi(Way(M,w,2.6 if i==0 else w.L-2.6,s*(w.w/2-.16),1 if i==0 else -1),r) if False else tobidashi(kit.Put(M,*w.at(2.6 if i==0 else w.L-2.6,s*(w.w/2-.2)),w.ang(0 if i==0 else w.L)+(-1.571 if i==0 else 1.571),w.h(2.6 if i==0 else w.L-2.6)),r)
     if L>=3:

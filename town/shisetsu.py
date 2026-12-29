@@ -1,6 +1,6 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
-import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou
+import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku
 from city import R
 C={"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
 SIDING={"浴室タイル":.108,"板壁":.18,"鉄板_灰":.34,"鉄板_青":.34,"鉄板_緑":.34}
@@ -74,7 +74,7 @@ def bus(P,x,y,a=0.):
     share.put(P,"バス",make,x,y,0,a)
 # ---- 毎日の暮らしの建物
 def ie_(P,l,w,d,r,L):
-    P.dz=0; P.l=l; P.saka=saka.foot(l); e=kit.house(P,min(w,17),d,r,L)
+    P.dz=0; P.l=l; P.g=l.get("g"); P.saka=saka.foot(l); e=kit.house(P,min(w,17),d,kit.tane(l) if P.g else r,L)
     if L>=3 and l.get("st")=="空き家": akichi.weeds(P,-w/2+.4,w/2-.4,-d/2+.3,d/2-.3,int(w*d*.35),R("荒れ",l["s"]),1)
     return e
 def nouka(P,l,w,d,r,L):
@@ -450,7 +450,8 @@ def lot(M,l,L,ps=()):
     if u in("公園","池"): return kouen(M,l,L) if u=="公園" else None
     if u=="墓地": return reien(M,l,L)
     if u=="田": doboku.pad(M,l,L,"草地") if L<2 else [doboku.retain(M,(q[0],q[1]),(q[2],q[3]),q[4],q[5],l["z"],l["z"],"草地" if False else "側溝") for q in l.get("h",[])]; return doboku.paddy(M,l,L)
-    P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" else "土"); e=None
+    P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" or sankaku.fit(l) else "土"); e=None
+    if u=="すき間" and (K:=sankaku.fit(l)): return sankaku.make(M,l,L,K)
     if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); u=="すき間" and machikado.kado(P,l,w,d,L); return
     fl=l.get("fl",2)
     if l["s"]==MINKA and parts.has("TOWN_民家"):                                                    # dotsくんの手作りの平屋（中まで歩ける）。奥の3mは庭

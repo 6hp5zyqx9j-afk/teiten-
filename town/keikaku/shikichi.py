@@ -7,7 +7,7 @@ import sekkei as S,chikei as C,ami,kumi
 from ami import polys,segs,machi,rnd
 GREEN={"新田","田","梨畑の町"}
 class Lot:
-    __slots__=("poly","z","rect","use","fl","year","seed","m","edge","name","state","w")
+    __slots__=("poly","z","rect","use","fl","year","seed","m","edge","name","state","w","g")
 class Shikichi:
     def __init__(s,K):
         s.K=K; s.A=K.A; s.lots=[]; s.green=[]
@@ -95,7 +95,7 @@ class Shikichi:
         if not best: return None
         _,x,y,w,d=best; o=x*u+y*v; return (float(o[0]),float(o[1]),a,float(w)-.04,float(d)-.04)
     def add(s,p,F,M,r,use=None,name=None):
-        wide=max(s.edges[j].w for j,*_ in F); G=[q for q in F if q[1]>3.5] or F; j,t,a,L=max(G,key=lambda q:min(q[1],12)*(1+.5*(s.edges[q[0]].w>=wide-.1)*(q[1]>5))); q=s.rect(p,a,L,t<3.4 and p.area>80); l=Lot(); l.state=""; l.poly=p; l.edge=j; l.rect=q; l.m=M; l.use=use; l.name=name; l.fl=0; l.w=s.edges[j].w; l.seed=f"{p.centroid.x:.0f}.{p.centroid.y:.0f}"; l.state=""; l.year=0; l.z=None
+        wide=max(s.edges[j].w for j,*_ in F); G=[q for q in F if q[1]>3.5] or F; j,t,a,L=max(G,key=lambda q:min(q[1],12)*(1+.5*(s.edges[q[0]].w>=wide-.1)*(q[1]>5))); q=s.rect(p,a,L,t<3.4 and p.area>80); l=Lot(); l.state=""; l.poly=p; l.edge=j; l.rect=q; l.m=M; l.use=use; l.name=name; l.fl=0; l.w=s.edges[j].w; l.seed=f"{p.centroid.x:.0f}.{p.centroid.y:.0f}"; l.state=""; l.year=0; l.g=None; l.z=None
         if q is None or min(q[3],q[4])<3.2 or t<2: l.use=l.use or "すき間"
         s.lots.append(l); return l
     def one(s,i):
