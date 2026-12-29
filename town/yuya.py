@@ -18,7 +18,7 @@ def wall(P,ax,at,a,b,z0,z1,holes,A,B,t=.06):
 def sash(P,ax,at,a,b,z0,z1,m="すりガラス",n=2,fr="木"):
     """はめ殺しか、閉じた窓"""
     B=lambda u,v,s,e,k=.03: P.box(fr,*((u,v,at-k,at+k) if ax=="y" else (at-k,at+k,u,v)),s,e,bottom=True); [B(a,b,s,s+.05) for s in(z0,z1-.05)]; [B(u-.025,u+.025,z0,z1) for u in[a+.025+(b-a-.05)*i/n for i in range(n+1)]]
-    for g in(1,-1): (P.front if ax=="y" else P.side)(m,a,b,z0,z1,at+.004*g,g)
+    for g in((1,) if m=="硝子" else (1,-1)): (P.front if ax=="y" else P.side)(m,a,b,z0,z1,at+.004*g,g)
 def cloth(P,x0,x1,y,z,h,m,ch,ink,r,n=3,ax="y"):
     """のれん。ax="y" は表向き"""
     p=(lambda u,k,zz:(u,y+k,zz)); bar(P,"木",p(x0-.1,0,z+.02),p(x1+.1,0,z+.02),.015,5)
