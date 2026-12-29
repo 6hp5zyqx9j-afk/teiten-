@@ -1,10 +1,11 @@
 """家の足もとと、道との高さの差。坂の横の家は、道より高い敷地なら石段と掘りこみの車庫、低い敷地なら下りの段を付ける。
    foot(l) が、道の高さと敷地の高さ（l["z"]）から、切りこみの場所を決める。敷地の地面と擁壁は doboku.pad が切りこみの所をあけ、段と車庫は ashi が作る。
    けあげは 17.5cm まで、踏みづらは 27cm。敷地の座標は kit.Put と同じ（+y が道の側、z=0 が敷地の地面）"""
-import math,functools,city,kit
+import math,functools,city,kit,parts
 from city import R
-KE,FU,TAME=.175,.27,.25                                                     # けあげ、踏みづら、道から1段目まで
-def run(h): n=max(1,math.ceil(abs(h)/KE-.02)); return n,TAME+(n-1)*FU        # 段の数と、段がのびる長さ
+KE,FU,TAME=.175,.27,.70                                                     # けあげ、踏みづら、道から1段目までの踊り場
+SOROE=(.45,.90,1.50)                                                       # 門の所の高さをそろえる値（けあげ15cmで3、6、10段。dotsくんの石段と合う）
+def run(h): n=next((k for k,v in((3,.45),(6,.90),(10,1.50)) if abs(abs(h)-v)<.012),0) or max(1,math.ceil(abs(h)/KE-.02)); return n,TAME+(n-1)*FU        # 段の数と、段がのびる長さ
 def local(l,p): x,y,a,*_=l["r"]; c,s=math.cos(a),math.sin(a); return (p[0]-x)*c+(p[1]-y)*s,(p[1]-y)*c-(p[0]-x)*s
 def front(Q,x,y0):
     """敷地の形 Q の中を、x の所で道の方へ進んで、ふちに当たる y"""
@@ -30,7 +31,7 @@ def _make(l):
     zs=[z-road(l,P,u,d/2) for u in(-w/2+.8,0,w/2-.8)]; hm=max(zs,key=abs); up=zs[1]>0
     if max(abs(v) for v in zs)>.3: f["gap"]=2.95 if w>=9.3 and r.random()<.78 else 0
     if max(abs(v) for v in zs)>.21: f["mae"]=run(hm)[1]+1.47
-    if d<7.5 and max(abs(v) for v in zs)>.1:                                # 奥行の浅い敷地は、道とのちがいのいちばん小さい所に玄関を置く
+    if d<7.9 and max(abs(v) for v in zs)>.1:                                # 奥行の浅い敷地は、道とのちがいのいちばん小さい所に玄関を置く
         f["gap"]=0; C=[]
         for q in(0,.25,.5,.75,1): f["q"]=q; u=kit.plan(f,w,d,R(l["s"]))[0]+1.2; C.append((abs(z-road(l,P,u,d/2)-.05),q))
         f["q"]=min(C)[1]; f["mae"]=0 if min(C)[0]<.2 else f["mae"]
@@ -106,11 +107,13 @@ def ashi(P,l,f,L,r):
     """段と車庫を作る。P は敷地の座標"""
     import michi; h=f["h"]; m=R("擁壁",l["s"]).choice(("擁壁","擁壁","間知")); g0,g1=f["g"]; yf=f["yf"]; q=r.random(); st="段石" if l.get("y",1990)<1986 else "側溝"
     if f.get("mono")=="段":
-        n,dep=f["n"],f["dep"]; k=h/n; y0=yf-dep; P.poly("側溝",[(g0,yf-TAME,-h+.004),(g1,yf-TAME,-h+.004),(g1,yf+.03,-h+.004),(g0,yf+.03,-h+.004)])
-        for i in range(n):
+        n,dep=f["n"],f["dep"]; k=h/n; y0=yf-dep; T=f"TOWN_坂の玄関階段_{n:02d}段_"+("新品" if l.get("y",1990)>=2010 else "色あせ" if l.get("y",1990)>=1988 else "錆"); own=L>=3 and abs(k-.15)<.004 and parts.has(T)
+        if own: parts.on(Shift(P,-h),T,(g0+g1)/2,yf-.02)
+        P.poly("側溝",[(g0,yf-TAME,-h+.004),(g1,yf-TAME,-h+.004),(g1,yf+.03,-h+.004),(g0,yf+.03,-h+.004)])
+        for i in range(0 if own else n):
             a=yf-TAME-i*FU; z=-h+k*(i+1); b=a-FU if i<n-1 else a-.32; P.poly("蹴上" if L>=3 else st,[(g1,a,z-k),(g0,a,z-k),(g0,a,z-.035),(g1,a,z-.035)]); P.poly(st,[(g1,a+.02,z-.035),(g0,a+.02,z-.035),(g0,a+.02,z),(g1,a+.02,z)]); P.poly(st,[(g0,b,z),(g1,b,z),(g1,a+.02,z),(g0,a+.02,z)])
         for x,o in((g0,-1),(g1,1)): P.box(m,*sorted((x,x+o*.13)),y0-.3,yf-.005,-h-.12,.07)      # 両わきの壁
-        if h>.75 and L>=2: rail(P,g1-.09,[(yf-TAME-.05,-h),(y0+.02,0),(y0-.45,0)])
+        if h>.75 and L>=2 and not own: rail(P,g1-.09,[(yf-TAME-.05,-h),(y0+.02,0),(y0-.45,0)])
     elif f.get("mono")=="下り":
         H=-h; n,dep=f["n"],f["dep"]; k=H/n; P.box(st,g0,g1,yf-TAME-.1,yf-.004,-.1,H)
         for i in range(n-1): a=yf-TAME-.1-i*FU; P.box(st,g0,g1,a-FU,a,-.1,H-k*(i+1))

@@ -134,6 +134,20 @@ def masu(P,wl,x0,x1,y0,y1,w,d,r):
         u=(a+b)/2; e==y0 and (P.front("サッシ",u-.52,u+.52,1.15,1.95,c-.012,-1),P.front("すりガラス",u-.46,u+.46,1.2,1.9,c-.02,-1)); e!=y0 and (P.side("サッシ",(c+e)/2-.52,(c+e)/2+.52,1.15,1.95,b+.012,1),P.side("すりガラス",(c+e)/2-.46,(c+e)/2+.46,1.2,1.9,b+.02,1))
     k=.16; F=[(a-k,c-k),(b+k,c-k),(b+k,e),(a-k,e)] if e==y0 else [(a,c-k),(b+k,c-k),(b+k,e+k),(a,e+k)]; F=[(x,y,top(x,y)+.03) for x,y in F]; P.poly(rf,F); P.poly("軒裏",F[::-1]); G=[(x,y,z+.05) for x,y,z in F]; P.poly(rf,G); [P.poly("鼻_茶",[p,q,t_,s]) for p,q,s,t_ in zip(F,F[1:]+F[:1],G,G[1:]+G[:1])]
     return True
+def tsuchi(P,x0,x1,y0,y1,w,d,cut,r):
+    """庭の地面。古い家は土、新しい家は砂利と芝とコンクリートを張り分ける。cut は、段や車の所の (x0,x1,奥の y)"""
+    import kusa
+    E=getattr(P,"era",1985); q=r.random(); m=("土","土","砕石") if E<1975 else ("土","砕石","地面") if E<2000 else ("砕石","砕石","芝生","地面"); A,B,C_,D=-w/2+.13,w/2-.05,-d/2+.05,d/2-.16; F=[]
+    for a,b,c,e in((A,x0-.05,C_,y1),(x1+.05,B,C_,y1),(x0-.05,x1+.05,C_,y0-.05)): F.append((r.choice(m),a,b,c,e))      # 両わきと裏
+    k=r.choice(m); X=[(A,B)]
+    for a,b,_ in list(cut)+[(x0+.15,x0+2.25,0)]: X=[(u,v) for p,s in X for u,v in((p,min(s,a-.05)),(max(p,b+.05),s)) if v-u>.3]
+    F+=[(k,a,b,y1+.05,D) for a,b in X]
+    for n,(g,a,b,c,e) in enumerate(F):
+        if g=="地面" or b-a<.35 or e-c<.35: continue
+        for u,v in((a,b),):
+            H=[(p,s,t) for p,s,t in cut if p<v and s>u and t<e]                                      # 車の切りこみにかかる所は、手前で止める
+            e2=min([e]+[t-.18 for _,_,t in H]); e2-c>.35 and P.poly(g,[(u,c,-.003+.0006*n),(v,c,-.003+.0006*n),(v,e2,-.003+.0006*n),(u,e2,-.003+.0006*n)])
+        if g=="土" and r.random()<.6: [kusa.tuft(P,r.uniform(a,b),r.uniform(c,min(e,e2)),r,r.choice((.5,.8,1))) for _ in range(int((b-a)*(e2-c)*.5)) if e2>c]
 def cap(P,wa,a,b,y0,y1,h,r):
     """ブロック塀の笠木と、ところどころの透かし"""
     if wa=="生垣" or b-a<.3: return
