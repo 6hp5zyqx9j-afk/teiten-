@@ -123,7 +123,7 @@ def spans(e):
         f=E[int(i)]; m=f.strip.intersection(e.strip).centroid
         if m.is_empty: continue
         q=l.project(m); zt=np.interp(q,np.r_[0,np.cumsum(np.hypot(*np.diff(e.q,axis=0).T))],e.z); zf=edge_z(int(i),np.array([[m.x,m.y]]))[0]
-        if zt-zf>3.6: O.append(("道",f.strip.buffer(1.2,cap_style="flat")))
+        if zt-zf>3.6: Q=[l.project(Point(p)) for p in ring(f.strip.buffer(.9,cap_style="flat").intersection(e.strip.buffer(.4)))]; out.append([round(min(Q)-.6,1),round(max(Q)+.6,1),"道"])      # ななめに交わるので、道の幅ぜんぶで測る
     for k,g in O:
         for c in ami.segs(l.intersection(g)): a,b=sorted((l.project(Point(c.coords[0])),l.project(Point(c.coords[-1])))); out.append([round(a,1),round(b,1),k])
     return sorted(out)
