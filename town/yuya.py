@@ -14,7 +14,7 @@ def wall(P,ax,at,a,b,z0,z1,holes,A,B,t=.06):
             if on((u+v)/2,(s+e)/2): continue
             q=[g(u,t,s),g(v,t,s),g(v,t,e),g(u,t,e)]; w=[g(u,-t,s),g(v,-t,s),g(v,-t,e),g(u,-t,e)]; P.poly(A,q[::-1] if ax=="y" else q); P.poly(B,w if ax=="y" else w[::-1])
     for u,v,s,e in(h[:4] for h in holes):
-        for p,q in(((u,s),(v,s)),((v,s),(v,e)),((v,e),(u,e)),((u,e),(u,s))): f=[g(p[0],-t,p[1]),g(q[0],-t,q[1]),g(q[0],t,q[1]),g(p[0],t,p[1])]; P.poly("木",f); P.poly("木",f[::-1])
+        for p,q in(((u,s-.004),(v,s-.004)),((v,s),(v,e)),((v,e),(u,e)),((u,e),(u,s))): f=[g(p[0],-t,p[1]),g(q[0],-t,q[1]),g(q[0],t,q[1]),g(p[0],t,p[1])]; P.poly("木",f); P.poly("木",f[::-1])
 def sash(P,ax,at,a,b,z0,z1,m="すりガラス",n=2,fr="木"):
     """はめ殺しか、閉じた窓"""
     B=lambda u,v,s,e,k=.03: P.box(fr,*((u,v,at-k,at+k) if ax=="y" else (at-k,at+k,u,v)),s,e,bottom=True); [B(a,b,s,s+.05) for s in(z0,z1-.05)]; [B(u-.025,u+.025,z0,z1) for u in[a+.025+(b-a-.05)*i/n for i in range(n+1)]]
