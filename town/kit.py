@@ -75,7 +75,7 @@ def house(P,w,d,r,L):
                 while y<y1-1.2:
                     if r.random()<.66: P.side("サッシ",y-.05,y+.85,z0+.95,z0+1.9,x+.02*o,o); P.side("窓",y,y+.8,z0+1,z0+1.85,x+.04*o,o); ie.pane(P,y,y+.8,z0+1,z0+1.85,x,o,ri) if fine else 0
                     y+=r.uniform(1.8,2.8)
-        P.front("玄関戸",x0+.55,x0+1.45,.45,2.5,y1+.04,1); P.box("壁_灰",x0+.3,x0+1.9,y1,y1+.9,2.65,2.78); P.box("室外機",x1-1.2,x1-.4,y0-.45,y0-.12,.05,.65)
+        P.front("玄関戸",x0+.55,x0+1.45,.45,2.5,y1+.04,1); P.box("壁_灰",x0+.3,x0+1.9,y1,y1+.9,2.65,2.78); ie.soto(P,x1-1.2,x1-.4,y0-.45,y0-.12,0,-1,2.2,L>=3)
         k=r.random() if n>1 else 0
         if bal: q=x1-bx; P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); glass(P,x1-q,x1-.7,3.35,5.3,y1,1,L,ri,False); ie.balcony(P,x1-q-.3,x1-.3,y1,y1+.95,3.05,ri) if fine else 0
     if L>=3:

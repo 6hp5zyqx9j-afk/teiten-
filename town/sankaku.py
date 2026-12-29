@@ -65,6 +65,5 @@ def make(M,l,L,K):
                 q+=b+r.uniform(.7,1.8)
         if L>=3 and door:
             if u>1.9:
-                Q.box("室外機",u-.95,u-.15,.05,.38,.08,.66); [Q.box("側溝",v,v+.1,.02,.42,-.02,.08) for v in(u-.88,u-.32)]; v,z=u-.63,.37      # 室外機の羽と、壁へ入る管
-                Q.poly("鉄",[(v+.2*math.cos(-math.tau*i/14),.385,z+.2*math.sin(-math.tau*i/14)) for i in range(14)][::-1]); [Q.front("室外機",v-.21,v+.21,z+k*.07-.008,z+k*.07+.008,.39,1) for k in range(-2,3)]; Q.box("室外機",u-.13,u-.07,.02,.07,.2,2.1)
+                ie.soto(Q,u-.98,u-.2,.06,.38,0,1)
             import michi; q=max(-u+1.5,min(u-1.05,-u+1.5+r.uniform(.8,2.6))); q>-u+1.8 and r.random()<.75 and michi.pots(Q,-u+1.5,q,.3,r)

@@ -120,6 +120,7 @@ def surface(M,way,m="道"):
             M.quad(m,[(*way.at(d,o),way.top(d,o)) for d,o in((d0,o1),(d1,o1),(d1,o0),(d0,o0))])
             if m=="道": M.uv.setdefault(m,{})[len(M.f[m])-1]=[(o1,k),(o1,k),(o0,k),(o0,k)]      # わだちの場所
     for o in(w,-w): band(M,"側溝",way,0,way.L,o,0,-.35,0)
+    for d,t in((0,-1),(way.L,1)): a=way.ang(d); c_,s_=math.cos(a)*t*.08,math.sin(a)*t*.08; (x,y),(u,v)=way.at(d,w),way.at(d,-w); h=way.h(d)-.008; Q=[(x-c_,y-s_,h),(x+c_,y+s_,h),(u+c_,v+s_,h),(u-c_,v-s_,h)]; M.quad("道",Q if t<0 else Q[::-1])      # 交差点との1cmほどの合わせ目から、下の空が見えないように
 def road(M,way,L):
     """1本の道。端は交差点の手前まで"""
     if way.kind=="段": return steps(M,way,L)

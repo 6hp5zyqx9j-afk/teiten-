@@ -1,6 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
-import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku
+import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
+import depato as depato_naka
 from city import R
 C={"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
 SIDING={"浴室タイル":.108,"板壁":.18,"鉄板_灰":.34,"鉄板_青":.34,"鉄板_緑":.34}
@@ -188,7 +189,7 @@ def apaato(P,l,w,d,r,L):
         z=.4+2.6*f if f else .4
         for i in range(3):
             x=-W+s*i; H.front("玄関戸",x+.5,x+1.35,z,z+1.95,y1+.03); H.front("サッシ",x+1.75,x+2.75,z+.95,z+1.75,y1+.02); H.front("すりガラス",x+1.8,x+2.7,z+1,z+1.7,y1+.035); H.box("変圧器",x+.1,x+.35,y1,y1+.14,z+1.3,z+1.7); H.box("灯具",x+1.45,x+1.6,y1,y1+.12,z+1.9,z+2.05)
-            kit.glass(H,x+.45,x+s-.45,z+(.05 if f==0 else .35),z+1.95,y0,-1,L,R("アパートの窓",i,f)); H.box("室外機",x+s-1.1,x+s-.35,y0-.42,y0-.1,z-.35 if f==0 else z+.1-3,z+.25 if f==0 else z+.7-3) if f==0 else (H.box("木",x+.35,x+s-.35,y0-.5,y0,z+.18,z+.24,bottom=True),[michi.bar(H,"鉄",(x+.38,y0-.47,z+q),(x+s-.38,y0-.47,z+q),.014,4) for q in(.45,.7,.95)])
+            kit.glass(H,x+.45,x+s-.45,z+(.05 if f==0 else .35),z+1.95,y0,-1,L,R("アパートの窓",i,f)); kit.ie.soto(H,x+s-1.1,x+s-.35,y0-.42,y0-.1,z-.4,-1,2.0,L>=3) if f==0 else (H.box("木",x+.35,x+s-.35,y0-.5,y0,z+.18,z+.24,bottom=True),[michi.bar(H,"鉄",(x+.38,y0-.47,z+q),(x+s-.38,y0-.47,z+q),.014,4) for q in(.45,.7,.95)])
     n=16; X=W+.15; k=.235                                                                    # 外階段。鉄の板
     for i in range(n): x=W-1.0+.0-.0-k*i; H.box("鉄",x-.13,x+.13,c+.02,c+.92,3.0-3.0*(i+1)/(n+1)-.03,3.0-3.0*(i+1)/(n+1),bottom=True)
     x1=W-1.0-k*(n-1); [michi.bar(H,"鉄",(W-.9,y,2.95+q),(x1-.1,y,.1+q),.035,6) for y in(c+.03,c+.93) for q in(0,)]; [michi.bar(H,"鉄",(W-.9,c+.93,3+q),(x1-.1,c+.93,.15+q),.02,5) for q in(.45,.9)]; H.box("鉄",W-.95,W,c-.1,c+.95,2.94,3.0,bottom=True); [michi.bar(H,"鉄",(W-.03,c+.92,0),(W-.03,c+.92,3.95),.035,6)]; michi.bar(H,"鉄",(W-.95,c+.92,3.95),(W-.03,c+.92,3.95),.02,5); michi.bar(H,"鉄",(W-.03,c,3.95),(W-.03,c+.92,3.95),.02,5)
@@ -336,8 +337,8 @@ def kanzume(P,l,w,d,r,L):
     gate(P,d/2-.5,8,"煉瓦",2.6); fence(P.M,l,L,r,"煉瓦",8.6,2.2); trees(P,L,[(x,d/2-3) for x in range(int(-w/2+4),int(w/2-4),9) if abs(x)>8],r,(7,11),1); cars(P,w*.12,w*.12+20,d/2-14,d/2-7,r,L,.5)
 def depato(P,l,w,d,r,L):
     """閉まったデパート。屋上に、動かない観覧車だけが残る"""
-    fl=8; W,D=min(w-2,46),min(d-2,36); h=.3+3.9*fl; P.box("タイル_灰",-W/2,W/2,-D/2,D/2,3.6,h,"屋上"); P.box("壁_灰",-W/2+.4,W/2-.4,-D/2+.4,D/2-.4,0,3.6); n=int(W/4.2)
-    for i in range(n): x=-W/2+W*(i+.5)/n; P.box("タイル_灰",x-W/n/2-.35,x-W/n/2+.35,D/2-.7,D/2,0,3.6); P.front("シャッター",x-1.6,x+1.6,.05,3.1,D/2-.38)
+    fl=8; W,D=min(w-2,46),min(d-2,36); h=.3+3.9*fl; P.box("タイル_灰",-W/2,W/2,-D/2,D/2,3.6,h,"屋上",bottom=True); n=int(W/4.2); depato_naka.naka(P,W,D,L,n)
+    for i in range(n): x=-W/2+W*(i+.5)/n; P.box("タイル_灰",x-W/n/2-.35,x-W/n/2+.35,D/2-.7,D/2,0,3.6)
     for i in range(1,int(W/2.1)): x=-W/2+2.1*i; [P.box("壁_白",x-.12,x+.12,*sorted((s*D/2,s*(D/2+.35))),4.4,h-2.4,bottom=True) for s in(-1,1)]                                    # たてのひれ
     P.box("壁_白",-W/2-.3,W/2+.3,-D/2-.3,D/2+.3,3.5,4.1); P.box("壁_白",-W/2-.2,W/2+.2,-D/2-.2,D/2+.2,h-.2,h+1.2,"屋上"); [P.front("窓",x-1,x+1,h-2.0,h-.7,D/2+.02) for x in [-W/2+W*(i+.5)/n for i in range(n)]]; P.box("看板_白",W/2-.1,W/2+.9,D/2-3.4,D/2-.4,9,24,bottom=True); P.box("壁_白",-W/2+3,-W/2+11,-D/2+3,-D/2+10,h+1,h+6,"屋上")
     G=at(P,W*.14,0); c,q=h+9.6,7.6; m=("看板_赤","看板_黄","看板_青","看板_緑","橙","壁_クリーム")                                                                                # 観覧車
@@ -440,7 +441,7 @@ def busstop(M,p,L):
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
-F={"地下道":chikado.make,"鉄塔":tettou.base,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
+F={"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
 def lot(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return
