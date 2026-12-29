@@ -37,6 +37,7 @@ def main(a):
             l=N.get(s)
             if not l or l["use"]!=o["use"] or abs(l["z"]-o["z"])>.02 or P(l).symmetric_difference(Polygon(o["p"]).buffer(0)).area>.3: bad.append(s)
         print("止めた敷地",len(D),"動いた",len(bad),bad[:20]); return int(bool(bad))
-    na=lambda v:"いま" if v==IMA else os.path.basename(v)[:8]; b=a[1] if len(a)>1 else IMA; R=dict(前=a[0],新=na(b),**hyou(yomu(a[0]),yomu(b)))
-    f=os.path.join(H,"hikkoshi",f"{na(a[0])}_{na(b)}.json.gz"); os.makedirs(os.path.dirname(f),exist_ok=True); open(f,"wb").write(gzip.compress(json.dumps(R,ensure_ascii=False,separators=(",",":")).encode(),9,mtime=0)); print(os.path.basename(f),"同じ",R["同じ"],"移る",len(R["移る"]),"無い",len(R["無い"]),round(os.path.getsize(f)/1e3),"KB"); return 0
+    na=lambda v:"ima" if v==IMA else os.path.basename(v)[:8]; b=a[1] if len(a)>1 else IMA; R=dict(前=a[0],新=na(b),**hyou(yomu(a[0]),yomu(b)))
+    f=os.path.join(H,"hikkoshi",f"{na(a[0])}_{na(b)}.json.gz")           # ファイル名は英数字だけ（試し撮りの取り込みが、日本語の名前でこける）
+    os.makedirs(os.path.dirname(f),exist_ok=True); open(f,"wb").write(gzip.compress(json.dumps(R,ensure_ascii=False,separators=(",",":")).encode(),9,mtime=0)); print(os.path.basename(f),"同じ",R["同じ"],"移る",len(R["移る"]),"無い",len(R["無い"]),round(os.path.getsize(f)/1e3),"KB"); return 0
 if __name__=="__main__": sys.exit(main(sys.argv[1:]))
