@@ -2,7 +2,7 @@
    高さは city.ground と chizu.json.gz の値だけで決まる。Slant は、地面の傾きのとおりに物を立てる置き方"""
 import math,random,city,kit,share,functools
 from city import R
-C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05)}
+C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05),"段石":(.215,.205,.180),"蹴上":(.118,.112,.094),"手すり":(.205,.230,.205)}
 STONE=("擁壁","間知","石垣","煉瓦")
 KIND={"林":"林床","奥":"地面","畑":"畑土","農地":"畑土","梨園":"草地","線路":"草地","高架":"地面","すき間":"地面","公園":"土","塚山公園":"林床","墓地":"砕石","池":"草地","田":"田"}
 class Slant(kit.Put):
@@ -44,14 +44,37 @@ def nature(M,tx,ty,L):
             f=[tuple(q) for q in f]; M.quad(m,f); a=area(f)
             if L<2 or a<1: continue
             if kind in("林","塚山公園"):
-                for x,y in scatter(f,int(a/26+r.random()),r): tree(M,x,y,r.uniform(6,12.5),r,L)
-                if L>=3: [grass(M,x,y,S,1.5) for x,y in scatter(f,int(a/5+r.random()),r)]
+                for x,y in scatter(f,int(a/26+r.random()),r): tree(M,x,y,r.uniform(6,12.5),r,L,r.choice((0,1,1,2)))
+                if L>=3: floor(M,f,a,S)
             elif kind=="奥":
                 for x,y in scatter(f,int(a/130+r.random()),r): tree(M,x,y,r.uniform(3,7),r,L)
                 if L>=3: [grass(M,x,y,S,r.choice((.9,1,1.5))) for x,y in scatter(f,int(a/2.2+r.random()),r)]
             elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/1.1+r.random()),r) if city.rail().near(x,y)[2]>4.6]
             elif L>=3 and kind in("高架","池","すき間"): [grass(M,x,y,S,r.choice((.9,1))) for x,y in scatter(f,int(a/1.6+r.random()),r)]
     for x0,y0,x1,y1,a,b,c,d in X["土どめ"].get(k,[]): retain(M,(x0,y0),(x1,y1),a,b,c,d,r.choice(STONE[:2]))
+@functools.lru_cache(None)
+def _woods():
+    G={}
+    for F in city.chizu()["自然"].values():
+        for kind,L in F:
+            if kind in("林","塚山公園"):
+                for f in L: X,Y=[q[0] for q in f],[q[1] for q in f]; p=[tuple(q[:2]) for q in f]; [G.setdefault((i,j),[]).append(p) for i in range(int(min(X)//5),int(max(X)//5)+1) for j in range(int(min(Y)//5),int(max(Y)//5)+1)]
+    return G
+def woods(x,y):
+    """林の地面の上か"""
+    return any(inside(f,x,y) for f in _woods().get((int(x//5),int(y//5)),()))
+def floor(M,f,a,r):
+    """林の地面。落ち葉がすき間なく重なり、笹は群れで、シダと低い木はところどころ。高さと傾きは、置く面そのものから取る"""
+    import kusa
+    n=[0.,0.,0.]
+    for p,q in zip(f,f[1:]+f[:1]): n[0]+=(p[1]-q[1])*(p[2]+q[2]); n[1]+=(p[2]-q[2])*(p[0]+q[0]); n[2]+=(p[0]-q[0])*(p[1]+q[1])
+    if abs(n[2])<1e-6: return
+    n=[v/n[2] for v in n]; o=[sum(q[i] for q in f)/len(f) for i in range(3)]; Z=lambda x,y:o[2]-n[0]*(x-o[0])-n[1]*(y-o[1]); drift=lambda x,y:math.sin(x*.21+1.7*math.sin(y*.13))+math.sin(y*.27+1.3*math.sin(x*.17+2))+.5*math.sin(x*.9+y*.7)
+    def lay(name,per,k,room,size=(.8,1.2),on=None):
+        for x,y in scatter(f,int(a/per+r.random()),r):
+            if on and not on(x,y) or any(not woods(x+u,y+v) for u,v in((room,0),(-room,0),(0,room),(0,-room))): continue
+            kusa.lean(kusa.put(kit.Put(M,x,y,0,Z(x,y)),name,0,0,r,0,r.uniform(*size)),n,k)
+    lay("落ち葉",1.05,1,.62); lay("笹",.85,.25,.2,(.75,1.3),lambda x,y:drift(x,y)>.55); lay("しだ",9,.5,.3,(.7,1.25)); lay("低い木",13,.1,.5,(.75,1.35),lambda x,y:drift(x,y)<.9); lay("落ち枝",20,1,.7,(.7,1.4)); lay("細い草",7,.3,.1)
 def grass(M,x,y,r,k=1.): import senro; senro.tuft(kit.Put(M,x,y,0,city.ground(x,y)-.01),0,0,r,k)
 def retain(M,p,q,a0,b0,a1,b1,m):
     """2点の間に立つ壁。a0,b0 は片方の高さ、a1,b1 はもう片方"""
@@ -186,6 +209,8 @@ def turf(t,b,n,c):
     from hosou import Net
     N=Net(t); big=N.noise(.13,4,.62).outputs[0]; mid=N.noise(1.9,5,.72).outputs[0]; fine=N.noise(27,4,.8).outputs[0]; dry,soil=((.215,.185,.105),(.135,.108,.072)) if n!="林床" else ((.150,.098,.045),(.060,.046,.030))
     col=N.scale(c,N.m("MULTIPLY",N.ramp(fine,.30,.70,.45,1.55),N.ramp(big,.3,.7,.78,1.22))); col=N.mix(N.m("MULTIPLY",N.ramp(N.m("ADD",N.m("MULTIPLY",mid,.6),N.m("MULTIPLY",fine,.4)),.46,.62),.62 if n!="芝生" else .28),col,N.scale(dry,N.ramp(fine,.3,.7,.6,1.3))); k=N.m("ADD",N.m("MULTIPLY",mid,.7),N.m("MULTIPLY",big,.3)); col=N.mix(N.ramp(k,.57,.66,0,.8 if n!="芝生" else .35),col,N.scale(soil,N.ramp(fine,.3,.7,.7,1.2)))
+    if n=="林床":                                                                         # 朽ちた落ち葉の重なり。黒い土が、すき間に見える
+        g=N.cell(21,"F1",N.bend(11,.05)); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(g.outputs[1],w.inputs[0]); k=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.42,1.45),N.ramp(g.outputs[0],.25,.75,1.08,.50)); col=N.mix(N.ramp(w.outputs[1],.55,.95),N.scale((.105,.074,.048),k),N.scale((.165,.122,.074),k)); col=N.scale(col,N.ramp(big,.3,.7,.72,1.18)); col=N.mix(N.m("MULTIPLY",N.ramp(mid,.57,.68),.55),col,N.scale((.058,.074,.026),N.ramp(fine,.3,.7,.7,1.2)))
     t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=1; b.inputs["Specular IOR Level"].default_value=.1; p=t.nodes.new("ShaderNodeBump"); p.inputs["Strength"].default_value=1; p.inputs["Distance"].default_value=.06; t.links.new(fine,p.inputs["Height"]); t.links.new(p.outputs[0],b.inputs["Normal"])
 def surface(t,b,n,c):
     """石や煉瓦を積んだ面。UV は (横, 高さ) の m"""
