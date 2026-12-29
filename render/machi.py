@@ -22,7 +22,7 @@ def lamps(P,big):
     for k,(p,b) in enumerate(sorted(zip(P,big),key=lambda t:t[0].length)[:14]):
         if p.length>90: break
         l=D.lights.new("街灯の明かり","SPOT"); l.energy=900 if b else 260; l.color=(1,.80,.52) if b else (.86,.95,1); l.spot_size=2.5; l.spot_blend=.8; l.shadow_soft_size=.12; o=D.objects.new(l.name,l); o.location=p; c.objects.link(o); NIGHT.append(o)
-    l=D.lights.new("夜空の照り返し","SUN"); l.energy=.035; l.angle=.9; l.color=(.66,.78,1); o=D.objects.new(l.name,l); o.rotation_euler=(.45,.35,0); c.objects.link(o); NIGHT.append(o)      # 月と街の空のかすかな明るさ。街灯の届かない線路ぎわと道が、まっ黒にならない
+    l=D.lights.new("夜空の照り返し","SUN"); l.energy=.13; l.angle=.9; l.color=(.66,.78,1); o=D.objects.new(l.name,l); o.rotation_euler=(.45,.35,0); c.objects.link(o); NIGHT.append(o)      # 月と街の空のかすかな明るさ。街灯の届かない線路ぎわと道が、まっ黒にならない
 def glow(m,k,cell=None):
     """材質を夜に光らせる。cell があれば、その大きさの升ごとに、ついている窓といない窓に分ける"""
     t=m.node_tree; b=next(n for n in t.nodes if n.type=="BSDF_PRINCIPLED"); v=t.nodes.new("ShaderNodeValue"); v.outputs[0].default_value=0; N=lambda op,x,y: (lambda n:(setattr(n,"operation",op),[t.links.new(q,n.inputs[i]) if hasattr(q,"links") else setattr(n.inputs[i],"default_value",q) for i,q in enumerate((x,y))],n.outputs[0])[2])(t.nodes.new("ShaderNodeMath"))
