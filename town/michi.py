@@ -161,23 +161,46 @@ def rail_guard(M,way,a,b,o,r):
     for u,v in zip(K,K[1:]):
         for z0,z1,k in((.42,.52,.05),(.52,.62,.085),(.62,.72,.05)): A,B=way.at(u,o-s*k),way.at(v,o-s*k); W.poly(m,[(*A,way.h(u)+z0),(*B,way.h(v)+z0),(*B,way.h(v)+z1),(*A,way.h(u)+z1)])
 def steps(M,way,L):
-    """階段の道。けあげ16cmほど、ところどころに踊り場、まん中か横に手すり"""
-    w=way.w/2; up=way.z[-1]>way.z[0]; H=.165; W=World(M); q=0.; T=[(0.,way.z[0])]; n=max(2,int(way.L/.12)); lv=way.z[0]
+    """階段の道。けあげ16cmほど、ところどころに踊り場。段の角は少し前へ出て影を落とし、両わきに袖の壁、横かまん中に古い手すり。林の中では、段のすみに落ち葉がたまる"""
+    import doboku,kusa
+    w=way.w/2; H=.165; W=World(M); T=[(0.,way.z[0])]; n=max(2,int(way.L/.03)); lv=way.z[0]; lip=.028; SL=.17      # SL は袖の幅
     for i in range(1,n+1):
         q=way.L*i/n; z=way.h(q)
-        if abs(z-lv)>=H and q-T[-1][0]>=.27: lv+=H if z>lv else -H; T.append((q,lv))
-    T.append((way.L,way.z[-1]))
+        if abs(z-lv)>=H and q-T[-1][0]>=.235: k=min(.21,max(H,abs(z-lv)*.96)); lv+=k if z>lv else -k; T.append((q,lv))      # 急な所は、けあげを21cmまで高くして追いつく
+    T.append((way.L,way.z[-1])); r=R("手すり",way.no); under=lambda q,o:min(city.ground(*way.at(q,o)),city.ground(*way.at(q,o*1.35)))-.35; S=[]
     for (a,z),(b,y) in zip(T,T[1:]):
-        t=z if b<way.L-.01 or abs(y-z)<.02 else y; A,B,C,D=way.at(a,-w),way.at(b,-w),way.at(b,w),way.at(a,w)
-        flat=b-a>3; h0,h1=(t,way.h(b)) if flat and abs(way.h(b)-t)>.1 else (t,t); M.quad("歩道",[(*A,h0),(*B,h1),(*C,h1),(*D,h0)]); lo,hi=min(h1,y),max(h1,y)
-        if hi-lo>.01 and b<way.L-.01: M.quad("側溝",[(*B,lo),(*C,lo),(*C,hi),(*B,hi)])
+        t=z; flat=b-a>3; h0,h1=(t,way.h(b)) if flat and abs(way.h(b)-t)>.1 else (t,t); A,B,C,D=way.at(a,-w),way.at(b,-w),way.at(b,w),way.at(a,w); m="歩道" if flat else "段石"
+        M.quad(m,[(*A,h0),(*B,h1),(*C,h1),(*D,h0)]); lo,hi=min(h1,y),max(h1,y)
+        if hi-lo>.01:                                                                      # けあげ。上の段の角を、少し前へ出す
+            M.quad("蹴上",[(*B,lo),(*C,lo),(*C,hi),(*B,hi)])
+            if L>=3 and hi-lo>.08:
+                g=-lip if y>h1 else lip; e=b+g; k=min(way.L,max(0,e)); P,Q=way.at(k,-w),way.at(k,w); M.quad("段石",[(*P,hi-.045),(*Q,hi-.045),(*Q,hi+.002),(*P,hi+.002)]); M.quad("段石",[(*P,hi+.002),(*Q,hi+.002),(*C,hi+.002),(*B,hi+.002)][::1 if g<0 else -1]); M.quad("蹴上",[(*P,hi-.045),(*B,hi-.045),(*C,hi-.045),(*Q,hi-.045)])
         if L>=2:
-            for o in(-w,w): p,q_=way.at(a,o),way.at(b,o); k=min(way.h(a),way.h(b),h0,h1)-.5; M.quad("塀_ブロック",[(*p,k),(*q_,k),(*q_,h1),(*p,h0)])
+            for o in(-w,w): p,q_=way.at(a,o),way.at(b,o); M.quad("蹴上" if not flat else "塀_ブロック",[(*p,min(h0-.4,under(a,o))),(*q_,min(h1-.4,under(b,o))),(*q_,h1),(*p,h0)])
+        S.append((a,b,h0,h1,not flat and b-a<1.3))
     if L<3: return
-    r=R("手すり",way.no); K=stops(way,.3,way.L-.3,1.8); O=(0,) if way.w>=3 else (r.choice((-1,1))*(w-.1),)
+    on=[(a,b) for a,b,_,_,k in S if k]; run=[]
+    for a,b in on: run[-1].__setitem__(1,b) if run and abs(run[-1][1]-a)<.01 else run.append([a,b])
+    for a,b in run:                                                                        # 袖の壁。段の続く所だけ。平らな所では、家へ入れるように切る
+        if b-a<1: continue
+        K=stops(way,a,b,1.); top=lambda q:max(way.h(q),max((max(h0,h1) for u,v,h0,h1,_ in S if u-.01<=q<=v+.01),default=0))+.13
+        for o in(-w,w):
+            i=o-SL*(1 if o>0 else -1)
+            for u,v in zip(K,K[1:]):
+                p,q,c,d=way.at(u,o),way.at(v,o),way.at(v,i),way.at(u,i); g,h=top(u),top(v); M.quad("段石",[(*p,g),(*q,h),(*c,h),(*d,g)] if o<0 else [(*d,g),(*c,h),(*q,h),(*p,g)]); M.quad("蹴上",[(*p,g-.8),(*q,h-.8),(*q,h),(*p,g)]); M.quad("蹴上",[(*d,g-.8),(*c,h-.8),(*c,h),(*d,g)])
+            for e in(a,b): p,d=way.at(e,o),way.at(e,i); M.quad("蹴上",[(*p,top(e)-.8),(*d,top(e)-.8),(*d,top(e)),(*p,top(e))])
+    for a,b,h0,h1,k in S:                                                                  # 吹き寄せの落ち葉。上る壁ぎわと、袖のきわ
+        c=(a+b)/2
+        if not k or not(doboku.woods(*way.at(c,w+1.6)) or doboku.woods(*way.at(c,-w-1.6))): continue
+        up=way.h(b)>way.h(a); e=(b if up else a)
+        for o in(-w+SL+.22,w-SL-.22,r.uniform(-.6,.6)):
+            if r.random()>=(.62 if abs(o)>.7 else .3): continue
+            q=e+(-.035 if up else .035); t=kusa.put(Way(M,way,q,o+r.uniform(-.08,.08)),"段の葉",0,0,r,h0+.003-way.h(q),r.uniform(.7,1.1))
+            if t: t.rotation_euler=(0,0,way.ang(c)+(-math.pi/2 if up else math.pi/2)+r.uniform(-.1,.1))      # 写真では、遠い物は間引かれて None になる
+    K=stops(way,.3,way.L-.3,1.8); O=(0,) if way.w>=3 else (r.choice((-1,1))*(w-SL/2),)
     for o in O:
-        for q in K: drum(Way(M,way,q,o),"柵",0,0,.024,.024,-.15,.86,6)
-        for u,v in zip(K,K[1:]): [bar(W,"柵",(*way.at(u,o),way.h(u)+z),(*way.at(v,o),way.h(v)+z),.021,6) for z in(.86,.5)]
+        for q in K: drum(Way(M,way,q,o),"手すり",0,0,.024,.024,-.15,.86,8)
+        for u,v in zip(K,K[1:]): [bar(W,"手すり",(*way.at(u,o),way.h(u)+z),(*way.at(v,o),way.h(v)+z),t,8) for z,t in((.86,.024),(.5,.017))]
 def walk(M,way,a,b,r,hi=False):
     """大通りの歩道。防護柵、街路樹、街灯"""
     w,wk=way.w,way.walk

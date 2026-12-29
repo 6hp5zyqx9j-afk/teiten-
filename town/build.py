@@ -21,6 +21,8 @@ def mat(n):
     if n=="硝子":      # 正面は中が見え、斜めからは空が映る
         o=next(x for x in t.nodes if x.type=="OUTPUT_MATERIAL"); a=t.nodes.new("ShaderNodeBsdfTransparent"); a.inputs[0].default_value=(.86,.89,.88,1); q=t.nodes.new("ShaderNodeBsdfGlossy"); q.inputs["Roughness"].default_value=.03; f=t.nodes.new("ShaderNodeFresnel"); f.inputs[0].default_value=1.45; x=t.nodes.new("ShaderNodeMixShader"); t.links.new(f.outputs[0],x.inputs[0]); t.links.new(a.outputs[0],x.inputs[1]); t.links.new(q.outputs[0],x.inputs[2]); t.links.new(x.outputs[0],o.inputs[0]); return m
     if n=="店の灯": b.inputs["Emission Color"].default_value=(1,.95,.84,1); b.inputs["Emission Strength"].default_value=5
+    if n=="幹": ki.bark(t,b,n,c); return m
+    if n in("段石","蹴上","手すり"): hosou.old(t,b,n,c); return m
     if n in ki.LEAF or n in kusa.LEAF: ki.surface(t,b,n,c); return m
     if n in hosou.PAVE: hosou.surface(t,b,n,c); return m
     if n in hosou.SLAB: hosou.slab(t,b,n,c); return m
