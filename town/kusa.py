@@ -3,8 +3,8 @@
    材質: 草、草_若、草_枯、穂（葉は ki.surface）と、土、畑土、地面（soil）"""
 import math,random,share
 from city import R
-LEAF=("草","草_若","草_枯","穂"); SOIL=("土","畑土","地面","砕石")
-C={"草":(.078,.105,.036),"草_若":(.125,.158,.052),"草_枯":(.225,.196,.128),"穂":(.27,.235,.165),"畑土":(.118,.088,.060)}
+LEAF=("草","草_若","草_枯","穂","落葉_茶","落葉_朽","落葉_黄","笹の葉","厚い葉"); SOIL=("土","畑土","地面","砕石")
+C={"落葉_茶":(.168,.112,.066),"落葉_朽":(.098,.070,.046),"落葉_黄":(.255,.200,.105),"笹の葉":(.092,.150,.046),"厚い葉":(.036,.088,.028),"草":(.078,.105,.036),"草_若":(.125,.158,.052),"草_枯":(.225,.196,.128),"穂":(.27,.235,.165),"畑土":(.118,.088,.060)}
 def blade(P,m,x,y,z,a,l,w,lean,droop,n=3,broad=False):
     """1枚の葉。根もとから立ち上がり、先へ行くほど垂れて細くなる。broad は、菜っぱのように先が広くて丸い葉"""
     c,s=math.cos(a),math.sin(a); e=lean; p=(0.,0.); Q=[]
@@ -60,6 +60,48 @@ def pebbles(P,r):
     for _ in range(46):
         x,y=r.gauss(0,.27),r.gauss(0,.27); k=.004+.017*r.random()**3; n=5; o=r.uniform(0,6.28); q=[(x+k*r.uniform(.7,1.2)*math.cos(o+1.2566*i),y+k*r.uniform(.7,1.2)*math.sin(o+1.2566*i)) for i in range(n)]; t=(x+r.uniform(-.2,.2)*k,y+r.uniform(-.2,.2)*k,k*r.uniform(.7,1.1)); m=r.choice(("側溝","塀_ブロック","壁_灰","塀_白"))
         for a,b in zip(q,q[1:]+q[:1]): c=lambda u:((u[0]*.62+t[0]*.38),(u[1]*.62+t[1]*.38),t[2]*.8); P.poly(m,[(*a,-.004),(*b,-.004),c(b),c(a)]); P.poly(m,[c(a),c(b),t])
+# ---- 林の地面
+def litter(P,r,R0=.78,n=620):
+    """積もった落ち葉。差し渡し1.6mほど。端はまばらで、となりの山と重なる"""
+    import ki
+    H=[(r.uniform(-.4,.4)*R0,r.uniform(-.4,.4)*R0,r.uniform(.22,.42)*R0) for _ in range(6)]
+    for i in range(n):
+        a,b,k=r.choice(H); x,y=r.gauss(a,k),r.gauss(b,k); d=math.hypot(x,y)
+        if d>R0*1.15: continue
+        m=r.choices(("落葉_茶","落葉_朽","落葉_黄","葉_暗"),(50,34,13,3))[0]; ki.leaf(P,m,(x,y,.006+.030*r.random()**1.6*(1-.6*min(1,d/R0))),ki.unit((r.gauss(0,.42),r.gauss(0,.42),1)),r.uniform(.022,.048),r,0)
+def swept(P,r):
+    """段のすみに吹き寄せられた落ち葉。x に沿って55cm、+y の側に壁"""
+    import ki
+    for i in range(70): e=abs(r.gauss(0,.075)); ki.leaf(P,r.choices(("落葉_茶","落葉_朽","落葉_黄"),(5,4,1))[0],(r.gauss(0,.15),.0-min(e,.22),.006+.026*r.random()*(1-min(1,e/.2))),ki.unit((r.gauss(0,.4),r.gauss(0,.4)-.2,1)),r.uniform(.020,.040),r,0)
+def bamboo(P,r):
+    """笹。細い茎の先に、長い葉が手のひらのように付く"""
+    for _ in range(26):
+        x,y,a=spot(r,.36); h=r.uniform(.26,.72); X=stem(P,"草_枯",x,y,a,h,.0022,r.uniform(.03,.34)); g=r.uniform(0,6.283)
+        for q in range(r.randint(1,3)):
+            k=1-.24*q; Y=tuple(v+(u-v)*k for v,u in zip((x,y,0),X))
+            for i in range(r.randint(3,5)): l=r.uniform(.12,.21); blade(P,"草_枯" if r.random()<.09 else "笹の葉",*Y,g+q*2+(i-2)*.85+r.uniform(-.2,.2),l,l*r.uniform(.075,.10),r.uniform(.7,1.35),r.uniform(.25,.8),4)
+def fern(P,r):
+    """シダ。弓なりの葉の軸に、左右の小さな葉がならぶ"""
+    n=r.randint(8,12)
+    for i in range(n):
+        a=6.283*i/n+r.uniform(-.25,.25); l=r.uniform(.36,.66); e=r.uniform(.25,.6); dry=r.random()<.12; x=z=0.; m=17; c,s=math.cos(a),math.sin(a)
+        for j in range(m):
+            k=j/m; u,v=x,z; x+=math.sin(e)*l/m; z=max(.02,z+math.cos(e)*l/m); e+=.092; w=l*.27*math.sin(3.0*min(1,k*.88+.13))**.8; P.poly("草_枯" if dry else "草",[(c*u-s*.002,s*u+c*.002,v),(c*u+s*.002,s*u-c*.002,v),(c*x+s*.002,s*x-c*.002,z),(c*x-s*.002,s*x+c*.002,z)])
+            if j>1: [blade(P,"草_枯" if dry else "草" if r.random()<.7 else "草_若",c*x,s*x,z,a+g*1.25,w,w*.095,1.35,.5,2) for g in(-1,1)]
+def shrub(P,r):
+    """アオキのような、日かげの低い木。厚くて大きな葉が、枝先に集まる"""
+    import ki
+    for i in range(r.randint(6,9)):
+        a=i*2.4+r.uniform(-.4,.4); h=r.uniform(.45,1.25); e=r.uniform(.08,.5); A=(.05*math.cos(a),.05*math.sin(a),-.1); B=(A[0]+math.sin(e)*math.cos(a)*h,A[1]+math.sin(e)*math.sin(a)*h,math.cos(e)*h); ki.rod(P,"葉_暗" if h>.8 else "幹",A,B,.010,.005,5)
+        for t in range(r.randint(2,4)):
+            b=a+r.uniform(-1.6,1.6); o=.55+.15*t; q=tuple(u+(v-u)*o for u,v in zip(A,B)) if t else B; T=(q[0]+.14*math.cos(b),q[1]+.14*math.sin(b),q[2]+r.uniform(.08,.18)) if t else B; t and ki.rod(P,"葉_暗",q,T,.004,.003,4)
+            for f in range(9): l=r.uniform(.10,.17); blade(P,"厚い葉" if r.random()<.86 else "葉_明",T[0],T[1],T[2]-.022*(f//3),f*2.2+r.uniform(-.3,.3),l,l*r.uniform(.20,.26),.55+.09*f,r.uniform(.2,.75),5,True)
+def fallen(P,r):
+    """落ちた枝"""
+    import ki; l=r.uniform(.7,1.5); A=(-l/2,0,.02); a=r.uniform(-.25,.25)
+    for i in range(5):
+        B=(A[0]+l/5,A[1]+r.uniform(-.07,.07),r.uniform(.015,.05)); w=.017*(1-.16*i); ki.rod(P,"幹",A,B,w,w*.84,6); A=B
+        if i: b=r.choice((-1,1))*r.uniform(.5,1.1); k=r.uniform(.14,.4); C_=(A[0]+k*math.cos(b),A[1]+k*math.sin(b),r.uniform(.01,.10)); ki.rod(P,"幹",A,C_,w*.5,.002,4)
 # ---- 畑
 def daikon(P,r):
     """大根。長い葉が四方へ開く"""
@@ -87,7 +129,12 @@ def row(P,x,y0,y1,r,k):
     while y<y1-.3:
         if r.random()>.06: put(P,n,x+r.gauss(0,.015),y+r.gauss(0,.02),r,.172,g*r.uniform(.8,1.15))
         y+=s
-KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3)}
+KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3),"落ち葉":(litter,5),"段の葉":(swept,4),"笹":(bamboo,5),"しだ":(fern,4),"低い木":(shrub,4),"落ち枝":(fallen,4)}
+def lean(o,n,k=1.):
+    """置いた形を、地面の傾き n に合わせて寝かせる。k は合わせる割合（草木は少し、落ち葉は全部）"""
+    from mathutils import Vector,Quaternion
+    if o is None: return      # 写真のために間引かれた
+    a=o.rotation_euler[2]; o.rotation_euler=(Vector((0,0,1)).rotation_difference(Vector((n[0]*k,n[1]*k,n[2])))@Quaternion((0,0,1),a)).to_euler()
 def put(P,name,x,y,r,z=0,size=1):
     f,n=KIND[name]; i=r.randrange(n); return share.put(P,f"{name}{i}",lambda Q: f(Q,R("草",name,i)),x,y,z,r.uniform(0,6.283),size)
 def tuft(P,x,y,r,k=1,z=0):
