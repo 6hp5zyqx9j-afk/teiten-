@@ -125,14 +125,21 @@ def mise(P,x0,x1,y0,y1,z,r):
     P.poly("鼻_白",[(x0,y0,.12),(x1,y0,.12),(x1,y1,.12),(x0,y1,.12)]); P.poly("布_白",[(x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z)]); P.front("布_白",x0,x1,.12,z,y0+.01); P.side("布_白",y0,y1,.12,z,x0+.01,1); P.side("布_白",y0,y1,.12,z,x1-.01,-1)
     n=max(2,int((x1-x0)/2.4)); [P.poly("店の灯_夜通し",[(x-.12,y1-.8,z-.03),(x+.12,y1-.8,z-.03),(x+.12,y0+.6,z-.03),(x-.12,y0+.6,z-.03)]) for x in [x0+(x1-x0)*(i+.5)/n for i in range(n)]]
     # 正面の硝子。5つめと6つめの柱の間が入口（引き分けの自動ドア。開いた形で、レジと棚の前の通路へまっすぐ入れる）
-    U=[x0+(x1-x0)*k/8 for k in range(9)]; da,db=U[5],U[6]; import konbini; konbini.naka(P,x0,x1,y0,y1,z,r,da,db,.12); [P.front("硝子",u,v,.12,z,y1) for u,v in((x0,da),(db,x1))]; P.front("硝子",da,db,2.32,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in U]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); [P.box("サッシ",u,v,y1-.02,y1+.05,.12,.2) for u,v in((x0,da),(db,x1))]
+    n=8 if x1-x0>=8 else 6; U=[x0+(x1-x0)*k/n for k in range(n+1)]; da,db=U[-4],U[-3]; import konbini; konbini.naka(P,x0,x1,y0,y1,z,r,da,db,.12); [P.front("硝子",u,v,.12,z,y1) for u,v in((x0,da),(db,x1))]; P.front("硝子",da,db,2.32,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in U]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); [P.box("サッシ",u,v,y1-.02,y1+.05,.12,.2) for u,v in((x0,da),(db,x1))]
     P.box("サッシ",da,db,y1-.09,y1+.07,2.2,2.34,bottom=True); P.box("鉄",(da+db)/2-.11,(da+db)/2+.11,y1+.07,y1+.12,2.23,2.30,bottom=True); P.box("サッシ",da+.02,db-.02,y1-.09,y1+.05,.105,.124); P.poly("鉄",[(da+.1,y1-1.25,.124),(db-.1,y1-1.25,.124),(db-.1,y1-.15,.124),(da+.1,y1-.15,.124)])
     for u,v in((da-(db-da)/2+.05,da+.05),(db-.05,db+(db-da)/2-.05)):                                                                                                   # 横へ開いた戸
         [P.front("硝子",u+.04,v-.04,.18,2.2,y1-.065,g) for g in(1,-1)]; [P.box("サッシ",*q,y1-.085,y1-.045,*e,bottom=True) for q,e in(((u,u+.04),(.125,2.2)),((v-.04,v),(.125,2.2)),((u,v),(2.15,2.2)),((u,v),(.125,.18)))]; P.front("看板_緑",(u+v)/2-.12,(u+v)/2+.12,1.28,1.42,y1-.040)
+def suritsuke(P,l,w,n,m="道_古い"):
+    """道（歩道）のほうが高い敷地で、道ぎわの段を、奥行き n の坂でなくす。人も車も、つまずかずに入れる"""
+    r=city.roads()[l["e"]]; d=l["r"][4]/2; up=.13 if r.walk else .0; k=max(2,round(w/1.2)); C=[]
+    for i in range(k+1):
+        x=-w/2+w*i/k; v=next((v for v in(d-.6+.05*t for t in range(50)) if r.near(*P.p(x,v,0)[:2])[2]<=r.w/2-.02),None)
+        if v is not None: C.append((x,v,max(0,r.h(r.near(*P.p(x,v,0)[:2])[0])+up-P.z)))
+    if C and .05<max(q[2] for q in C)<1.05: [P.poly(m,[(a,d-n,.009),(b,d-n,.009),(b,e,g+.004),(a,c,f+.004)]) for (a,c,f),(b,e,g) in zip(C,C[1:]) if max(f,g)>.03 and b-a<1.3]
 def konbini(P,l,w,d,r,L,name="ナシノストア"):
     """コンビニ。平屋で、前は駐車場。屋号は架空"""
     if d<10.4 or w<8.9: return biru(P,l,w,d,r,L,2,True)
-    W,D=min(w-1.6,20),min(max(d*.55,6.9),12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); (shell(P,"壁_白",-W/2,W/2,y0,y1-.02,h) if L>=3 else P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上")); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
+    W,D=min(w-1.6,20),min(max(d*.55,6.9),12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); suritsuke(P,l,w,min(2.4,d/2-y1-.5)) if L>=2 else 0; (shell(P,"壁_白",-W/2,W/2,y0,y1-.02,h) if L>=3 else P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上")); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
     ak=lambda c: c.replace("看板_","看板灯_"); P.box(ak(m),-W/2-.1,W/2+.1,y1-.05,y1+.35,2.9,3.95,bottom=True); P.front("看板灯_白",-W/2-.1,W/2+.1,3.3,3.42,y1+.36); omote.text(P,ak(i),name,omote.width(name,.5)/2,3.72,.5,y1+.37) if L>=2 else 0
     if L>=3: [P.box("壁_白",u,v,y1-.3,y1+.03,0,2.95) for u,v in((-W/2,-W/2+.25),(W/2-.25,W/2))]; P.box("側溝",-W/2,W/2,y1-.25,y1+.06,0,.1); mise(P,-W/2+.25,W/2-.25,max(y0+.3,y1-9),y1-.02,2.75,R("コンビニ",l["s"])); michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
     else: P.front("店の窓",-W/2+.4,W/2-.4,.3,2.7,y1+.01)
