@@ -73,6 +73,26 @@ def swept(P,r):
     """段のすみに吹き寄せられた落ち葉。x に沿って55cm、+y の側に壁"""
     import ki
     for i in range(70): e=abs(r.gauss(0,.075)); ki.leaf(P,r.choices(("落葉_茶","落葉_朽","落葉_黄"),(5,4,1))[0],(r.gauss(0,.15),.0-min(e,.22),.006+.026*r.random()*(1-min(1,e/.2))),ki.unit((r.gauss(0,.4),r.gauss(0,.4)-.2,1)),r.uniform(.020,.040),r,0)
+def seam(P,r):
+    """際の草。側溝のふたと塀のすき間に、一列に生える。x に沿って60cm、+y の側に壁。葉は壁をよけて、道の方へ寝る"""
+    H=[(r.uniform(-.26,.26),r.uniform(.25,1.)) for _ in range(r.randint(3,6))]
+    for _ in range(150):
+        c,k=r.choice(H); a=r.gauss(-1.571,.95); x=c+r.gauss(0,.035); blade(P,tone(r,.26,.24),x,-abs(r.gauss(0,.006)),0,a if math.sin(a)<.12 else -a,r.uniform(.05,.21)*(.45+.55*k),r.uniform(.0013,.0027),r.uniform(.08,.85),r.uniform(.3,1.3),3)
+    c,k=r.choice(H)
+    for i in range(9): a=-.2-2.75*i/8+r.uniform(-.15,.15); l=r.uniform(.04,.09); blade(P,tone(r,.1,.4),c,-.004,.003,a,l,l*r.uniform(.10,.17),r.uniform(.7,1.2),r.uniform(.2,.6),4)
+def drift(P,r):
+    """吹きだまり。壁ぎわに細く長くたまった落ち葉と、小枝。x に沿って1.1m、+y の側に壁"""
+    import ki; H=[(r.uniform(-.38,.38),r.uniform(.06,.19)) for _ in range(4)]
+    for i in range(120):
+        c,k=r.choice(H); e=min(abs(r.gauss(0,.050)),.24); ki.leaf(P,r.choices(("落葉_茶","落葉_朽","落葉_黄"),(5,4,1))[0],(r.gauss(c,k),-.012-e,.005+.022*r.random()*(1-min(1,e/.12))),ki.unit((r.gauss(0,.4),r.gauss(0,.4)-.15,1)),r.uniform(.013,.031),r,0)
+    for _ in range(5): x,y,a=r.uniform(-.4,.4),-r.uniform(.02,.12),r.gauss(0,.5); l=r.uniform(.04,.11); ki.rod(P,"幹",(x,y,.006),(x+l*math.cos(a),y+l*math.sin(a)*.4,.008),.0016,.0010,3)
+def collar(P,r):
+    """電柱の根もと。半径17cmの柱のまわりに、草と落ち葉。片がわに多い"""
+    import ki; g=r.uniform(0,6.283)
+    H=[(g+r.gauss(0,.75),r.uniform(.3,1.)) for _ in range(6)]
+    for _ in range(150):
+        a,t=r.choice(H); a+=r.gauss(0,.13); k=.172+abs(r.gauss(0,.012)); b=a+r.gauss(0,.55); blade(P,tone(r,.24,.25),k*math.cos(a),k*math.sin(a),0,b,r.uniform(.05,.23)*(.4+.6*t),r.uniform(.0013,.0028),r.uniform(.10,.85),r.uniform(.3,1.3),3)
+    for _ in range(26): a=g+r.gauss(.5,.9); k=.185+abs(r.gauss(0,.05)); ki.leaf(P,r.choice(("落葉_茶","落葉_朽")),(k*math.cos(a),k*math.sin(a),.005+.012*r.random()),ki.unit((r.gauss(0,.35),r.gauss(0,.35),1)),r.uniform(.013,.030),r,0)
 def bamboo(P,r):
     """笹。細い茎の先に、長い葉が手のひらのように付く"""
     for _ in range(26):
@@ -129,7 +149,7 @@ def row(P,x,y0,y1,r,k):
     while y<y1-.3:
         if r.random()>.06: put(P,n,x+r.gauss(0,.015),y+r.gauss(0,.02),r,.172,g*r.uniform(.8,1.15))
         y+=s
-KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3),"落ち葉":(litter,5),"段の葉":(swept,4),"笹":(bamboo,5),"しだ":(fern,4),"低い木":(shrub,4),"落ち枝":(fallen,4)}
+KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3),"落ち葉":(litter,5),"段の葉":(swept,4),"際の草":(seam,6),"吹きだまり":(drift,5),"柱の草":(collar,4),"笹":(bamboo,5),"しだ":(fern,4),"低い木":(shrub,4),"落ち枝":(fallen,4)}
 def lean(o,n,k=1.):
     """置いた形を、地面の傾き n に合わせて寝かせる。k は合わせる割合（草木は少し、落ち葉は全部）"""
     from mathutils import Vector,Quaternion
