@@ -5,7 +5,7 @@ import math,random
 
 RULES=[{"type":"prop","name":"PROP_みかんの皮_1","stages":["PROP_みかんの皮_1","PROP_みかんの皮_2","PROP_みかんの皮_3"],"stage_days":1,"season":"冬","cycle":[12,3]}]
 TRY=[("2027-01-03","c4_empty_day",240,""),("2027-01-04","c4_empty_lit",410,""),("2027-01-05","c2_empty_day",240,"")]
-CX,CY,TOP=.50,-2.44,1.5102; R=.101
+CX,CY,TOP=.50,-2.44,1.5118; R=.101
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
