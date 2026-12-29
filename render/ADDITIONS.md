@@ -117,6 +117,7 @@ https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/report.json
 | 梨くん | `Resident.blend` | 毎日の写真 |
 | 小物 | `Props_○○.blend` | 毎日の写真（`Additions.json` の条件に合う日） |
 | 街に置く形 | `Town_○○.blend` | 街の試し撮り（毎日の写真には、まだ街が映りません） |
+| 差し替える前のアパートの候補 | `Apartment_next.blend` | 撮り比べだけ（毎日の写真は `Apartment_201.blend` のまま） |
 
 これ以外の名前の .blend は受け取りません。
 

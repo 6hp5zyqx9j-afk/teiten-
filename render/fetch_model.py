@@ -40,7 +40,7 @@ def name(r):
     except Exception: pass
     e=f.get("extension",{}).get("value"); return v+("."+e if e else "")
 if __name__=="__main__":
-    sid=os.environ["TEITEN_ICLOUD"].strip().rstrip("/").split("/")[-1].split("#")[0]; out=sys.argv[1]; os.makedirs(out,exist_ok=True); want={"Apartment_201.blend","Resident.blend"}; memo="Additions.json"; got=set(); part=re.compile(r"^Props_[\w\-]{1,60}\.(blend|json)$")   # Props_○○.blend / .json は、あとから足した小物だけの小さいファイル（12MBまで、40個まで）
+    sid=os.environ["TEITEN_ICLOUD"].strip().rstrip("/").split("/")[-1].split("#")[0]; out=sys.argv[1]; os.makedirs(out,exist_ok=True); want={"Apartment_201.blend","Resident.blend"}; nxt="Apartment_next.blend"; want|={nxt} if os.environ.get("CANDIDATE") else set(); memo="Additions.json"; got=set(); part=re.compile(r"^Props_[\w\-]{1,60}\.(blend|json)$")   # Props_○○.blend / .json は、あとから足した小物だけの小さいファイル（12MBまで、40個まで）
     for t in range(4):
         try:
             for r in listing(sid).values():
@@ -50,6 +50,7 @@ if __name__=="__main__":
                 if os.path.getsize(p)==c["size"]: got.add(n); print("受け取り",n,c["size"])
         except Exception as e: say("やり直し",why(e))   # 例外の中身には URL が入りうるので出さない
         if got>=want:
+            if nxt in got: os.replace(os.path.join(out,nxt),os.path.join(out,"Apartment_201.blend")); print("差し替えの候補で撮ります")      # 試し撮りだけ。毎日の写真は CANDIDATE を付けない
             if full(): print("::warning::"+full(),flush=True)
             sys.exit(0)
         time.sleep(30)
