@@ -76,6 +76,7 @@ def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True,skip=0):
         if o==skip: continue                                                     # 外階段のある側
         H=z0+fh*floors; X=lambda k: x+k*o; bx=lambda m,k0,k1,a,b,z,t: P.box(m,min(X(k0),X(k1)),max(X(k0),X(k1)),a,b,z,t,bottom=True)
         for y in((y0+.25,y1-.2) if big else (y0+.12,)): bar(P,"雨どい",(X(.07),y,.05),(X(.07),y,H),.045,5); bx("雨どい",0,.13,y-.06,y+.06,1,1.03)
+        if big: bx("側溝",0,.025,y0,y1,0,.32); [bx("壁_灰",0,.012,y0+.02,y1-.02,z0+fh*f-.03,z0+fh*f) for f in range(1,min(floors,6))]      # 足もとの立ち上がりと、階ごとの継ぎ目
         cols=[]; y=y0+r.uniform(1.2,2.6)
         while big and y<y1-1.6 and len(cols)<(3 if floors<5 else 2): cols.append((y,*r.choice(((.55,.8,1.25),(.75,1.0,1.05),(1.5,1.05,.95),(.45,.45,1.65))))); y+=r.uniform(2.6,4.6)
         for y,w,h,b in cols:

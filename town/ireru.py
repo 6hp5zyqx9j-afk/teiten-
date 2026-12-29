@@ -120,7 +120,7 @@ def shell(l):
     if "r" not in l or l.get("st")=="空き家": return None
     if tenpo.is_(l): return tenpo.shell(l)
     h=house(l) if l["use"]=="家" and min(l["r"][3:])>=4.5 else None; J=h and h["J"]
-    return h if h and min(J["W"],J["D"])>=4.1 and max(J["W"],J["D"])>=(5.9 if len(J["floors"])>1 else 4.6) else None                # 細すぎる家は、部屋がおさまらない
+    return h if h and min(J["W"],J["D"])>=3.3 and max(J["W"],J["D"])>=(5.7 if len(J["floors"])>1 else 4.4) else None                # 細すぎる家は、部屋がおさまらない
 def near(dist,reach=8):
     """dist(x,y) が reach 以内の、入れる建物ぜんぶ"""
     for l in city.chizu()["敷地"]:
