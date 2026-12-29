@@ -183,7 +183,7 @@ def steps(M,way,L):
     for a,b in on: run[-1].__setitem__(1,b) if run and abs(run[-1][1]-a)<.01 else run.append([a,b])
     for a,b in run:                                                                        # 袖の壁。段の続く所だけ。平らな所では、家へ入れるように切る
         if b-a<1: continue
-        K=stops(way,a,b,1.); top=lambda q:max(way.h(q),max((max(h0,h1) for u,v,h0,h1,_ in S if u-.01<=q<=v+.01),default=0))+.13
+        K=stops(way,a,b,2.); up=max(0,max(h-way.h(q) for u,v,h0,h1,_ in S if u>a-.01 and v<b+.01 for q,h in((u,h0),(v,h1))))+.11; top=lambda q:way.h(q)+up      # どの段の角よりも上を通る、まっすぐな線
         for o in(-w,w):
             i=o-SL*(1 if o>0 else -1)
             for u,v in zip(K,K[1:]):
