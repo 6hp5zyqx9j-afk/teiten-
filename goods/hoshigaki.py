@@ -1,15 +1,15 @@
-"""軒の干し柿。皮をむいた渋柿を、白いひもに結んで物干し竿から3本。3日ごとに4段階で、縮み、しわが寄り、黒ずんで、白い粉をふく。
-   晴れた日だけ外に出す。毛布（12-22 から18日ごとの1日）とは重ならない。最後の段階では、1つだけ先に食べられて、ひもの輪が残る。
-   竿の X1.43〜2.55 は洗濯物、X1.05〜1.14 は靴下が掛かるので、そこをよけて下げる。
+"""軒の干し柿。秋に吊るした渋柿6個（モデルの「窓辺_渋柿を吊るした日」）の、その後。同じ竿の同じ所に、3個ずつ2本。
+   3日ごとに4段階で、縮み、しわが寄り、黒ずんで、白い粉をふく。3段階目から、食べた分だけひもの輪が残る。
+   晴れた日だけ外に出す。竿の X1.02 から先は洗濯物と靴下が掛かるので、X0.96 までに収める。秋の柿とは月を分ける。
    色と粉は頂点ごとに塗る。1つずつ形も向きも乾き具合もちがう"""
 import math,random
 
-RULES=[{"type":"prop","name":"PROP_干し柿_1","stages":[f"PROP_干し柿_{k}" for k in range(1,5)],"stage_days":3,"weather":"晴れ","month":[11,12,1],"cycle":[36,12],"start":"2026-12-28"}]
+RULES=[{"type":"prop","name":"PROP_干し柿_1","stages":[f"PROP_干し柿_{k}" for k in range(1,5)],"stage_days":3,"weather":"晴れ","month":[12,1],"cycle":[36,12],"start":"2026-12-28"}]
 TRY=[("2026-12-29","c3_empty_day",240,""),("2027-01-02","c3_laundry_day",240,""),("2027-01-07","c3_empty_day",240,"")]
 PY,PZ,PR=3.72,1.96,.018
 #         X、結び目から最初の実まで、実の間、数
-STRINGS=((.985,.085,.128,5),(1.195,.120,.133,5),(1.365,.070,.125,4))
-EATEN=(1,4)                                                               # 最後の段階で無くなっている実
+STRINGS=((.765,.150,.180,3),(.905,.110,.172,3))
+EATEN=((),(),((1,2),),((1,2),(1,1),(0,2)))                                # 段階ごとの、もう無い実（ひも、上から何番目）
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -17,7 +17,7 @@ FRESH=(.56,.170,.018); AMBER=(.27,.050,.009); DARK=(.115,.026,.010); BLOOM=(.40,
 
 def fruit(at,k,seed):
     """皮をむいた渋柿。へたが上、先が少しとがる。k は乾き具合 0〜1"""
-    r=random.Random(seed); f=[r.uniform(0,6.28) for _ in range(9)]; n,m=26,38; R=.0335*r.uniform(.92,1.07)*(1-.33*k); H=.076*r.uniform(.94,1.06)*(1-.17*k); turn=r.uniform(0,6.28); lx,ly=r.uniform(-.10,.10),r.uniform(-.10,.10); flat=1-.20*k*r.random(); v=[]; col=[]
+    r=random.Random(seed); f=[r.uniform(0,6.28) for _ in range(9)]; n,m=40,60; R=.0335*r.uniform(.92,1.07)*(1-.33*k); H=.076*r.uniform(.94,1.06)*(1-.17*k); turn=r.uniform(0,6.28); lx,ly=r.uniform(-.10,.10),r.uniform(-.10,.10); flat=1-.20*k*r.random(); v=[]; col=[]
     for i in range(n+1):
         t=i/n; a=math.pi*t; base=math.sin(a)**.78*(1-.30*step(.45,1,t)); z=-H*(.5-.5*math.cos(a))
         for j in range(m):
@@ -50,7 +50,7 @@ def pipe(n,P,rad,C,sides=6):
         for j in range(sides): t=2*math.pi*j/sides; v.append(tuple(p[q]+rad*(u[q]*math.cos(t)+w[q]*math.sin(t)) for q in range(3))); col.append(C[i])
     return n,v,[(i*sides+j,i*sides+(j+1)%sides,(i+1)*sides+(j+1)%sides,(i+1)*sides+j) for i in range(N-1) for j in range(sides)]+[tuple(range(sides))[::-1],tuple((N-1)*sides+j for j in range(sides))],col,True
 
-def string(x,s,first,gap,count,k,last):
+def string(x,s,first,gap,count,k,gone):
     r=random.Random(s*11+5); out=[]; rr=PR+.0024; top=PZ-rr
     for q in(-.0035,.0035):                                                       # 竿に2巻き
         P=[(x+q+.0016*math.sin(3*t),PY+rr*math.cos(t),PZ+rr*math.sin(t)) for t in(2*math.pi*i/20 for i in range(21))]; out.append(pipe("ひも",P,.0018,[TWINE]*21))
@@ -61,13 +61,13 @@ def string(x,s,first,gap,count,k,last):
     out.append(pipe("ひも",pts,.0017,col))
     for i,z in enumerate(Z):
         a=at(z+.0125); side=(-1 if i%2 else 1); g=r.uniform(0,6.28); c=(a[0]+.004*math.cos(g),a[1]+.004*math.sin(g),z)
-        if last and (s,i)==EATEN:                                                  # 食べたあとの、ひもの輪
+        if (s,i) in gone:                                                  # 食べたあとの、ひもの輪
             out.append(pipe("ひも",[(a[0]+.011*math.sin(t)*side,a[1]+.003*math.sin(t),a[2]-.016+.016*math.cos(t)) for t in(2*math.pi*j/14 for j in range(15))],.0015,[TWINE]*15)); continue
         out.append(pipe("ひも",[(c[0]+.0050*math.cos(t),c[1]+.0050*math.sin(t),z+.0095+.0012*math.sin(2*t)) for t in(2*math.pi*j/12 for j in range(13))],.0018,[TWINE]*13))
         out+=fruit(c,max(0,min(1,k+r.uniform(-.09,.07))),s*17+i)
     return out
 
-def parts(): return {f"PROP_干し柿_{q+1}":[p for s,a in enumerate(STRINGS) for p in string(a[0],s,*a[1:],k,q==3)] for q,k in enumerate((.06,.44,.72,.97))}
+def parts(): return {f"PROP_干し柿_{q+1}":[p for s,a in enumerate(STRINGS) for p in string(a[0],s,*a[1:],k,EATEN[q])] for q,k in enumerate((.52,.70,.85,.98))}
 
 def join(L):
     """同じ材質の物を1つにまとめる"""
