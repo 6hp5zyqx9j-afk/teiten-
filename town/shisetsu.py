@@ -1,6 +1,6 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
-import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro
+import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo
 from city import R
 C={"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
 SIDING={"板壁":.18,"鉄板_灰":.34,"鉄板_青":.34,"鉄板_緑":.34}
@@ -414,6 +414,7 @@ def lot(M,l,L,ps=()):
     if u=="家": e=ie_(P,l,w,d,r,L)
     elif u=="アパート": Q=at(P,0,max(0,(d-16)/2)); Q.d=min(d,16); e=kit.block(Q,min(w,30),min(d,16),r,L,fl)
     elif u=="マンション": e=biru(P,l,w,d,r,L,fl,r.random()<.3)
+    elif tenpo.is_(l): e=tenpo.build(P,l,L)
     elif u in("店","ビル","診療所"): e=biru(P,l,w,d,r,L,fl,u!="診療所") if u!="店" or r.random()<.72 or w<5 else kit.house(P,min(w,15),d,r,L)
     elif u in("沿道店","スーパー"): ooki(P,l,w,d,r,L,1 if u!="スーパー" or w*d<1500 else 2,"ナシノストア" if u=="スーパー" else None)
     elif u=="大型店": ooki(P,l,w,d,r,L,3,"ナシノ")

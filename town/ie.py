@@ -111,7 +111,7 @@ def gate(P,wa,x0,x1,y,h,r):
     P.front("看板_白",x0-.22,x0-.05,1.0,1.1,y+.016); P.front("鉄",x0-.2,x0-.07,1.035,1.065,y+.019); P.box("鉄",x0-.21,x0-.07,y+.01,y+.04,.74,.90)
     k=r.random()
     if k<.75:
-        s=(x1-x0)/2; op=r.random()<.3
+        s=(x1-x0)/2; op=r.random()<.3 or getattr(P,"open",0)
         for hx,d in((x0,1),(x1,-1)):
             c,q=(d*math.cos(1.35),-math.sin(1.35)) if op else (d,0); f=lambda u,z:(hx+c*u,y-.16+q*u,z); [bar(P,"門",f(.03,z),f(s-.02,z),.016,4) for z in(.12,.62,1.02)]
             for i in range(8): u=.04+(s-.07)*i/7; P.poly("門",[f(u-.009,.12),f(u+.009,.12),f(u+.009,1.04),f(u-.009,1.04)])
