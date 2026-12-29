@@ -129,4 +129,6 @@ def build(reach=3):
     c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0; outdoor(c)
     for q,k in LIT.items(): (x:=D.materials.get("街｜"+q)) and glow(x,k,3.1)
     for q,k in(("街灯",14),("灯具",5)): (x:=D.materials.get("街｜"+q)) and glow(x,k)
+    for x in D.materials:                                                    # 街の窓や灯は数が多い。光を探す相手から外し、見えたときと、当たったときだけ光らせる。部屋の灯の分を取らない
+        if x.name.startswith("街｜"): x.cycles.emission_sampling="NONE"
     night(False); bpy.context.view_layer.update(); print("done 街:",n,"三角形",len(c.objects),"個 列車",w,round(time.time()-t0,1),"秒",flush=True)
