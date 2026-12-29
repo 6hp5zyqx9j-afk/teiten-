@@ -49,10 +49,14 @@ def split(P,wl):
     y=getattr(P,"era",1985); q=omote.rnd(P,"張り分け")
     if q.random()>.40: return wl
     return "板壁" if y<1972 and wl!="板壁" else q.choice([m for m in(("タイル_茶","壁_茶","タイル_灰") if y<2003 else ("壁_茶","タイル_灰","壁_灰")) if m!=wl])
-def house(P,w,d,r,L):
-    a=min(w-1.6,r.uniform(6,9.5)); b=min(d-2.4,r.uniform(6.5,9.5)); x0=-w/2+.8+r.random()*max(0,w-1.6-a); x1=x0+a; y1=d/2-r.uniform(1.4,2.6); y0=max(-d/2+.7,y1-b)
+def plan(f,w,d,r):
+    """家の場所。f は saka.foot（gap 横にあける車庫のはば、mae 表にあける段の長さ）"""
+    a=min(w-1.6,r.uniform(6,9.5)); b=min(d-2.4,r.uniform(6.5,9.5)); gap=f["gap"] if f else 0; mae=f["mae"] if f else 0; a=min(a,w-.9-gap) if gap else a; q=r.random(); q=f["q"] if f and "q" in f else q; x0=-w/2+.8+(0 if gap else q*max(0,w-1.6-a)); x1=x0+a; y1=d/2-max(mae,r.uniform(1.4,2.6)); y0=max(-d/2+.7,y1-b)
     if y1-y0<4.6: y1=min(y1,d/2-.75) if d>6.2 else d/2-.6; y1=max(y1,min(d/2-.6,-d/2+.45+4.6)); y0=max(-d/2+.45,min(y0,y1-4.6))      # 奥行の浅い敷地では、前と裏のあきをつめる
     if x1-x0<4.4: k=min(4.4,w-.9); x0=max(-w/2+.45,min((x0+x1-k)/2,w/2-.45-k)); x1=x0+k
+    return x0,x1,y0,y1
+def house(P,w,d,r,L):
+    k_=getattr(P,"saka",None); x0,x1,y0,y1=plan(k_,w,d,r); a_=x1-x0
     wl,rf=r.choice(WALL),r.choice(ROOF); n=2 if r.random()<.88 and y1-y0>=4.3 and max(x1-x0,y1-y0)>=5.9 else 1; z=.45+2.85*n; wl,rf=age(P,wl,rf)
     P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); lw=split(P,wl) if n>1 else wl; [P.box(m,x0,x1,y0,y1,u,v) for m,u,v in(((lw,.45,3.24),(wl,3.24,z)) if lw!=wl else ((wl,.45,z),))]; P.box("鼻_茶" if getattr(P,"era",1985)<1990 else "サッシ",x0-.03,x1+.03,y0-.03,y1+.03,3.19,3.30,bottom=True) if lw!=wl else 0; k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
     if k<.5: h=r.uniform(1.3,2); gable(P,rf,wl,x0,x1,y0,y1,z,h); (ie.roof(P,"切妻",rf,x0,x1,y0,y1,z,h,ri),ie.tsuma(P,wl,x0,x1,y0,y1,z,h,omote.rnd(P,"妻"))) if fine else 0
@@ -74,14 +78,26 @@ def house(P,w,d,r,L):
         k=r.random() if n>1 else 0
         if bal: q=x1-bx; P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); glass(P,x1-q,x1-.7,3.35,5.3,y1,1,L,ri,False); ie.balcony(P,x1-q-.3,x1-.3,y1,y1+.95,3.05,ri) if fine else 0
     if L>=3:
-        ie.wall(P,x0,x1,y0,y1,n,ri); ie.door(P,x0+.55,x0+1.45,y1+.04,ri,d/2-y1+.12)
-        wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); t=.45 if wa=="生垣" else .12; g=x0+.2
+        fumi=k_["dep"] if k_ and k_.get("mono") and not k_["hata"] else 0; P.fumi=fumi
+        ie.wall(P,x0,x1,y0,y1,n,ri); P.hr=k_["h"] if k_ and not k_.get("mono") else 0; ie.door(P,x0+.55,x0+1.45,y1+.04,ri,d/2-fumi-y1+(.12 if not fumi else -.1))
+        wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); E=getattr(P,"era",1985); qs=omote.rnd(P,"囲い"); u=qs.random(); ake=E>=2000 and u<.62 and not(k_ and k_.get("mono")=="下り" and k_["h"]<-.5)      # 平成の終わりからは、表に塀の無い家が多い
+        if E<1972 and u<.42: wa=qs.choice(("板壁","板壁","鉄板_灰","石垣"))                      # 古い家の板塀、トタン塀、大谷石
+        elif E>=1990 and wa=="塀_ブロック" and u<.75: h=.62
+        t=.45 if wa=="生垣" else .12; g=x0+.2
         G2=min(w/2,g+2)
-        for n_,q in enumerate(((-w/2,g,d/2-t,d/2),(G2,w/2,d/2-t,d/2),(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0)))): ki.hedge(P,*q,h,n_) if wa=="生垣" else P.box(wa,*q,0,h)
-        ie.gate(P,wa,g+.28,G2-.28,d/2,h,ri) if G2-g>1.6 and g-.0>-w/2 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,h,ri) for u,v in((-w/2,g),(G2,w/2))]
-        if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r,.7)
-        if w-a>3.4: car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-2.6,r)
-        omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
+        if k_ and k_["hata"]: g,G2=max(-w/2,k_["g"][0]),min(w/2,k_["g"][1])
+        c=k_["car"] if k_ else None; dz=-k_["h"] if k_ and k_.get("mono") and not k_["hata"] else 0; dy=k_["yf"]-d/2 if dz else 0; hf=h+max(0,dz); V=[(-w/2,g),(G2,w/2)]      # 表の塀は、門と、車の口をあける
+        if c and c["k"]!="掘りこみ": V=[(p,q) for u,v in V for p,q in((u,min(v,c["x"][0]-.1)),(max(u,c["x"][1]+.1),v)) if q-p>.15]
+        V=[(max(u,-w/2),v) for u,v in V if v-max(u,-w/2)>.1]; yoko=not(k_ and k_["hata"] and sum(k_["g"])/2<-w/2+1)      # 旗竿地の通路がわには、塀を立てない
+        if ake: V=[]; ie.monchu(P if not dz else saka.Shift(P,dz,dy),g+.02,d/2,qs)
+        for n_,q in enumerate([(u,v,d/2-t,d/2) for u,v in V]+[(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0))][:yoko]): u=hf if q[1]-q[0]>t+.01 or q[2]>0 else h; ki.hedge(P,*q,u,n_) if wa=="生垣" else P.box(wa,*q,0,u)
+        ie.gate(saka.Shift(P,dz,dy) if dz else P,wa,g+.28,G2-.28,d/2,h,ri) if not ake and G2-g>1.6 and g>-w/2-.01 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,hf,ri) for u,v in V]
+        if n<3 and E<1988: P.masu=ie.masu(P,wl,x0,x1,y0,y1,w,d,omote.rnd(P,"建て増し"))
+        if k_: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
+        if r.random()<.45: q=(r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5); e=r.uniform(2,4.2); tree(P,*q,e,r,.7) if not k_ or not any(u-.5<q[0]<v+.5 and q[1]>y_-.5 for u,v,y_ in k_["ana"]+[(*k_["g"],d/2-k_["mae"])]) else 0
+        if w-a_>3.4 and (not c or c["k"] in("すりつけ","下りすりつけ","平ら")) and not(k_ and not c and abs(k_["h"])>.36): car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-(2.6 if not c else max(2.6,min(c["dep"]+1.9,d-3.2))),r)
+        omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2-fumi,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
+    elif k_ and L>=2: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
     return (x0+x1)/2,y1+.1,z-.4
 def block(P,w,d,r,L,floors,shop=False,office=False):
     """アパート、マンション、店の入ったビル"""
@@ -141,4 +157,4 @@ def car(P,x,y,r):
 def lot(M,l,L,ps=()):
     """1つの敷地。使い道ごとの建て方は shisetsu.py"""
     shisetsu.lot(M,l,L,ps)
-import michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu      # michi も kit を使うので、最後に読む
+import michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka      # michi も kit を使うので、最後に読む

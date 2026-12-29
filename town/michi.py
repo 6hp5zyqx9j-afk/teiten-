@@ -19,11 +19,12 @@ def stops(way,a,b,step=12):
 def band(M,m,way,a,b,o0,o1,z,z1=None,step=12,rim=None):
     """道に沿う帯。z1 を書くと、o0 の所に立つ面（縁石の横など）。rim は、o1 の側が塀ぎわの帯のはば（際の泥。hosou.grime）"""
     if b-a<.005: return
+    if z1 is None and o0*o1<0 and abs(o1-o0)>.2: band(M,m,way,a,b,o0,0,z,None,step,None); band(M,m,way,a,b,0,o1,z,None,step,None); return      # まん中の高まりをまたぐ帯は、2つに分ける
     K=stops(way,a,b,step)
     for s,e in zip(K,K[1:]):
         A,B=way.at(s,o0),way.at(e,o0); u,v=way.h(s),way.h(e)
         if z1 is not None: M.quad(m,[(*A,u+z),(*B,v+z),(*B,v+z1),(*A,u+z1)]); continue
-        C,D=way.at(e,o1),way.at(s,o1); P=[(*A,u+z),(*B,v+z),(*C,v+z),(*D,u+z)]; M.quad(m,P if o1>o0 else P[::-1])
+        C,D=way.at(e,o1),way.at(s,o1); T=way.top; P=[(*A,T(s,o0)+z),(*B,T(e,o0)+z),(*C,T(e,o1)+z),(*D,T(s,o1)+z)]; M.quad(m,P if o1>o0 else P[::-1])
         if rim: M.uv.setdefault(m,{})[len(M.f[m])-1]=[(rim,1),(rim,1),(0,1),(0,1)][::1 if o1>o0 else -1]
 @__import__("functools").lru_cache(None)
 def _beside():
@@ -102,7 +103,7 @@ def tomare(M,way,q,o,d,w=1.25,h=1.75):
         for s in S:
             for (a0,c0),(a1,c1) in zip(s,s[1:]):
                 z+=.0003; x0,y0,x1,y1=a0*w,c0*h,a1*w,c1*h; n=math.hypot(x1-x0,y1-y0); tx,ty=(x1-x0)/n,(y1-y0)/n; e=.05; Q=[(x0-tx*e-ty*.085,y0-ty*e+tx*.085*1.3),(x1+tx*e-ty*.085,y1+ty*e+tx*.085*1.3),(x1+tx*e+ty*.085,y1+ty*e-tx*.085*1.3),(x0-tx*e+ty*.085,y0-ty*e-tx*.085*1.3)]
-                M.quad("線",[(*way.at(q+d*(b+y),o+d*(w/2-x)),way.h(q+d*(b+y))+z) for x,y in Q][::-1])
+                M.quad("線",[(*way.at(q+d*(b+y),o+d*(w/2-x)),way.top(q+d*(b+y),o+d*(w/2-x))+z) for x,y in Q][::-1])
 def node(j): return city.chizu()["交差点"][j]
 def rule(way,i):
     """i の端の交差点での立場: (ほかの道の数, いちばん広い相手の幅, 止まる側か, 信号か)"""
@@ -112,10 +113,12 @@ def rule(way,i):
     stop=(not go and cross>=way.w-.6) or cross>way.w+.6 or(abs(cross-way.w)<=.6 and way.no%2==1 and len(O)>2); W=sorted([way.w]+[r.w for r,_ in O])[::-1]; sig=(W[0]>=14 and any(r.w>=6.4 for r,m in O+[(way,i)] if r.w<14) or sum(w>=14 for w in W)>2) and way.w>=5; return len(O),cross,stop,sig
 def surface(M,way,m="道"):
     """道の面。交差点の形とぴったり合う"""
-    k=1+hosou.lane(way.w); w=way.w/2; P=[(way.at(d,w),way.at(d,-w),z) for d,z in zip(way.d,way.z)]
-    for (a,b,u),(c,d,v) in zip(P,P[1:]):
-        M.quad(m,[(*b,u),(*d,v),(*c,v),(*a,u)])
-        if m=="道": M.uv.setdefault(m,{})[len(M.f[m])-1]=[(-w,k),(-w,k),(w,k),(w,k)]      # わだちの場所
+    k=1+hosou.lane(way.w); w=way.w/2; c=way.swell(); e=w-way.walk; O=(w,-w) if max(c)<=0 else (w,0,-w) if not way.walk else (w,e,0,-e,-w)      # まん中が少し高い
+    for i in range(len(way.d)-1):
+        d0,d1=way.d[i],way.d[i+1]
+        for o0,o1 in zip(O,O[1:]):
+            M.quad(m,[(*way.at(d,o),way.top(d,o)) for d,o in((d0,o1),(d1,o1),(d1,o0),(d0,o0))])
+            if m=="道": M.uv.setdefault(m,{})[len(M.f[m])-1]=[(o1,k),(o1,k),(o0,k),(o0,k)]      # わだちの場所
     for o in(w,-w): band(M,"側溝",way,0,way.L,o,0,-.35,0)
 def road(M,way,L):
     """1本の道。端は交差点の手前まで"""
@@ -140,7 +143,7 @@ def road(M,way,L):
         for i in range(int((b-a)/16+r.random())):                                         # 掘り返した跡
             q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),way,q,q+l,o,o+r.uniform(.6,1.3),.0052+.0003*(i%12))      # 重なっても黒く抜けないように、高さを変える
         for _ in range(int((b-a)/26+r.random())):                                         # マンホール
-            q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); P=Lay(M,way,q,o); P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
+            q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); M.quad("鉄ぶた",[(*way.at(q+.31*math.cos(i*.4488),o+.31*math.sin(i*.4488)),way.top(q+.31*math.cos(i*.4488),o+.31*math.sin(i*.4488))+.0135) for i in range(14)])
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
     if not hi and b-a>1: brink(M,way,a,b)
     if big and b-a>14: walk(M,way,a,b,r,hi)

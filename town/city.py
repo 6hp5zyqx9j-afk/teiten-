@@ -25,6 +25,15 @@ class Line:
     def at(s,q,o=0):
         k,t=s.seg(q); u=max(0,min(1,t)); a,b=s.q[k],s.q[k+1]; m,n=s.n[k],s.n[k+1]; return a[0]+(b[0]-a[0])*t+(m[0]+(n[0]-m[0])*u)*o,a[1]+(b[1]-a[1])*t+(m[1]+(n[1]-m[1])*u)*o
     def h(s,q): k,t=s.seg(q); t=max(0,min(1,t)); return s.z[k]+(s.z[k+1]-s.z[k])*t
+    def swell(s):
+        """道のまん中の高まり（水はけのため、まん中が少し高い）と、舗装のゆるい波。折れ目ごとの値で、両はしは 0。橋、階段、踏切の道は平ら"""
+        if "sw" not in s.__dict__:
+            n=len(s.q); w=getattr(s,"w",0); r=R("舗装の波",getattr(s,"no",0)); c=0 if getattr(s,"kind","")!="道" or s.no in fumikiri() or w<2.5 else min(.055,.0125*w); a=[r.uniform(0,6.28),r.uniform(0,6.28)]
+            s.sw=[0. if i in(0,n-1) else c*(1+.28*math.sin(s.d[i]*.19+a[0])+.18*math.sin(s.d[i]*.53+a[1])) for i in range(n)]
+        return s.sw
+    def top(s,q,o=0.):
+        """道の面の高さ。o は中心からの横の距離"""
+        k,t=s.seg(q); c=s.swell(); t=max(0,min(1,t)); e=getattr(s,"w",2)/2-getattr(s,"walk",0); return s.h(q)+(c[k]+(c[k+1]-c[k])*t)*max(0.,1-abs(o)/max(e,.3))
     def ang(s,q): k,t=s.seg(q); a,b=s.q[k],s.q[k+1]; return math.atan2(b[1]-a[1],b[0]-a[0])
     def near(s,x,y):
         """いちばん近い点の (道のり, 横, 距離)"""
@@ -51,6 +60,8 @@ def roads():
     for j,n in enumerate(chizu()["交差点"]):
         for e,i in n["e"]: out[e].ends[i]=j
     return out
+@functools.lru_cache(None)
+def fumikiri(): return {k["e"] for k in chizu()["線路と道"]}
 @functools.lru_cache(None)
 def rail(): d=chizu()["線路"]; return Line(d["q"],d["z"])
 @functools.lru_cache(None)

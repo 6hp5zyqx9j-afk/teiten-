@@ -54,12 +54,18 @@ class Shikichi:
             elif W>5.5:
                 wt=max(5.2 if k in("駅前","宿") else 7.4,A/min(D,dep*1.3)); n=round(W/wt)
                 if n>=2: i=n//2 if n<9 else n//2; cutv=("u",U.min()+W*i/n+r.uniform(-.06,.06)*W/n)
+        if not cutv and depth<16 and 185<p.area<470 and D>16.5 and W>8.6 and D>W*1.05 and k in("崖下","台","宿","古村","耕地","小開発","東町") and r.random()<.34: cutv=("v",V.min()+D*r.uniform(.44,.5)); opp=[]      # 古い大きな敷地が、代がわりで前と奥に割られた
         if cutv:
-            ax,x=cutv; d=400; m=np.array([(U.min()+U.max())/2,(V.min()+V.max())/2]); l=LineString([(x*u-d*v),(x*u+d*v)]) if ax=="u" else LineString([(x*v-d*u),(x*v+d*u)]); Q=polys(split(p,l))
+            wari=p.area<470 and cutv[0]=="v" and not opp; ax,x=cutv; d=400; m=np.array([(U.min()+U.max())/2,(V.min()+V.max())/2]); l=LineString([(x*u-d*v),(x*u+d*v)]) if ax=="u" else LineString([(x*v-d*u),(x*v+d*u)]); Q=polys(split(p,l))
             if ax=="u": l=LineString([x*u+(V.min()-9)*v,x*u+(V.max()+9)*v]); Q=polys(split(p,l))
             else: l=LineString([x*v+(U.min()-9)*u,x*v+(U.max()+9)*u]); Q=polys(split(p,l))
-            if len(Q)>1 and min(q.area for q in Q)>28:
-                for q in Q: s.cut(q,M,lo,hi,r,depth+1)
+            if len(Q)==2 and ax=="v" and not opp and k not in GREEN:           # 奥の家は、幅2.3mの細い通路で道に出る（旗竿地）
+                Q.sort(key=lambda q:-sum(f[1] for f in s.front(q))); g,h=Q
+                if h.area>74 and not [f for f in s.front(h) if f[1]>2.5] and g.area>66:
+                    U1=np.array(g.exterior.coords)@u; e=r.choice((0,1)); w=r.uniform(2.1,2.6); x0=(U1.min()-1,U1.min()+w) if e==0 else (U1.max()-w,U1.max()+1); y0,y1=V.min()-2,V.max()+2; n=box(0,0,1,1); band=Polygon([q0*u+q1*v for q0,q1 in((x0[0],y0),(x0[1],y0),(x0[1],y1),(x0[0],y1))]); sao=max(polys(g.intersection(band)) or [n],key=lambda t:t.area); H=unary_union([h,sao.buffer(.02,join_style="mitre")]).buffer(0); G=max(polys(g.difference(band)) or [n],key=lambda t:t.area)
+                    if H.geom_type=="Polygon" and sum(f[1] for f in s.front(H))>1.8 and G.area>58: H=H.difference(G); H=max(polys(H),key=lambda t:t.area); s.cut(G,M,lo,hi,r,depth+1); s.add(H,s.front(H),M,r).state="旗竿"; return
+            if len(Q)>1 and sorted(q.area for q in Q)[-2]>28 and not wari:
+                for q in Q: s.cut(q,M,lo,hi,r,depth+1) if q.area>28 else s.back(q,M)
                 return
         s.add(p,F,M,r)
     def field(s,p,M,r):
@@ -70,7 +76,7 @@ class Shikichi:
     def back(s,p,M,kind=None):
         """道に面していない奥の土地"""
         s.green.append((p,M,kind))
-    def rect(s,p,a,line):
+    def rect(s,p,a,line,deep=False):
         """敷地の中に入る、いちばん大きな四角。表の辺に合わせる。(中心, 向き, 間口, 奥行)"""
         u=np.array([math.cos(a),math.sin(a)]); v=np.array([-u[1],u[0]]); c=np.array(p.exterior.coords); U,V=c@u,c@v; v0=np.median([q@v for l,x,y in line for q in(x,y)]); best=None; vs=np.linspace(V.min()+.02,V.max()-.02,28); I=[]
         for q in vs:
@@ -78,7 +84,7 @@ class Shikichi:
             if not g: I.append(None); continue
             k=max(g,key=lambda k:k.length); x=np.array(k.coords)@u; I.append((x.min(),x.max()))
         i0=min(range(28),key=lambda i:abs(vs[i]-v0))
-        for i in range(max(0,i0-1),min(27,i0+7)):
+        for i in range(0 if deep else max(0,i0-1),27 if deep else min(27,i0+7)):
             lo,hi=-1e9,1e9
             for j in range(i,28):
                 if I[j] is None: break
@@ -89,7 +95,7 @@ class Shikichi:
         if not best: return None
         _,x,y,w,d=best; o=x*u+y*v; return (float(o[0]),float(o[1]),a,float(w)-.04,float(d)-.04)
     def add(s,p,F,M,r,use=None,name=None):
-        wide=max(s.edges[j].w for j,*_ in F); G=[q for q in F if q[1]>3.5] or F; j,t,a,L=max(G,key=lambda q:min(q[1],12)*(1+.5*(s.edges[q[0]].w>=wide-.1)*(q[1]>5))); q=s.rect(p,a,L); l=Lot(); l.poly=p; l.edge=j; l.rect=q; l.m=M; l.use=use; l.name=name; l.fl=0; l.w=s.edges[j].w; l.seed=f"{p.centroid.x:.0f}.{p.centroid.y:.0f}"; l.state=""; l.year=0; l.z=None
+        wide=max(s.edges[j].w for j,*_ in F); G=[q for q in F if q[1]>3.5] or F; j,t,a,L=max(G,key=lambda q:min(q[1],12)*(1+.5*(s.edges[q[0]].w>=wide-.1)*(q[1]>5))); q=s.rect(p,a,L,t<3.4 and p.area>80); l=Lot(); l.state=""; l.poly=p; l.edge=j; l.rect=q; l.m=M; l.use=use; l.name=name; l.fl=0; l.w=s.edges[j].w; l.seed=f"{p.centroid.x:.0f}.{p.centroid.y:.0f}"; l.state=""; l.year=0; l.z=None
         if q is None or min(q[3],q[4])<3.2 or t<2: l.use=l.use or "すき間"
         s.lots.append(l); return l
     def one(s,i):

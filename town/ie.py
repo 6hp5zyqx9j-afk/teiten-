@@ -103,7 +103,7 @@ def door(P,x0,x1,y,r,e=9):
     """玄関。枠、細い硝子、取っ手、段、郵便受けの上の灯り。e は道までのあき。せまければ段を短くして、道へ出ないようにする"""
     f=lambda m,a,b,c,d,k: P.box(m,a,b,y,y+k,c,d,bottom=True); [f("サッシ",a,a+.05,.42,2.55,.09) for a in(x0-.05,x1)]; f("サッシ",x0,x1,2.5,2.55,.09)
     q=x0+r.uniform(.15,.55); P.front("すりガラス",q,q+.16,.95,2.3,y+.046); bar(P,"車_銀",(x1-.12,y+.10,1.15),(x1-.12,y+.10,1.6),.014,5)
-    t=min(1.05,max(.45,e-.29)); P.box("側溝",x0-.35,x1+.45,y,y+t,0,.30); P.box("側溝",x0-.2,x1+.3,y+t,y+t+.31,0,.15); P.box("灯",x1+.22,x1+.36,y,y+.10,2.05,2.25,bottom=True)
+    t=min(1.05,max(.45,e-.29)); P.box("側溝",x0-.35,x1+.45,y,y+t,0,.30); P.box("側溝",x0-.2,x1+.3,y+t,y+t+.31,0,max(.03,(.30-getattr(P,"hr",0))/2) if e<1.5 else .15); P.box("灯",x1+.22,x1+.36,y,y+.10,2.05,2.25,bottom=True)
 def gate(P,wa,x0,x1,y,h,r):
     """門柱と、低い鉄の門。塀の上の笠木は wall で"""
     m="壁_灰" if wa=="生垣" else wa; g=x0-.28,x1+.28; H=max(1.25,h+.12)
@@ -115,9 +115,29 @@ def gate(P,wa,x0,x1,y,h,r):
         for hx,d in((x0,1),(x1,-1)):
             c,q=(d*math.cos(1.35),-math.sin(1.35)) if op else (d,0); f=lambda u,z:(hx+c*u,y-.16+q*u,z); [bar(P,"門",f(.03,z),f(s-.02,z),.016,4) for z in(.12,.62,1.02)]
             for i in range(8): u=.04+(s-.07)*i/7; P.poly("門",[f(u-.009,.12),f(u+.009,.12),f(u+.009,1.04),f(u-.009,1.04)])
+def monchu(P,x,y,r):
+    """塀の無い家の、道ぎわの門柱。表札、郵便の口、呼び鈴、足もとの低い植えこみ"""
+    m=r.choice(("壁_白","壁_灰","壁_茶","タイル_灰","壁_ベージュ")); w=r.uniform(.5,.95); a,b=x-w*.5,x+w*.35; h=r.uniform(1.3,1.55); P.box(m,a,b,y-.42,y-.24,0,h); P.box("側溝",a-.02,b+.02,y-.44,y-.22,h,h+.03,bottom=True); P.front("看板_白",a+.08,a+.34,h-.30,h-.18,y-.236); P.front("鉄",b-.36,b-.04,h-.62,h-.50,y-.236); P.front("鉄_灰",b-.16,b-.07,h-.30,h-.17,y-.236); P.box("灯具",(a+b)/2-.05,(a+b)/2+.05,y-.25,y-.18,h-.1,h-.02,bottom=True)
+def masu(P,wl,x0,x1,y0,y1,w,d,r):
+    """古い家の建て増し。横か裏のあいた所に、壁の色のちがう低い部屋か、波板のさしかけ"""
+    if r.random()>.46: return
+    L,R_,B=x0+w/2-.35,w/2-x1-.35,y0+d/2-.4; hut=r.random()<.45; m=r.choice(("鉄板_灰","鉄板_緑","板壁",wl)); rf=r.choice(("屋根_灰","屋根_青","鉄板_灰"))
+    if B>=1.5: t=min(B,r.uniform(1.6,2.7)); a=x0+r.uniform(.2,.9); b=min(x1-.3,a+r.uniform(2.4,4.2)); Q=(a,b,y0-t,y0); top=lambda x,y:2.62-.62*(y0-y)/t
+    elif R_>=1.5 and R_<2.9: t=min(R_,2.2); a=y0+.3; b=min(y1-2.4,a+r.uniform(2.4,3.8)); Q=(x1,x1+t,a,b); top=lambda x,y:2.62-.62*(x-x1)/t
+    else: return
+    a,b,c,e=Q
+    if b-a<1.4 or e-c<1.4: return
+    if hut: [bar(P,"木" if i%2 else "鉄_灰",(x,y,0),(x,y,top(x,y)),.04,4) for i,(x,y) in enumerate(((a+.08,c+.08),(b-.08,c+.08)) if e==y0 else ((b-.08,c+.08),(b-.08,e-.08)))]
+    else:
+        C=[(a,c),(b,c),(b,e),(a,e)]
+        for (p,q),(s,t_) in zip(C,C[1:]+C[:1]): P.poly(m,[(p,q,0),(s,t_,0),(s,t_,top(s,t_)),(p,q,top(p,q))])
+        u=(a+b)/2; e==y0 and (P.front("サッシ",u-.52,u+.52,1.15,1.95,c-.012,-1),P.front("すりガラス",u-.46,u+.46,1.2,1.9,c-.02,-1)); e!=y0 and (P.side("サッシ",(c+e)/2-.52,(c+e)/2+.52,1.15,1.95,b+.012,1),P.side("すりガラス",(c+e)/2-.46,(c+e)/2+.46,1.2,1.9,b+.02,1))
+    k=.16; F=[(a-k,c-k),(b+k,c-k),(b+k,e),(a-k,e)] if e==y0 else [(a,c-k),(b+k,c-k),(b+k,e+k),(a,e+k)]; F=[(x,y,top(x,y)+.03) for x,y in F]; P.poly(rf,F); P.poly("軒裏",F[::-1]); G=[(x,y,z+.05) for x,y,z in F]; P.poly(rf,G); [P.poly("鼻_茶",[p,q,t_,s]) for p,q,s,t_ in zip(F,F[1:]+F[:1],G,G[1:]+G[:1])]
+    return True
 def cap(P,wa,a,b,y0,y1,h,r):
     """ブロック塀の笠木と、ところどころの透かし"""
     if wa=="生垣" or b-a<.3: return
+    if wa in("板壁","鉄板_灰"): P.box("鼻_茶",a,b,y0-.03,y1+.03,h,h+.035,bottom=True); return
     P.box("側溝",a,b,y0-.02,y1+.02,h,h+.045,bottom=True)
     if wa!="塀_ブロック" or h<1.2: return
     x=a+.8
@@ -128,17 +148,17 @@ def wall(P,x0,x1,y0,y1,n,r):
     for z,t,k,m in(((.45,.05,.05,"サッシ"),) + (((3.22,.13,.028,r.choice(("鼻_茶","鼻_白"))),) if n>1 and r.random()<.55 else ())): P.box(m,x0-k,x1+k,y0-k,y1+k,z,z+t,bottom=True)
 def niwa(P,x0,x1,y0,y1,w,d,n,r):
     """家の足もと。門から玄関までの踏み石、横と裏の物（物置、ガスのボンベ、水栓、物干し）、妻の換気口、表札"""
-    e=d/2; u=x0+1.0; k=r.random()
+    e=d/2-getattr(P,"fumi",0); u=x0+1.0; k=r.random()
     if e-y1>1.5:                                                                          # 門から玄関まで
         if k<.5: P.box("歩道",u-.55,u+.55,y1+1.3,e-.02,-.04,.035)
         else: z=y1+1.62; m=r.choice(("側溝","段石")); [P.box(m,u-.27+.1*(i%2),u+.23+.1*(i%2),z+.62*i-.2,z+.62*i+.22,-.03,.04) for i in range(int((e-z-.1)/.62)+1)]
     L,Q=x0+w/2,w/2-x1; s=-1 if L>Q else 1; g=max(L,Q); sx=(x0 if s<0 else x1)                # あいている方の横
     if r.random()<.5 and min(L,Q)>.62:                                                   # ガスのボンベは、せまい方の横
         t=-s; b=x1 if t>0 else x0; y=y0+r.uniform(.6,1.4); [(drum(P,"鉄_灰",b+t*.27,y+.36*i,.155,.155,.06,1.12,12),drum(P,"鉄",b+t*.27,y+.36*i,.09,.09,1.12,1.27,8)) for i in range(2)]; P.box("側溝",*sorted((b+t*.08,b+t*.46)),y-.2,y+.56,0,.06); bar(P,"鉄",(b+t*.02,y+.18,1.0),(b+t*.10,y+.18,1.0),.02,4)
-    if g>1.5 and not(w-(x1-x0)>3.4):                                                      # 物置（車の無い家だけ）
+    if g>1.5 and not(w-(x1-x0)>3.4) and not getattr(P,"masu",0):                                                      # 物置（車の無い家だけ）
         a,b=sorted((sx+s*(g-.95),sx+s*(g-.2))); y=y0+.4; m=r.choice(("鉄板_灰","鉄板_緑","室外機")); P.box(m,a,b,y,y+1.5,.08,1.88); P.box("屋根_灰",a-.05,b+.05,y-.05,y+1.58,1.88,1.95,bottom=True); f=a if s>0 else b; [P.side("サッシ",y+.04+.72*i,y+.72+.72*i,.12,1.84,f-s*(.006+.004*i),-s) for i in range(2)]; [P.box("側溝",a+.02,b-.02,v,v+.15,0,.08) for v in(y+.05,y+1.3)]
     if r.random()<.55: t=x1-r.uniform(.3,.8); P.box("側溝",t-.05,t+.05,y1+.12,y1+.22,0,.86); bar(P,"車_銀",(t,y1+.22,.74),(t,y1+.33,.72),.014,5); P.box("側溝",t-.24,t+.24,y1+.14,y1+.60,0,.09)                                          # 外の水栓
-    if y0+d/2>1.55:                                                                       # 裏の物干し
+    if y0+d/2>1.55 and not getattr(P,"masu",0):                                                                       # 裏の物干し
         a,b=x0+.6,min(x1-.4,x0+3.4); v=y0-.95; [bar(P,"車_銀",(q,v,0),(q,v,1.95),.02,6) for q in(a,b)]; [bar(P,"車_銀",(q,v-.3,1.8),(q,v+.3,1.8),.014,4) for q in(a,b)]; hang(P,a-.2,b+.2,v-.26,1.84,r) if r.random()<.6 else bar(P,"車_銀",(a-.2,v-.26,1.84),(b+.2,v-.26,1.84),.014,5)
     for y,o in((y1,1),(y0,-1)):                                                           # 床下の換気口
         x=x0+2.4
