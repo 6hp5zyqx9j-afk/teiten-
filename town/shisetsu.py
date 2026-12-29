@@ -399,12 +399,14 @@ def kouen(M,l,L):
         if d>18: Q=at(P,-w/2+5,-d/2+4.5); Q.z=city.ground(Q.x,Q.y); [Q.box("木",u-.09,u+.09,v-.09,v+.09,-.2,2.5) for u in(-2.4,0,2.4) for v in(-1.4,1.4)]; [Q.box("木",-3,3,v-.06,v+.06,2.5,2.62,bottom=True) for v in(-1.4,-.7,0,.7,1.4)]; [michi.bush(Q,r.uniform(-2.8,2.8),r.uniform(-1.5,1.5),2.5,r.uniform(.25,.45),r,16) for _ in range(26)]
 def kouen_mono(M,l,p,P,w,d,a,r):
     """公園のふちの低い柵と入口の車止め、水飲み、時計、鉄棒、掲示板、便所、くずかご。どれも足もとの地面の高さに立てる"""
-    g=city.ground; T=lambda x,y,t=0.: kit.Put(M,x,y,t,g(x,y)); m=r.choice(("柵","鉄_灰","看板_緑")); n=len(p); A=sum(u[0]*v[1]-v[0]*u[1] for u,v in zip(p,p[1:]+p[:1])); o=1 if A>0 else -1
+    g=city.ground; T=lambda x,y,t=0.: kit.Put(M,x,y,t,g(x,y)); m=r.choice(("柵","鉄_灰","看板_緑")); n=len(p); A=sum(u[0]*v[1]-v[0]*u[1] for u,v in zip(p,p[1:]+p[:1])); o=1 if A>0 else -1; far=20.
     for (x0,y0),(x1,y1) in zip(p,p[1:]+p[:1]):
         e=math.dist((x0,y0),(x1,y1))
-        if e<5: continue
-        c,q=(x1-x0)/e,(y1-y0)/e; f=lambda t:(x0+c*t-q*.45*o,y0+q*t+c*.45*o); G=[e*(i+.5)/k for k in(max(1,round(e/26)),) for i in range(k)]; t=.8; prev=None
-        while t<e-.6:
+        if e<1.2: continue
+        c,q=(x1-x0)/e,(y1-y0)/e; f=lambda t:(x0+c*t-q*.45*o,y0+q*t+c*.45*o); G=[]; v=22-far                                             # 入口は、ふちにそって22mごと
+        while v<e-1.7: G+=[max(1.7,v)] if e>4 else []; v=(G[-1] if G else e)+22
+        far=e-G[-1] if G else far+e; t=.25; prev=None
+        while t<e-.1:
             if any(abs(t-v)<1.5 for v in G): prev=None; t+=.1; continue
             x,y=f(t); h=g(x,y); michi.drum(T(x,y),"側溝",0,0,.055,.055,-.1,.72,6)
             if prev: [michi.bar(michi.World(M),m,(*prev[:2],prev[2]+z),(x,y,h+z),.021,6) for z in(.32,.62)]
