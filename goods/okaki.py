@@ -2,13 +2,13 @@
    2日ごとに5段階。金づちで割った大きなかけら → 小さく欠いて新聞紙に広げる → 乾いて縮み、黄ばんでひびが入る → 揚げて鉢に山もり → 底に数個。
    最初の形は、丸い餅を本当に平らな面で切り分けて作る。割れた面はざらつき、外の皮は粉をふく。
    360日ごとの10日間（2027-01-11 から）。360 は白菜の15日と豆苗の30日の倍数なので、何年たっても同じ場所で重ならない。
-   見えるのは CAM02。白いかけらが沈まないように、新聞紙は暗い黄ばみにする"""
+   見えるのは CAM02。白いかけらと、柄の赤い金づちが沈まないように、新聞紙は暗い黄ばみにする"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_おかき_1","stages":[f"PROP_おかき_{k}" for k in range(1,6)],"stage_days":2,"cycle":[360,10],"start":"2027-01-11"},{"type":"prop","name":"PROP_おかきの新聞","cycle":[360,10],"start":"2027-01-11"}]
 TRY=[("2027-01-11","c2_empty_day",240,""),("2027-01-15","c2_empty_day",240,""),("2027-01-17","c2_empty_lit",410,"")]
 TOP=.4502; PAPER=TOP+.0012; CX,CY=.895,-1.560                          # 踏み台の上の面、新聞紙の面、まん中
-SKIN=(.66,.62,.52); INNER=(.56,.51,.40); DRY=(.52,.40,.20); GOLD=(.45,.245,.085); BROWN=(.22,.090,.026)
+SKIN=(.66,.62,.52); INNER=(.56,.51,.40); DRY=(.52,.40,.20); GOLD=(.40,.175,.045); BROWN=(.22,.090,.026)
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -21,7 +21,7 @@ def paper(seed):
         for j in range(m+1):
             u,w=i/n,j/m; x,y=(u-.5)*W,(w-.5)*D; e=min(u,1-u)*W; q=min(w,1-w)*D
             z=.0002+.0011*(1-step(0,.012,abs(x+.004)))+.0016*step(.05,0,e)*(.5+.5*math.sin(9*w+ph[0]))+.0012*step(.04,0,q)*(.5+.5*math.sin(11*u+ph[1]))+.010*step(.07,0,math.hypot(W/2-x,D/2-y))
-            c=lerp((.30,.265,.19),(.25,.205,.13),step(.05,0,min(e,q))); band=int(w*5); k=int(u*4); p=(w*5)%1; s=(u*4)%1
+            c=lerp((.225,.185,.115),(.19,.145,.08),step(.05,0,min(e,q))); band=int(w*5); k=int(u*4); p=(w*5)%1; s=(u*4)%1
             if .05<p<.93 and .05<s<.95:
                 t=dark[(band*7+k*13)%400]
                 if t<.17: c=lerp(c,(.085,.080,.075),.55+.35*math.sin(40*u+ph[2])*math.sin(33*w+ph[3]))              # 写真
@@ -40,9 +40,9 @@ def hammer(add):
             for j in range(seg+1): t=2*math.pi*j/seg; v.append(tuple(o+ax*h+p*(rx*math.cos(t))+q*(ry*math.sin(t)))); col.append((*colf(h,t),0))
         add(name,v,grid(len(prof)-1,seg),col)
     L=(b-a).length
-    wood=lambda h,t: lerp(lerp((.36,.215,.095),(.25,.135,.055),.5+.5*math.sin(6*t+3*math.sin(38*h))),(.11,.065,.035),.65*step(.07,0,h)+.3*step(.17,.20,h))
+    wood=lambda h,t: lerp(lerp((.23,.115,.045),(.14,.065,.025),.5+.5*math.sin(6*t+3*math.sin(38*h))),(.36,.030,.018),step(.128,.122,h)*step(-.75,-.35,math.sin(3*t+70*h)+.4*math.sin(190*h)+.3))
     loop("おかきの木",a,d,s,up,[(0,.0,.0),(0,.0085,.0100),(.002,.0100,.0115),(.05,.0105,.0120),(.10,.0088,.0100),(.16,.0072,.0088),(L,.0065,.0088),(L+.015,.0062,.0085),(L+.0152,0,0)],wood)
-    steel=lambda h,t: lerp((.17,.165,.155),(.20,.085,.032),.55*step(.35,.9,.5+.3*math.sin(5*t+90*h)+.25*math.sin(210*h+2*t)))
+    steel=lambda h,t: lerp((.060,.058,.056),(.13,.050,.020),.55*step(.35,.9,.5+.3*math.sin(5*t+90*h)+.25*math.sin(210*h+2*t)))
     o=b-d*.004+M.Vector((0,0,.0018)); loop("おかきの鉄",o,s,d,up,[(-.043,0,0),(-.043,.0105,.0105),(-.0415,.0130,.0130),(-.032,.0130,.0130),(-.029,.0105,.0105),(.012,.0110,.0110),(.030,.0125,.0100),(.042,.0125,.0040),(.0425,0,0)],steel)
 
 def bowl(add):
@@ -138,8 +138,8 @@ def build():
         """新聞紙に、重ならないように広げる。乾くと縮んで、黄ばんで、少し反る"""
         r=random.Random(seed); P=[]
         for _ in range(9000):
-            s=r.uniform(.026,.040); x,y=r.uniform(-.192,.196),r.uniform(-.106,.106)
-            if len(P)<48 and all(math.hypot(x-a,y-b)>(s+q)*.60 for a,b,q in P): P.append((x,y,s))
+            s=r.uniform(.036,.054); x,y=r.uniform(-.192,.196),r.uniform(-.106,.106)
+            if len(P)<34 and all(math.hypot(x-a,y-b)>(s+q)*.56 for a,b,q in P): P.append((x,y,s))
         for i,(x,y,s) in enumerate(P):
             q=random.Random(seed*100+i); bm=nugget(q,s*(1-.13*dry),q.uniform(.48,.80)); t=q.uniform(0,6.28); side=q.random(); tone=q.random()
             C={k:k.co.copy() for k in bm.verts}
@@ -166,7 +166,7 @@ def build():
             bmesh.ops.rotate(bm,verts=bm.verts,cent=(0,0,0),matrix=Matrix.Rotation(q.uniform(0,6.28),3,"Z")@Matrix.Rotation(q.uniform(-.55,.55),3,"X")@Matrix.Rotation(q.uniform(-.4,.4),3,"Y")); bmesh.ops.translate(bm,verts=bm.verts,vec=(CX+x,CY+y,0)); settle(bm,PAPER+.0010+z)
             for k in bm.verts:
                 g=(int((k.co.x-CX)//h),int((k.co.y-CY)//h)); H[g]=max(H.get(g,0),k.co.z-PAPER-.0010)
-            def c(k): n,e,p=C[k]; a=lerp((.62,.46,.235),GOLD,.25+.6*tone+.5*n); a=lerp(a,BROWN,.75*step(.44,.66,e+.12*n)); a=lerp(a,(.74,.68,.55),.5*(noise.noise(p*900+off)>.40)); return (*a,0)
+            def c(k): n,e,p=C[k]; a=lerp((.52,.31,.115),GOLD,.25+.6*tone+.5*n); a=lerp(a,BROWN,.75*step(.44,.66,e+.12*n)); a=lerp(a,(.74,.68,.55),.5*(noise.noise(p*900+off)>.40)); return (*a,0)
             emit(bm,c,B)
         for _ in range(26 if N>20 else 60): a,d=r.uniform(0,6.28),.045*math.sqrt(r.random()); crumb(B,r,CX+d*math.cos(a),CY+d*math.sin(a),lerp(GOLD,BROWN,r.random()*.6),PAPER+.0082+(.0 if d<.04 else .002))
         for _ in range(14): crumb(B,r,CX+r.choice((-1,1))*r.uniform(.12,.19),CY+r.uniform(-.10,.10),GOLD)
