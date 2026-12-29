@@ -70,6 +70,8 @@ def assign(s):
             if u<(.11 if old else .015): l.state="空き家"
             elif l.year>=2023: l.state="新築"
         if l.use in("駐車場","空き地","畑"): l.year=0
+    for l in L:                                                          # 奥行き6m未満では、廊下と階段のあるアパートは建たない。ふつうの家にする
+        if l.use=="アパート" and l.rect and (l.rect[4]<6 or l.rect[3]<4.6): l.use="家"; l.fl=2
     for k,e,m,y in S.MISE:                                                # 町なかの店舗つきの家。ほかの敷地には影響しない
         l=L[min(range(len(L)),key=lambda i:math.hypot(L[i].rect[0]-e,L[i].rect[1]-m) if L[i].rect else 1e9)]
         if l.use in("家","店") and not l.name: l.use,l.name,l.fl,l.year,l.state="店",k,2,y,""
