@@ -4,7 +4,7 @@
    h["家"] h["扉"] h["硝子"]   面 [(材質, [(x,y,z)…], 足もとの標高)]。街の座標
    置いた物（自転車、植木鉢、木など）は share.put がいつもどおり街の物として並べる"""
 import math,random
-import city,kit,ie,omote,biru
+import city,kit,ie,omote,biru,saka
 from city import R
 TH=.12                                                                      # 外の壁の厚み
 class Rec(kit.Put):
@@ -66,7 +66,7 @@ def record(P,l,kind,x0,x1,y0,y1,floors,H,shop=None,ceil=2.45):
     return J
 def house(l):
     """ふつうの家"""
-    X,Y,a,w,d=l["r"]; P=Rec(None,X,Y,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.open=1; kit.house(P,min(w,17),d,R(l["s"]),3)
+    X,Y,a,w,d=l["r"]; P=Rec(None,X,Y,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.open=1; P.l=l; P.saka=saka.foot(l); kit.house(P,min(w,17),d,R(l["s"]),3)
     W=[q for m,q in P.F if m=="基礎"][:4]; x0,x1=min(p[0] for q in W for p in q)+.03,max(p[0] for q in W for p in q)-.03; y0,y1=min(p[1] for q in W for p in q)+.03,max(p[1] for q in W for p in q)-.03
     near=lambda v,u:abs(v-u)<1e-6; wall_=lambda A:near(A[1][0],A[1][1]) and near(A[1][0],y1) and near(A[0][0],x0) and near(A[0][1],x1) and A[2][1]-A[2][0]>2
     BD=list(dict.fromkeys((m,round(A[2][0],4),round(A[2][1],4)) for m,q in P.F if m.startswith(("壁_","板壁","タイル_")) for A in([span(q,i) for i in range(3)],) if wall_(A))); top=max(b[2] for b in BD)      # 壁の材質と高さ。1階と2階で張り分けた家は2つ
@@ -121,7 +121,7 @@ def shell(l):
     if "r" not in l or l.get("st")=="空き家": return None
     if tenpo.is_(l): return tenpo.shell(l)
     h=house(l) if l["use"]=="家" and min(l["r"][3:])>=4.5 else None; J=h and h["J"]
-    return h if h and min(J["W"],J["D"])>=3.3 and max(J["W"],J["D"])>=(5.7 if len(J["floors"])>1 else 4.4) else None                # 細すぎる家は、部屋がおさまらない
+    return h if h and min(J["W"],J["D"])>=3.25 and max(J["W"],J["D"])>=(5.7 if len(J["floors"])>1 else 4.4) else None                # 細すぎる家は、部屋がおさまらない
 def near(dist,reach=8):
     """dist(x,y) が reach 以内の、入れる建物ぜんぶ"""
     for l in city.chizu()["敷地"]:

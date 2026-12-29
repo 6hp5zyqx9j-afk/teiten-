@@ -8,14 +8,14 @@ BASE={"駅前":(1932,1968),"宿":(1890,1962),"崖下":(1930,1963),"耕地":(1930
 FAR={"駅前":600,"宿":300,"耕地":200,"崖下":160,"工場町":200,"小開発":150,"団地":200,"古村":150,"倉庫町":200,"丘の町":100,"台":120,"梨畑の町":100,"新田":100,"区画整理":180,"田":80}
 def year(r,k):
     a,b=BASE[k]; y=int(r.triangular(a,b+26,b)) if b>a else a
-    while r.random()<.9 and (n:=y+r.randint(27,62))<=2026: y=n             # 建て替え
+    while r.random()<.76 and (n:=y+r.randint(27,62))<=2026: y=n             # 建て替え
     return min(y,2026)
 def assign(s):
     E=s.edges; st=S.STATION[0],S.STATION[1]; H=s.K.G; L=s.lots; kara=0; r2=S
     P=np.array([[l.poly.centroid.x,l.poly.centroid.y] for l in L]); area=np.array([l.poly.area for l in L]); T=cKDTree(P)
     for l in L:                                                          # 高さ: 表の道に合わせ、土地が高ければ少し上げる
         e=E[l.edge]; x,y,a,w,d=l.rect or (l.poly.centroid.x,l.poly.centroid.y,0,4,4); v=np.array([-math.sin(a),math.cos(a)]); f=np.array([x,y])-v*d/2; q=LineString(e.q); t=q.project(Point(f)); D=np.r_[0,np.cumsum(e.d)]; zf=float(np.interp(t,D*q.length/max(D[-1],1e-6),e.z))
-        g=float(np.mean(C.at(H,np.array([x,x+v[0]*d*.35,x-v[0]*d*.2]),np.array([y,y+v[1]*d*.35,y-v[1]*d*.2])))); k=(g-zf)*.62; big=l.use in("学校","公園","工場","大型店","処理場","病院","配水場","墓地","梨園","畑","田","寺","神社"); k=max(-.45,min(.95,k)) if not big else max(-.8,min(.8,k)); l.z=round(zf+(k if abs(k)>.16 else .05),3)
+        g=float(np.mean(C.at(H,np.array([x,x+v[0]*d*.35,x-v[0]*d*.2]),np.array([y,y+v[1]*d*.35,y-v[1]*d*.2])))); l.z=(zf,g)
     have={l.name for l in L if l.name}
     for n,k,e,m,lo,hi in S.KOMONO:                                       # 小さな施設
         if n in have: continue
@@ -28,7 +28,7 @@ def assign(s):
     for i in order:
         l=L[i]; k=l.m[5]; r=rnd("使い道",l.seed); e=E[l.edge]; l.year=year(r,k); d=math.hypot(P[i][0]-st[0],P[i][1]-st[1]); w=l.w
         if l.use is not None:
-            l.fl={"学校":3 if l.poly.area<18000 else 4,"病院":5,"百貨店":8,"役所":3,"大型店":3,"スーパー":1+(d<500),"郵便局":2,"消防署":3,"診療所":2,"公民館":1,"幼稚園":2,"交番":1,"銭湯":1}.get(l.use,1)
+            l.fl={"学校":3 if l.poly.area<18000 else 4,"病院":5,"百貨店":8,"役所":3,"大型店":3,"スーパー":1+(d<500),"郵便局":2,"消防署":3,"診療所":2,"公民館":1,"幼稚園":2,"交番":1,"銭湯":1}.get(l.use,1); l.year=1974 if l.use=="梨くんのアパート" else l.year
             if l.use=="マンション": l.fl=max(4,min(14,round(min(400,w*50 if w<12 else 400)/45*r.uniform(.7,1.15)))); l.year=r.randint(1986,2023)
             continue
         A=l.poly.area; ww,dd=l.rect[3:] if l.rect else (0,0); hw=e.name=="梨野街道"; bigrd=w>=14; q=r.random(); shoten=(k=="駅前" and(w>=5 or d<260)) or(k=="宿" and hw) or(k=="東町" and e.name=="参道")
@@ -67,11 +67,14 @@ def assign(s):
         if l.use=="家" and k in("新田","古村") and A>520: l.use="農家"
         if l.use=="家":
             u=r.random(); old=l.year<1975
-            if u<(.11 if old else .015): l.state="空き家"
+            if l.state=="旗竿": pass
+            elif u<(.17 if old else .03): l.state="空き家"
             elif l.year>=2023: l.state="新築"
         if l.use in("駐車場","空き地","畑"): l.year=0
+    for l in L:                                                          # 奥行き6m未満では、廊下と階段のあるアパートは建たない。ふつうの家にする
+        if l.use=="アパート" and l.rect and (l.rect[4]<6 or l.rect[3]<4.6): l.use="家"; l.fl=2
     for k,e,m,y in S.MISE:                                                # 町なかの店舗つきの家。ほかの敷地には影響しない
-        l=L[min(range(len(L)),key=lambda i:math.hypot(L[i].rect[0]-e,L[i].rect[1]-m) if L[i].rect else 1e9)]
+        l=L[min(range(len(L)),key=lambda i:math.hypot(L[i].rect[0]-e,L[i].rect[1]-m) if L[i].rect and L[i].use in("家","店") and not L[i].name and L[i].state!="旗竿" and L[i].rect[3]>5.2 and L[i].rect[4]>8 else 1e9)]
         if l.use in("家","店") and not l.name: l.use,l.name,l.fl,l.year,l.state="店",k,2,y,""
         else: print("店を置けない",k,l.use)
     pts=[]                                                               # コンビニ: 広い道の角に、約450mごと
@@ -80,7 +83,26 @@ def assign(s):
         if l.w<6 or l.use not in("店","沿道店","家","ビル","駐車場") or not 130<area[i]<1500 or l.name or l.m[5] in("田",): continue
         if all(math.hypot(P[i][0]-x,P[i][1]-y)>470 for x,y in pts): pts.append(tuple(P[i])); l.use,l.fl,l.name,l.state,l.year="コンビニ",1,"コンビニ","",2005
     print("コンビニ",len(pts))
+    kai(L)
     return s
+BIG={"学校","公園","工場","大型店","処理場","病院","配水場","墓地","梨園","畑","田","寺","神社","池"}
+def kai(L):
+    """敷地の高さ。坂の横の家は、土地の高さに合わせて、道より上げたり下げたりする（段は saka.py）。平らな所の家も、水はけのために少しずつちがう高さに盛ってある。店やビルは、道と同じ高さ"""
+    for l in L:
+        if l.use=="家" and l.poly.area>620 and not l.name:                   # 家には広すぎる土地
+            A=l.poly.area; r=rnd("広い土地",l.seed); k=l.m[5]; l.use="倉庫" if k in("倉庫町","工場町") and A<4000 else "資材置き場" if k in("倉庫町","工場町") else "農家" if A<2300 else "畑"; l.state=""; l.fl=1 if l.use!="農家" else 2
+        zf,g=l.z; k=g-zf; r=rnd("高さ",l.seed)
+        if l.use in BIG: k=max(-.8,min(.8,k*.62)); k=k if abs(k)>.16 else .05
+        elif l.use=="家" and l.rect and min(l.rect[3:])>=5.5:
+            d=l.rect[4]; hi=max(.17 if d>=7.5 else .06,min(2.7,((d-7.5)/.27+1)*.175)); k*=.85
+            if l.state=="旗竿": hi=min(hi,.7)
+            q=r.random(); b=.05 if q<.42 else r.uniform(.09,.19) if q<.74 else r.uniform(.3,.55); b=b if l.m[5] not in("区画整理","丘の町","小開発") else min(b,.19) if q<.9 else r.uniform(.4,.8)
+            b=min(b,.06) if d<7.5 else b; k=max(k,b) if k>-.35 else k; k=max(-min(1.7,hi),min(hi,k))
+        elif l.use in("家","アパート","駐車場","空き地","農家"): k=max(-.2,min(.2,k*.62)); k=k if abs(k)>.12 else .05
+        elif l.use=="すき間": k=max(-.4,min(.9,k*.62)); k=k if abs(k)>.16 else .05
+        elif l.use in("梨くんのアパート","地下道"): k=.05
+        else: k=max(-.05,min(.15,k*.4)); k=k if abs(k)>.09 else .05
+        l.z=round(zf+k,3)
 def points(s):
     """停留所とごみ置き場。[(種類, 道の番号, 道のりの位置, 右左, 名前)]"""
     out=[]; seen=[]
