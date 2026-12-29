@@ -44,12 +44,17 @@ def age(P,wl,rf):
     if y<1965: return q.choice(("板壁","板壁","壁_クリーム","壁_茶")),q.choice(("屋根_灰","屋根_灰","屋根_黒"))
     if y>=2003: return q.choice(("壁_白","壁_白","壁_灰","壁_ベージュ","壁_茶")),q.choice(("屋根_黒","屋根_黒","屋根_灰","屋根_茶"))
     return wl,rf
+def split(P,wl):
+    """1階だけ壁を張り分ける家。古い家は下が板で上が塗り壁、中ごろはタイル、新しい家は濃い色。違う材質を返す"""
+    y=getattr(P,"era",1985); q=omote.rnd(P,"張り分け")
+    if q.random()>.40: return wl
+    return "板壁" if y<1972 and wl!="板壁" else q.choice([m for m in(("タイル_茶","壁_茶","タイル_灰") if y<2003 else ("壁_茶","タイル_灰","壁_灰")) if m!=wl])
 def house(P,w,d,r,L):
     a=min(w-1.6,r.uniform(6,9.5)); b=min(d-2.4,r.uniform(6.5,9.5)); x0=-w/2+.8+r.random()*max(0,w-1.6-a); x1=x0+a; y1=d/2-r.uniform(1.4,2.6); y0=max(-d/2+.7,y1-b)
     if y1-y0<4.6: y1=min(y1,d/2-.75) if d>6.2 else d/2-.6; y1=max(y1,min(d/2-.6,-d/2+.45+4.6)); y0=max(-d/2+.45,min(y0,y1-4.6))      # 奥行の浅い敷地では、前と裏のあきをつめる
     if x1-x0<4.4: k=min(4.4,w-.9); x0=max(-w/2+.45,min((x0+x1-k)/2,w/2-.45-k)); x1=x0+k
     wl,rf=r.choice(WALL),r.choice(ROOF); n=2 if r.random()<.88 else 1; z=.45+2.85*n; wl,rf=age(P,wl,rf)
-    P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); P.box(wl,x0,x1,y0,y1,.45,z); k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
+    P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); lw=split(P,wl) if n>1 else wl; [P.box(m,x0,x1,y0,y1,u,v) for m,u,v in(((lw,.45,3.24),(wl,3.24,z)) if lw!=wl else ((wl,.45,z),))]; P.box("鼻_茶" if getattr(P,"era",1985)<1990 else "サッシ",x0-.03,x1+.03,y0-.03,y1+.03,3.19,3.30,bottom=True) if lw!=wl else 0; k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
     if k<.5: h=r.uniform(1.3,2); gable(P,rf,wl,x0,x1,y0,y1,z,h); (ie.roof(P,"切妻",rf,x0,x1,y0,y1,z,h,ri),ie.tsuma(P,wl,x0,x1,y0,y1,z,h,omote.rnd(P,"妻"))) if fine else 0
     elif k<.88: h=r.uniform(1.4,1.9); hip(P,rf,x0,x1,y0,y1,z,h); ie.roof(P,"寄棟",rf,x0,x1,y0,y1,z,h,ri) if fine else 0
     else: P.box(wl,x0,x1,y0,y1,z,z+.45,"屋上")

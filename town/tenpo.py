@@ -39,7 +39,7 @@ def make(l,L=3):
     else:
         h=r.uniform(1.3,1.8); (kit.hip if (g:=r.random()<.4) else kit.gable)(P,*((rf,) if g else (rf,wl)),x0,x1,y0,y1,top,h); ie.roof(P,"寄棟" if g else "切妻",rf,x0,x1,y0,y1,top,h,ri) if L>2 else 0
     # ---- 店先: 柱、敷居、幕板、看板、日よけ
-    pm="木" if fr=="木" else "サッシ"; P.box("基礎",x0-.02,x1+.02,y0-.02,y1+.01,-.25,Z0)
+    pm="木" if fr=="木" else "サッシ"; P.box("基礎",x0-.02,x1+.02,y0-.02,y1+.01,-.25,Z0-.02)
     for h in [D]+S: [P.box(pm,*b,y1-.10,y1+.03,*z,bottom=True) for b,z in(((h[2]-.05,h[2]),(h[4] if h is not D else 0,h[5])),((h[3],h[3]+.05),(h[4] if h is not D else 0,h[5])),((h[2]-.05,h[3]+.05),(h[5],h[5]+.06)))]
     for h in S: P.box(pm,h[2]-.05,h[3]+.05,y1-.10,y1+.05,h[4]-.05,h[4],bottom=True); (P.box("タイル_茶" if k in("喫茶店","理髪店") else "タイル_灰",h[2]-.05,h[3]+.05,y1,y1+.015,Z0,h[4]-.05) if h[4]>.4 and k not in("食堂","駄菓子屋") else P.box("板壁",h[2]-.05,h[3]+.05,y1,y1+.015,Z0,h[4]-.05) if h[4]>.4 else 0)
     P.box("側溝",du-.1,du+dw+.1,y1-.02,y1+.32,0,Z0-.01); a_,b_=x0+.12,x1-.12; P.box(bg,a_,b_,y1,y1+.16,2.42,3.04,bottom=True); [P.box(fr if fr=="木" else "サッシ",a_-.02,b_+.02,y1,y1+.18,z,z+.03,bottom=True) for z in(2.40,3.03)]

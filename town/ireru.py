@@ -68,14 +68,16 @@ def house(l):
     """ふつうの家"""
     X,Y,a,w,d=l["r"]; P=Rec(None,X,Y,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.open=1; kit.house(P,min(w,17),d,R(l["s"]),3)
     W=[q for m,q in P.F if m=="基礎"][:4]; x0,x1=min(p[0] for q in W for p in q)+.03,max(p[0] for q in W for p in q)-.03; y0,y1=min(p[1] for q in W for p in q)+.03,max(p[1] for q in W for p in q)-.03
-    wl,wq=next((m,q) for m,q in P.F if m.startswith(("壁_","板壁")) and abs(min(p[2] for p in q)-.45)<1e-6 and max(p[2] for p in q)>2.9); top=max(p[2] for p in wq); n=round((top-.45)/2.85); H=openings(P.F,x0,x1,y0,y1,.45,2.85); near=lambda v,u:abs(v-u)<1e-6; F=[]
+    near=lambda v,u:abs(v-u)<1e-6; wall_=lambda A:near(A[1][0],A[1][1]) and near(A[1][0],y1) and near(A[0][0],x0) and near(A[0][1],x1) and A[2][1]-A[2][0]>2
+    BD=list(dict.fromkeys((m,round(A[2][0],4),round(A[2][1],4)) for m,q in P.F if m.startswith(("壁_","板壁","タイル_")) for A in([span(q,i) for i in range(3)],) if wall_(A))); top=max(b[2] for b in BD)      # 壁の材質と高さ。1階と2階で張り分けた家は2つ
+    n=round((top-.45)/2.85); H=openings(P.F,x0,x1,y0,y1,.45,2.85); F=[]
     for m,q in P.F:
         A=[span(q,i) for i in range(3)]
-        if m==wl and near(A[2][0],.45) and near(A[2][1],top) and min(A[0][1]-A[0][0],A[1][1]-A[1][0])<.02: continue     # もとの壁
+        if any(m==b[0] and abs(A[2][0]-b[1])<1e-3 and abs(A[2][1]-b[2])<1e-3 for b in BD) and min(A[0][1]-A[0][0],A[1][1]-A[1][0])<.02: continue     # もとの壁
         if near(*A[2]) and (A[0][1]-A[0][0])*(A[1][1]-A[1][0])>.5*(x1-x0)*(y1-y0) and top-.1>A[2][0]>.3: continue         # 家いっぱいの水平の面
         F.append((m,q))
     keep,leaf,glass=split(F,H,x0,x1,y0,y1); P.F=[]
-    for sd,at,lo,hi in(("F",y1,x0,x1),("B",y0,x0,x1),("L",x0,y0,y1),("R",x1,y0,y1)): holed(P,wl,sd,at,lo,hi,.45,top,[o for o in H if o[1]==sd])
+    for sd,at,lo,hi in(("F",y1,x0,x1),("B",y0,x0,x1),("L",x0,y0,y1),("R",x1,y0,y1)): [holed(P,m,sd,at,lo,hi,u,v,[o for o in H if o[1]==sd]) for m,u,v in BD]
     reveal(P,H,x0,x1,y0,y1); return pack(P,l,record(P,l,"家",x0,x1,y0,y1,[.45+2.85*f for f in range(n)],H),keep+P.F,leaf,glass)
 def pack(P,l,J,keep,leaf,glass):
     T=lambda F:[(m,[kit.Put.p(P,*p) for p in q],l["z"]) for m,q in F]; return dict(J=J,家=T(keep),扉=T(leaf),硝子=T(glass))
