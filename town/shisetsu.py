@@ -395,7 +395,44 @@ def kouen(M,l,L):
         for _ in range(int(A/240)+1): u,v=r.uniform(-w/2+2,w/2-2),r.choice((-1,1))*(d/2-2.4); share.put(P,"ベンチ",lambda Q:bench(Q),u,v,0,0 if v<0 else math.pi)
         for q in doboku.scatter(p,int(A/5),r):
             if doboku.rim(p,*q)<3+2*r.random() or r.random()<.12: doboku.grass(M,*q,r,1)
+        if w>16 and d>14 and "塚山" not in l.get("name",""): kouen_mono(M,l,p,P,w,d,a,r)
         if d>18: Q=at(P,-w/2+5,-d/2+4.5); Q.z=city.ground(Q.x,Q.y); [Q.box("木",u-.09,u+.09,v-.09,v+.09,-.2,2.5) for u in(-2.4,0,2.4) for v in(-1.4,1.4)]; [Q.box("木",-3,3,v-.06,v+.06,2.5,2.62,bottom=True) for v in(-1.4,-.7,0,.7,1.4)]; [michi.bush(Q,r.uniform(-2.8,2.8),r.uniform(-1.5,1.5),2.5,r.uniform(.25,.45),r,16) for _ in range(26)]
+def kouen_mono(M,l,p,P,w,d,a,r):
+    """公園のふちの低い柵と入口の車止め、水飲み、時計、鉄棒、掲示板、便所、くずかご。どれも足もとの地面の高さに立てる"""
+    g=city.ground; T=lambda x,y,t=0.: kit.Put(M,x,y,t,g(x,y)); m=r.choice(("柵","鉄_灰","看板_緑")); n=len(p); A=sum(u[0]*v[1]-v[0]*u[1] for u,v in zip(p,p[1:]+p[:1])); o=1 if A>0 else -1
+    for (x0,y0),(x1,y1) in zip(p,p[1:]+p[:1]):
+        e=math.dist((x0,y0),(x1,y1))
+        if e<5: continue
+        c,q=(x1-x0)/e,(y1-y0)/e; f=lambda t:(x0+c*t-q*.45*o,y0+q*t+c*.45*o); G=[e*(i+.5)/k for k in(max(1,round(e/26)),) for i in range(k)]; t=.8; prev=None
+        while t<e-.6:
+            if any(abs(t-v)<1.5 for v in G): prev=None; t+=.1; continue
+            x,y=f(t); h=g(x,y); michi.drum(T(x,y),"側溝",0,0,.055,.055,-.1,.72,6)
+            if prev: [michi.bar(michi.World(M),m,(*prev[:2],prev[2]+z),(x,y,h+z),.021,6) for z in(.32,.62)]
+            prev=(x,y,h); t+=1.6 if not any(0<v-1.5-t<1.6 for v in G) else max(.3,next(v-1.5-t for v in G if 0<v-1.5-t<1.6)-.02)
+        for v in G:                                                       # 入口の車止め
+            for k in(-.75,.75): x,y=f(v+k); Q=T(x,y); michi.drum(Q,"車_銀",0,0,.06,.06,-.1,.8,10); michi.drum(Q,"黄",0,0,.062,.062,.62,.70,10,False)
+    ins=lambda u,v:(lambda z:z[:2] if doboku.rim(p,*z[:2])>1.2 else None)(P.p(u,v,0)); ang=a
+    def on(u,v,make,t=0.):
+        z=ins(u,v)
+        if z: make(T(*z,ang+t))
+    on(-2,-d*.28,lambda Q:(Q.box("側溝",-.45,.45,-.45,.45,-.1,.05),michi.drum(Q,"歩道",0,0,.16,.16,.05,.72,12),michi.drum(Q,"歩道",0,0,.27,.27,.72,.80,14),michi.drum(Q,"浴室タイル",0,0,.22,.22,.80,.803,14),michi.bar(Q,"車_銀",(0,0,.80),(0,.02,.90),.012,6),michi.bar(Q,"車_銀",(0,.16,.45),(0,.27,.43),.014,6)))          # 水飲み
+    def clock(Q):
+        michi.drum(Q,"鉄_灰",0,0,.07,.055,-.1,3.5,10); n_=20
+        for s in(1,-1): F=lambda k,y:[(k*math.cos(math.tau*i/n_),y*s,3.78+k*math.sin(math.tau*i/n_)) for i in range(n_)][::-s]; Q.poly("壁_灰",F(.32,.06)); Q.poly("看板_白",F(.28,.064)); [Q.poly("鉄",[(u*k*s,.068*s,3.78+v*k) for u,v in((-.02*b,.02*c_),(.02*b,-.02*c_),(c_,b),(c_,b))][:3][::s]) for k,(c_,b) in((.15,(.8,.6)),(.23,(-.2,.98)))]
+        michi.drum(Q,"壁_灰",0,0,.0,.0,3.4,3.41,3,False); [Q.poly("壁_灰",[(.32*math.cos(math.tau*i/n_),-.06,3.78+.32*math.sin(math.tau*i/n_)),(.32*math.cos(math.tau*(i+1)/n_),-.06,3.78+.32*math.sin(math.tau*(i+1)/n_)),(.32*math.cos(math.tau*(i+1)/n_),.06,3.78+.32*math.sin(math.tau*(i+1)/n_)),(.32*math.cos(math.tau*i/n_),.06,3.78+.32*math.sin(math.tau*i/n_))]) for i in range(n_)]
+    on(9.5,d*.22,clock)
+    def tetsubo(Q):
+        for i,h in enumerate((.9,1.15,1.4)): x=-2.4+1.6*i; [michi.drum(Q,"看板_青",x+k,0,.035,.035,-.2,h+.02,8) for k in((0,1.6) if i==2 else (0,))]; michi.bar(Q,"車_銀",(x,0,h),(x+1.6,0,h),.015,8)
+        michi.drum(Q,"看板_青",-2.4+1.6,0,.035,.035,-.2,1.17,8)
+    on(w*.30,-d*.22,tetsubo,.2)
+    def board(Q):
+        [Q.box("鉄_灰",x-.03,x+.03,-.03,.03,-.1,1.95) for x in(-.75,.75)]; Q.box("壁_薄緑",-.8,.8,-.04,.03,.95,1.9,bottom=True); Q.box("屋根_灰",-.9,.9,-.16,.2,1.95,2.0,bottom=True)
+        for i in range(5): u=-.68+.28*i; h=r.uniform(.28,.42); Q.front(r.choice(("看板_白","看板_白","布_黄","布_桃","布_青")),u,u+.24,1.75-h,1.78,.034); [Q.front("鉄",u+.03,u+.03+r.uniform(.08,.17),1.70-.05*k,1.713-.05*k,.036) for k in range(4)]
+    on(-w*.34,d/2-2.2,board)
+    def wc(Q):
+        Q.box("側溝",-1.8,1.8,-1.4,1.7,-.15,.08); Q.box("壁_クリーム",-1.6,1.6,-1.2,1.2,.08,2.45); Q.box("屋上",-1.85,1.85,-1.45,1.6,2.45,2.6,bottom=True); Q.box("タイル_茶",-1.615,1.615,-1.215,1.215,.08,1.0); [(Q.front("鉄",x-.42,x+.42,.1,2.1,1.22),Q.box("壁_クリーム",x-.6,x+.6,1.95,2.05,.08,1.9),Q.box(c,x-.13,x+.13,1.22,1.235,2.14,2.36,bottom=True)) for x,c in((-.85,"看板_青"),(.85,"看板_赤"))]; [Q.front("すりガラス",x-.3,x+.3,1.75,2.15,-1.22,-1) for x in(-.85,.85)]
+    if w*d>900: on(w*.36,-d/2+3.4,wc)
+    on(4.4,d*.30,lambda Q:(michi.drum(Q,"看板_緑",0,0,.2,.24,0,.62,12,False),michi.drum(Q,"看板_緑",0,0,.23,.19,.60,.02,12)))
 def bench(P): [P.box("側溝",x-.06,x+.06,-.2,.2,0,.4) for x in(-.65,.65)]; [P.box("木",-.85,.85,y-.065,y+.065,.4,.445,bottom=True) for y in(-.15,0,.15)]; [P.box("木",-.85,.85,-.28,-.24,z,z+.1,bottom=True) for z in(.6,.76)]
 def busstop(M,p,L):
     """停留所。丸い札の標識とベンチ"""
