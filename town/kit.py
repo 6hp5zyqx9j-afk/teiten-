@@ -74,7 +74,7 @@ def house(P,w,d,r,L):
         k=r.random() if n>1 else 0
         if bal: q=x1-bx; P.box(wl,x1-q-.3,x1-.3,y1,y1+.95,2.95,3.05); P.box(wl,x1-q-.3,x1-.3,y1+.88,y1+.95,3.05,4.1); glass(P,x1-q,x1-.7,3.35,5.3,y1,1,L,ri,False); ie.balcony(P,x1-q-.3,x1-.3,y1,y1+.95,3.05,ri) if fine else 0
     if L>=3:
-        ie.wall(P,x0,x1,y0,y1,n,ri); ie.door(P,x0+.55,x0+1.45,y1+.04,ri)
+        ie.wall(P,x0,x1,y0,y1,n,ri); ie.door(P,x0+.55,x0+1.45,y1+.04,ri,d/2-y1+.12)
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); t=.45 if wa=="生垣" else .12; g=x0+.2
         G2=min(w/2,g+2)
         for n_,q in enumerate(((-w/2,g,d/2-t,d/2),(G2,w/2,d/2-t,d/2),(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0)))): ki.hedge(P,*q,h,n_) if wa=="生垣" else P.box(wa,*q,0,h)
