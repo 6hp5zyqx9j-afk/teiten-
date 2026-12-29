@@ -1,6 +1,6 @@
 """ふつうの家の作り込み。屋根の厚みと瓦の段、鼻隠しと軒裏、雨どい、窓の枠と雨戸と格子、ベランダの手すりと洗濯物、門、アンテナ。
    形は kit.house が決め、ここは近くで見る所だけを足す。乱数は家ごとに別なので、足しても家の形は変わらない"""
-import math
+import math,random
 from michi import bar,drum
 import kit
 L3=lambda a,b,t: tuple(a[i]+(b[i]-a[i])*t for i in range(3))
@@ -73,6 +73,10 @@ def mado(Q,o,R,L,r):
     """間取りから出た窓1つ。Q は madori.Men（+y が外）"""
     a,b,z,t,k=o["u0"],o["u1"],o["z0"],o["z1"],o["k"]; lim=(R[0],R[1]) if o["face"] in "FB" else (R[2],R[3])
     if k in("玄関","勝手口"):
+        if o.get("hiki"):
+            Q.front("すりガラス",a,b,z,t,.03,1); L<3 and [Q.front("サッシ",u-.03,u+.03,z,t,.04,1) for u in(a+.03,(a+b)/2,b-.03)]
+            if L>=3: hikido(Q,a,b,z,t,r)
+            return
         Q.front("玄関戸",a,b,z,t,.04,1)
         if k=="勝手口" and L>=2:
             [Q.box("サッシ",u-.05,u,0,.08,z-.03,t+.05,bottom=True) for u in(a,b+.05)]; Q.box("サッシ",a,b,0,.08,t,t+.05,bottom=True); Q.box("壁_灰",a-.25,b+.25,0,.62,t+.18,t+.24,bottom=True); Q.box("側溝",a-.1,b+.1,0,.55,0,.24); L>=3 and bar(Q,"車_銀",(b-.1,.09,z+.95),(b-.1,.09,z+1.1),.016,5)
@@ -142,14 +146,24 @@ def balcony(P,x0,x1,y0,y1,z,r):
         for i in range(8): q=y0+(y1-y0)*(i+.5)/8; P.poly("サッシ",[(x,q-.01,z),(x,q+.01,z),(x,q+.01,top+.13),(x,q-.01,top+.13)])
         bar(P,"サッシ",(x,y0,top+.14),(x,y1-.03,top+.14),.022,5)
     if r.random()<.62: hang(P,x0+.15,x1-.15,y1-.32,z+1.95,r); [bar(P,"サッシ",(x,y0,z+2.05),(x,y1-.26,z+1.97),.014,4) for x in(x0+.2,x1-.2)]
+def hikido(Q,a,b,z,t,r):
+    """昭和の玄関の引き戸。2枚の戸に細い縦の格子、腰の板、上に欄間。アルミの銀か、茶の色つきか、古い家は木"""
+    m=random.Random(f"戸{Q.o.x:.1f}").choice(("サッシ","サッシ","鼻_茶") if getattr(Q.o,"era",1980)>=1966 else ("木","鼻_茶","サッシ")); k=t-.30; c=(a+b)/2
+    F=lambda u,v,y0,y1,s,e: Q.box(m,u,v,y0,y1,s,e,bottom=True); F(a,b,.035,.10,k-.03,k+.03)
+    n=max(4,round((b-a)/.2)); [F(a+(b-a)*i/n-.008,a+(b-a)*i/n+.008,.045,.06,k+.03,t) for i in range(1,n)]                                        # 欄間の格子
+    for u,v,y in((a,c+.03,.075),(c-.03,b,.04)):                                                                                       # 左の戸が前
+        F(u,u+.045,y,y+.03,z,k-.03); F(v-.045,v,y,y+.03,z,k-.03); F(u+.045,v-.045,y,y+.03,z,z+.09); F(u+.045,v-.045,y,y+.03,k-.085,k-.03); F(u+.045,v-.045,y+.006,y+.02,z+.09,z+.40); F(u+.045,v-.045,y,y+.03,z+.40,z+.44); F(u+.045,v-.045,y+.004,y+.024,z+.98,z+1.01)
+        n=max(4,round((v-u-.09)/.105)); [F(u+.045+(v-u-.09)*i/n-.006,u+.045+(v-u-.09)*i/n+.006,y+.012,y+.026,z+.44,k-.085) for i in range(1,n)]
+        h=v-.022 if u>a+.1 else u+.022; Q.box("鉄",h-.011,h+.011,y+.03,y+.034,z+.86,z+1.0)                                                       # 引き手
 def door(P,x0,x1,y,r,e=9):
     """玄関。枠、細い硝子、取っ手、段、郵便受けの上の灯り。e は道までのあき。せまければ段を短くして、道へ出ないようにする"""
     f=lambda m,a,b,c,d,k: P.box(m,a,b,y,y+k,c,d,bottom=True); [f("サッシ",a,a+.05,.42,2.55,.09) for a in(x0-.05,x1)]; f("サッシ",x0,x1,2.5,2.55,.09)
-    q=x0+r.uniform(.15,.55); P.front("すりガラス",q,q+.16,.95,2.3,y+.046); bar(P,"車_銀",(x1-.12,y+.10,1.15),(x1-.12,y+.10,1.6),.014,5)
+    q=x0+r.uniform(.15,.55)
+    if x1-x0<1.1: P.front("すりガラス",q,q+.16,.95,2.3,y+.046); bar(P,"車_銀",(x1-.12,y+.10,1.15),(x1-.12,y+.10,1.6),.014,5)
     t=min(1.05,max(.45,e-.80)); P.box("側溝",x0-.35,x1+.45,y,y+t,0,.30); P.box("側溝",x0-.2,x1+.3,y+t,y+t+.31,0,max(.03,(.30-getattr(P,"hr",0))/2) if e<1.5 else .15); P.box("灯",x1+.22,x1+.36,y,y+.10,2.05,2.25,bottom=True)
 def gate(P,wa,x0,x1,y,h,r):
     """門柱と、低い鉄の門。塀の上の笠木は wall で"""
-    m="壁_灰" if wa=="生垣" else wa; g=x0-.28,x1+.28; H=max(1.25,h+.12)
+    m="壁_灰" if wa in("生垣","鉄板_灰") else wa; g=x0-.28,x1+.28; H=max(1.25,h+.12)
     for a,b in((g[0],x0),(x1,g[1])): P.box(m,a,b,y-.30,y+.01,0,H); P.box("側溝",a-.03,b+.03,y-.33,y+.04,H,H+.05,bottom=True)
     P.front("看板_白",x0-.22,x0-.05,1.0,1.1,y+.016); P.front("鉄",x0-.2,x0-.07,1.035,1.065,y+.019); P.box("鉄",x0-.21,x0-.07,y+.01,y+.04,.74,.90)
     k=r.random()
@@ -224,7 +238,7 @@ def niwa(P,x0,x1,y0,y1,w,d,n,r):
         while x<x1-.6:
             if o>0 and abs(x+.18-getattr(P,'gx',x0+1))<1.1: x+=1.82; continue
             P.front("鉄",x,x+.36,.17,.33,y+.034*o,o); [P.front("基礎",x+.09*i-.008,x+.09*i+.008,.17,.33,y+.038*o,o) for i in range(1,4)]; x+=1.82
-    P.box(r.choice(("墓石","木","看板_白")),u0_:=getattr(P,'gx',x0+1)+.62,u0_+.24,y1,y1+.03,1.62,1.74)                 # 表札
+    P.box(r.choice(("墓石","木","看板_白")),u0_:=getattr(P,'gx',x0+1)+getattr(P,'hh',.45)+.17,u0_+.24,y1,y1+.03,1.62,1.74)                 # 表札
 def tsuma(P,m,x0,x1,y0,y1,z,h,r):
     """切妻の三角の壁。換気の格子と、梁の先"""
     q=r.choice(("サッシ","鼻_茶")); w=.26; c=z+h*.42; long=x1-x0>=y1-y0

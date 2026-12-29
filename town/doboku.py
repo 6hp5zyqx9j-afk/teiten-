@@ -130,10 +130,11 @@ def pad(M,l,L,m="地面"):
             if n<.01: continue
             u,v=E.get((round(a,2),round(b,2)),(None,None)); w=low((a,b),(c,e)); u,v=(min(w,z-.04)-.10,)*2 if u is None or n<1.2 else (min(u,z)-.08,min(v,z)-.08); s_=1 if t>0 else -1; i,j=(e-b)/n*s_,-(c-a)/n*s_; k,h_=.16,(c-a)/n*.1; g_=(e-b)/n*.1
             Q=[(a-h_+i*k,b-g_+j*k,u),(c+h_+i*k,e+g_+j*k,v),(c+h_-i*.05,e+g_-j*.05,v),(a-h_-i*.05,b-g_-j*.05,u)]; M.quad("土",Q if s_>0 else Q[::-1])
+    ENDS=[(round(q[i],1),round(q[i+1],1)) for q in H for i in(0,2)]
     for x0,y0,x1,y1,a,b,k in [(q[0]+(q[2]-q[0])*u,q[1]+(q[3]-q[1])*u,q[0]+(q[2]-q[0])*v,q[1]+(q[3]-q[1])*v,q[4]+(q[5]-q[4])*u,q[4]+(q[5]-q[4])*v,q[6]) for q in H for u,v in(saka.cut(l,q[:2],q[2:4],True) if L>=2 else [(0,1)])]:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
         if L>=2 and d>.5:                                                                 # 擁壁の上のふち
-            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
+            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); [M.quad("側溝",[(*g_,w_),(*h_,w_),(*h_,z+.06),(*g_,z+.06)]) for g_,h_,w_,e_ in((E,B,max(b,z-1.6)-.02,v),(A,F,max(a,z-1.6)-.02,u)) if ENDS.count((round(e_[0],1),round(e_[1],1)))<2]; M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
             if L>=3 and d>1.6 and n>1 and not saka.omote(l,u,v): P=kit.Put(M,x0,y0,math.atan2(dy,dx),z+.06); fence(P,0,n,.03)
         if L>=3 and d>1.1:                                                                # 水抜きの穴と、その下のしみ
             q=.9; n=math.dist(u,v)

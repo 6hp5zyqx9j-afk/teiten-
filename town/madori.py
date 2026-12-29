@@ -280,7 +280,7 @@ def mado(D,r,clear):
         for fc in(kita,*"LRB"):
             i,v=F[fc](D["R"][1]); j=0 if fc in "FB" else 2
             if abs(k[i]-v)<.01 and fc!=S: c_=(k[j]+k[j+1])/2*G; out.append(dict(f=1,face=fc,u0=c_-.3,u1=c_+.3,z0=YUKA+2.15 if abs(v-F[fc](R1)[1])<.01 else D["gz"](fc)+.18,z1=YUKA+3.15 if abs(v-F[fc](R1)[1])<.01 else D["gz"](fc)+1.0,k="すり",room="階段")); break
-    out.insert(0,dict(f=0,face="F",u0=D["gx"]*G-.45,u1=D["gx"]*G+.45,z0=YUKA,z1=YUKA+2.05,k="玄関",room="玄関"))
+    out.insert(0,dict(f=0,face="F",u0=D["gx"]*G-D["hh"],u1=D["gx"]*G+D["hh"],z0=YUKA,z1=YUKA+2.05,k="玄関",room="玄関",hiki=D["hh"]>.5))
     return out
 HIKUI=YUKA+TEN+.18; KOUBAI=.36                                                                  # 下の屋根の傾き
 def hiku(x0,y1,am,bm,c,s,era,key,clear,kagami=False):
@@ -289,6 +289,7 @@ def hiku(x0,y1,am,bm,c,s,era,key,clear,kagami=False):
     def gz(fc):
         """下の屋根が、2階の壁に当たる高さ"""
         a,b=R1,D["R"][1]; d=dict(F=a[3]-b[3],B=b[2]-a[2],L=b[0]-a[0],R=a[1]-b[1])[fc]*G; return HIKUI+KOUBAI*d
+    g=next(x["r"] for x in D["rooms"] if x["n"]=="玄関"); h=min(.82,min(D["gx"]-g[0],g[1]-D["gx"])*G-.10); D["hh"]=round(h,3) if h>=.62 and RND("玄関の戸",key).random()<(1 if era<1978 else .75 if era<1986 else .2 if era<1994 else .04) else .45      # 昭和の家の玄関は、2枚の引き戸。hh は戸の幅の半分
     D["gz"]=gz; D["mado"]=mado(D,r,clear); D["doors"]=to(D,r); D["walls"]=kabe(D); q=lambda R:[X0+R[0]*G,X0+R[1]*G,Y0+R[2]*G,Y0+R[3]*G]
     for x in D["rooms"]: x["r"]=q(x["r"]); x["ana"]=[q(a) for a in x["ana"]]; x.get("L") and x.update(L=q(x["L"]))
     if D["stair"]: t=D["stair"]; D["stair"]=dict(r=q(t["r"]),up=(X0+t["up"][0]*G,Y0+t["up"][1]*G),dn=(X0+t["dn"][0]*G,Y0+t["dn"][1]*G))

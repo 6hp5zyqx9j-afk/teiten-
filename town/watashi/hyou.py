@@ -8,7 +8,7 @@
 import sys,os,json,gzip,math; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HERE,".."))
 HAN=1; U=.2275; YUKA,KAI=.45,2.85
 NA=["玄関","ホール","廊下","便所","物入れ","洗面","風呂","台所","居間","居間台所","食堂","寝室","洋室","和室","縁側","押し入れ","階段","納戸"]      # 足す時は後ろへ。順番は変えない（hyou.mjs にも足す）
-KI=["開口","開き戸","折れ戸","引き戸","引き戸2","階段口","ふすま","障子","硝子戸"]; MA=["玄関","勝手口","掃き出し","腰窓","細窓","すり"]; MEN="FBLR"
+KI=["開口","開き戸","折れ戸","引き戸","引き戸2","階段口","ふすま","障子","硝子戸"]; MA=["玄関","勝手口","掃き出し","腰窓","細窓","すり","玄関引き戸"]; MEN="FBLR"
 def tsukuru(D):
     x0=min(r[0] for x in _shi(D) for r in x["四角"]); y0=min(r[2] for x in _shi(D) for r in x["四角"]); N=_n(D); g=lambda v,o:_masu(v,o); O=[HAN,N["階"],MEN.index(N["南"]),round(x0*1000),round(y0*1000)]
     for R in N["外"]: O+=[round(v*1000) for v in R]
@@ -24,7 +24,7 @@ def tsukuru(D):
     s=N["階段"]; O.append(int(bool(s)))
     if s: a,b,p,q=s["四角"]; O+=[g(a,x0),g(b,x0),g(p,y0),g(q,y0),*(round(v*1000) for v in (*s["上がり口"],*s["下り口"]))]
     O.append(len(D["mado"]))
-    for o in D["mado"]: O+=[o["f"],MEN.index(o["face"]),*(round(v*1000) for v in(o["u0"],o["u1"],o["z0"],o["z1"])),_i(MA,o["k"]),_i(NA,o["room"])]
+    for o in D["mado"]: O+=[o["f"],MEN.index(o["face"]),*(round(v*1000) for v in(o["u0"],o["u1"],o["z0"],o["z1"])),_i(MA,"玄関引き戸" if o.get("hiki") else o["k"]),_i(NA,o["room"])]
     return O
 def _n(D):
     if "_n" not in D: import ireru; D["_n"]=ireru.naka(D)
