@@ -5,6 +5,7 @@ on:
       shots: { description: "日付/場面 を空白区切りで", required: true, default: "2027-01-19/c5_visitor_day" }
       sky: { description: "天気（空、雨、雪）", required: false, default: "" }
       site: { description: "根岸 と書くと、新しい土地で試す", required: false, default: "" }
+      model: { description: "候補 と書くと、Apartment_next.blend で試す", required: false, default: "" }
 permissions: { contents: read }
 jobs:
   try:
@@ -15,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 && pip install -q "bpy==5.3.1" opencv-python-headless pillow numpy
-      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}" }
+      - env: { TEITEN_ICLOUD: "${{ secrets.TEITEN_ICLOUD }}", CANDIDATE: "${{ inputs.model == '候補' && '1' || '' }}" }
         run: python render/fetch_model.py model
       - env: { SHOTS: "${{ inputs.shots }}", SKY: "${{ inputs.sky }}", SITE: "${{ inputs.site }}" }
         run: |
