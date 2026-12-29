@@ -78,6 +78,7 @@ def house(l):
         F.append((m,q))
     keep,leaf,glass=split(F,H,x0,x1,y0,y1); P.F=[]
     for sd,at,lo,hi in(("F",y1,x0,x1),("B",y0,x0,x1),("L",x0,y0,y1),("R",x1,y0,y1)): [holed(P,m,sd,at,lo,hi,u,v,[o for o in H if o[1]==sd]) for m,u,v in BD]
+    [P.box("段石",u-.06,v+.06,y1-TH,y1+.055,.0,z-.002) for f,sd,u,v,z,t,k in H if k=="door" and sd=="F" and f==0]      # 敷居の下と、外の段までのすき間をふさぐ石
     reveal(P,H,x0,x1,y0,y1); return pack(P,l,record(P,l,"家",x0,x1,y0,y1,[.45+2.85*f for f in range(n)],H),keep+P.F,leaf,glass)
 def pack(P,l,J,keep,leaf,glass):
     T=lambda F:[(m,[kit.Put.p(P,*p) for p in q],l["z"]) for m,q in F]; return dict(J=J,家=T(keep),扉=T(leaf),硝子=T(glass))
