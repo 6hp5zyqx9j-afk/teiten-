@@ -210,6 +210,14 @@ def platform(M,q,L):
     if parts.has(T): parts.on(Q,T,0,0,turn=turn)
     else: E=Flip(Q,s); E.box("基礎",-5.4,5.4,-2,2,0,.4); E.box("壁_白",-5.3,5.3,-2,2,.4,3.2); kit.hip(E,"屋根_茶",-5.3,5.3,-2,2,3.2,1.3,.6); E.front("玄関戸",-1.2,1.2,.1,2.4,2.02)
     y0,y1=sorted((s*b,s*(b+11))); P.box("歩道",-28,28,*sorted((s*(b+.05),s*(b+11.4))),-.1,.035); [michi.drum(P,"側溝",x,s*(b+10.6),.09,.09,0,.8,8) for x in range(-26,27,3) if abs(x)>3]; [michi.bike(P,x+.6*i,s*(b+1.4),1.57,R("駅の自転車",i,x)) for x in(-24,10) for i in range(16)] if L>=3 else 0                                                                         # 駅舎の前の敷石
+    if L>=3:                                                                                                                                  # 自転車の列のはしにスクーター。駅舎のわきに公衆電話（dotsくんの形）。戸は広場の側で、前は柱まで7m以上あいている
+        [michi.scooter(P,x,s*(b+1.75),0 if s>0 else math.pi,f"駅{x}",.035) for x in(-13.7,-12.5,20.3)]
+        if parts.has("TOWN_公衆電話ボックス"): parts.on(On(M,q-8.2,s*(b+1.5)),"TOWN_公衆電話ボックス",0,0,.035,turn=turn)
+def forecourt(x,y):
+    """駅舎の前の敷石の上か。ここには草を生やさない"""
+    W=city.rail(); q=W.near(x,y)[0]; t=q-eki()
+    if abs(t)>28.2: return False
+    c=W.at(q,0); u=W.at(q,1); d=((x-c[0])*(u[0]-c[0])+(y-c[1])*(u[1]-c[1]))*SOUTH(); return HOME[1]-.3<d<HOME[1]+11.6
 @functools.lru_cache(None)
 def SOUTH(): W=city.rail(); q=eki(); return 1 if W.at(q,5)[1]>W.at(q,-5)[1] else -1
 class Flip(kit.Put):

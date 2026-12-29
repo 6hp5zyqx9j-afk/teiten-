@@ -212,13 +212,19 @@ def school(P,l,w,d,r,L):
     q=-w/2+3; T=[]
     while q<w/2-3: T+=[(q,d/2-2)] if abs(q)>6 else []; q+=r.uniform(7,9)
     trees(P,L,T,r,(5.5,8),2); gate(P,d/2-.6,6,"塀_ブロック",1.9); fence(P.M,l,L,r,"網",6.6,1.8)
+def shed(Q,x):
+    """自転車置き場。コンクリートの床、鉄の柱4本、波板の屋根"""
+    Q.box("屋根_灰",x-2.6,x+2.6,-9.6,-7.8,2.1,2.18,bottom=True); Q.box("側溝",x-2.6,x+2.6,-9.75,-7.65,-.05,.014)
+    for u in(x-2.5,x+2.5):
+        for v in(-9.5,-7.9): Q.box("鉄_灰",u-.03,u+.03,v-.03,v+.03,0,2.1)
 def danchi(P,l,w,d,r,L):
     """団地。同じ向きの5階建てが、芝生をはさんで並ぶ"""
     ground(P,"芝生",-w/2+.6,w/2-.6,-d/2+.6,d/2-.6,.008); a=w>=d*.8; A,B=(w,d) if a else (d,w); n=max(1,int((B-6)/25)); s=B/n; W=min(A-8,64)
     for i in range(n):
         o=-B/2+s*(i+.5); Q=at(P,0,o) if a else at(P,o,0,math.pi/2); Q.shut=False; kit.block(Q,W,12.5,random.Random(f"団地{l['s']}"),L,5); k=s/2-1.5
         if s>17: q=at(P,0,o+s/2-3) if a else at(P,o-s/2+3,0,math.pi/2); ground(q,"道_古い",-A/2+1,A/2-1,-1.7,1.7,.014)
-        if L>=2: trees(Q,L,[(x+r.uniform(-1,1),r.uniform(8.2,9.4)) for x in range(int(-W/2+3),int(W/2),9)],r,(5,9)); [Q.box("屋根_灰",x-2.6,x+2.6,-9.6,-7.8,2.1,2.18,bottom=True) or [michi.bike(Q,x-2+.6*j,-8.7,1.57,r) for j in range(6) if L>=3 and r.random()<.7] for x in(-W/4,W/4)] if s>20 else 0
+        if L>=2: trees(Q,L,[(x+r.uniform(-1,1),r.uniform(8.2,9.4)) for x in range(int(-W/2+3),int(W/2),9)],r,(5,9)); [shed(Q,x) or [michi.bike(Q,x-2+.6*j,-8.7,1.57,r) for j in range(6) if L>=3 and r.random()<.7] for x in(-W/4,W/4)] if s>20 else 0
+        if L>=3 and s>20: [omote.rnd(Q,f"置き場{x:.0f}").random()<.45 and michi.scooter(Q,x+1.85,-8.7,0,f"団地{x:.0f}",.014) for x in(-W/4,W/4)]      # 自転車置き場の、屋根の下のはし
 def hospital(P,l,w,d,r,L):
     fl=l.get("fl",4); W=min(w*.72,90); ground(P,"道_古い",-w/2+.5,w/2-.5,-d/2+.5,d/2,.006); H=at(P,0,-d/2+22); H.shut=False; kit.block(H,W,18,r,L,fl,False,True); V=at(P,-W/2+9,-d/2+22+20,math.pi/2); kit.block(V,min(38,d*.3),16,r,L,max(2,fl-1),False,True)
     H.box("壁_白",-9,9,8,17,0,4.2,"屋上"); H.front("店の窓",-8,8,.2,3.2,17.03); H.box("屋根_灰",-7,7,17,24,4,4.3,bottom=True); [H.box("壁_白",x-.25,x+.25,23,23.5,0,4) for x in(-6,6)]; cross_sign(H,0,8.4,.4+3.05*fl-1.2,"看板_緑",2.2)

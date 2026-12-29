@@ -137,6 +137,14 @@ def outdoor(c):
         if cy>-5.6 or lo[2]>-2.4: (hi[1]>4.6 or lo[1]<-6.5 or lo[2]<-2.4) and left.append((k.name,[round(v,2) for v in lo+hi])); continue
         m=Matrix.Translation((0,SHIFT,0)); cx=(lo[0]+hi[0])/2; g=ground(cx,cy+SHIFT)
         if g is None: left.append((k.name,"地面なし")); continue
+        if hi[2]-lo[2]>=.08:                                                 # 立っている物: 足の裏がぜんぶ同じ高さの面に乗る所まで、道のはばの向きへ少しずらし、いちばん高い足もとに合わせる
+            F=[q for o in O if o.type=="MESH" for w in(world(o),) for v in o.data.vertices for q in(w@v.co,) if q.z<lo[2]+.03][:400]; best=None
+            for i in sorted(range(-30,31),key=abs):
+                e=[ground(q.x,q.y+SHIFT+i*.02) for q in F]
+                if not e or None in e: continue
+                n=(max(e)-min(e)>.004,abs(i),max(e)-min(e)); best=min(best,(n,i*.02,max(e))) if best else (n,i*.02,max(e))
+                if not n[0]: break
+            if best: m=Matrix.Translation((0,SHIFT+best[1],0)); g=max(h+lo[2]-q.z for q in F for h in(ground(q.x,q.y+SHIFT+best[1]),)); cy+=best[1]
         for o in k.all_objects:
             if o.parent is None or o.parent.name not in k.all_objects: M=m@Matrix.Translation((0,0,g-lo[2]+.001)); o.matrix_basis=(M@o.matrix_basis) if o.parent is None else o.matrix_parent_inverse.inverted()@world(o.parent).inverted()@M@world(o)
         if hi[2]-lo[2]<.08:                                                  # 路面の傾きに、点ごとに合わせる
