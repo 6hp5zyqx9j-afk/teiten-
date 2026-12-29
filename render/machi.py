@@ -81,6 +81,36 @@ def light(B):
     share.put=put; kit.lot=lot
     def back(): share.put,kit.lot=old
     return back
+def world(o): return o.matrix_basis.copy() if o.parent is None else world(o.parent)@o.matrix_parent_inverse@o.matrix_basis      # 隠れている物でも使える、本当の位置
+SHIFT=-1.55                                                                # 今の道の真ん中（Y=-7.45）から、新しい道の真ん中（Y=-9.0）まで
+def outdoor(c):
+    """今の土地に合わせて作られた、外の時限小物（道の補修跡、チョークの絵、通る人など）を、新しい道の上へ移す。出る日や形は変えない。平たい物は路面に沿わせる"""
+    from mathutils.bvhtree import BVHTree
+    D=bpy.data; T=[(o.matrix_basis.inverted(),BVHTree.FromPolygons([v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])) for o in c.objects if o.type=="MESH" and o.name.startswith(("街_","街｜")) and min((o.matrix_basis@v.co).length for v in list(o.data.vertices)[::7])<60]
+    def ground(x,y):
+        if BOX[0]<x<BOX[1] and BOX[2]<y<BOX[3]: return -3.0
+        H=[-1.9-h[3] for m,t in T for h in [t.ray_cast(m@Vector((x,y,-1.9)),Vector((0,0,-1)))] if h[0]]; return max(H) if H else None
+    done=[]; left=[]
+    for k in [k for k in D.collections if k.name.startswith("PROP_")]:
+        O=[o for o in k.all_objects if o.type in("MESH","CURVE","FONT") and (o.type!="MESH" or len(o.data.vertices))]
+        if not O: continue
+        W={o:[world(o)@Vector(v) for v in o.bound_box] for o in O}; P=[p for v in W.values() for p in v]; lo,hi=[[f(p[i] for p in P) for i in range(3)] for f in(min,max)]; cy=(lo[1]+hi[1])/2
+        if cy>-5.6 or lo[2]>-2.4: (hi[1]>4.6 or lo[1]<-6.5 or lo[2]<-2.4) and left.append((k.name,[round(v,2) for v in lo+hi])); continue
+        m=Matrix.Translation((0,SHIFT,0)); cx=(lo[0]+hi[0])/2; g=ground(cx,cy+SHIFT)
+        if g is None: left.append((k.name,"地面なし")); continue
+        for o in k.all_objects:
+            if o.parent is None or o.parent.name not in k.all_objects: M=m@Matrix.Translation((0,0,g-lo[2]+.001)); o.matrix_basis=(M@o.matrix_basis) if o.parent is None else o.matrix_parent_inverse.inverted()@world(o.parent).inverted()@M@world(o)
+        if hi[2]-lo[2]<.08:                                                  # 路面の傾きに、点ごとに合わせる
+            for o in O:
+                if o.type!="MESH": continue
+                if o.data.users>1: o.data=o.data.copy()
+                w=world(o); q=w.inverted()
+                for v in o.data.vertices:
+                    p=w@v.co; h=ground(p.x,p.y)
+                    if h is not None: p.z+=h-g; v.co=q@p
+                o.data.update()
+        done.append((k.name,[round(cx,1),round(cy,1)],"→",round(cy+SHIFT,1),"地面",round(g,3)))
+    print("done 外の小物:",len(done),done,"そのまま:",left,flush=True)
 def build(reach=3):
     """reach: 屋根だけのますの広さ（1ます250m）"""
     if not basho.new(): return
@@ -96,7 +126,7 @@ def build(reach=3):
     for q in sorted((a,b) for a in range(k[0]-reach,k[0]+reach+1) for b in range(k[1]-reach,k[1]+reach+1) if -8<=a<8 and -8<=b<8): me=B.solid(B.tile(*q,level(q)),f"街_{q[0]}_{q[1]}"); c0.objects.link(D.objects.new(me.name,me)); n+=sum(p.loop_total-2 for p in me.polygons)
     B.tile=tile; back(); c=D.collections["TOWN"]; m=frame(); rest(L,m,c)
     for o in c.objects: o.matrix_basis=m@o.matrix_basis
-    c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0
+    c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0; outdoor(c)
     for q,k in LIT.items(): (x:=D.materials.get("街｜"+q)) and glow(x,k,3.1)
     for q,k in(("街灯",14),("灯具",5)): (x:=D.materials.get("街｜"+q)) and glow(x,k)
     night(False); bpy.context.view_layer.update(); print("done 街:",n,"三角形",len(c.objects),"個 列車",w,round(time.time()-t0,1),"秒",flush=True)
