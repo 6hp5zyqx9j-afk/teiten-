@@ -36,6 +36,17 @@ def futa(M,w,L):
         for o in(-w.w*.25,w.w*.25): P=Way(M,w,t,o,d); drum(P,"看板_白",0,0,.057,.057,0,.78,10); L>=3 and [drum(P,"看板_赤",0,0,.0585,.0585,z,z+.09,10,False) for z in(.42,.62)]
         if big>=4:
             for o in(-1,1): P=Way(M,w,t-d*.75,o*(w.w/2+.02),d); P.box("石垣",-.14,.14,-.14,.14,-.1,.62); P.box("石垣",-.17,.17,-.17,.17,.62,.70,bottom=True); P.box("石垣",.14,1.35,-.08,.08,-.1,.44)
+def hikikomi(M,w,L):
+    """引き込み線のあとの道。舗装に埋まったままのレールと、両わきの砕石と草、線路の柵だった古い枕木"""
+    from michi import band,Way; import kusa
+    for o in(-.53,.53): band(M,"レール",w,0,w.L,o-.032,o+.032,.014); band(M,"鉄",w,0,w.L,o+.035*(1 if o<0 else -1),o+.085*(1 if o<0 else -1),.0135)
+    for s in(-1,1): band(M,"砕石",w,0,w.L,s*(w.w/2-.45),s*w.w/2,.011)
+    if L<3: return
+    r=R("引き込み線",w.no); q=1.
+    while q<w.L-1:
+        for s in(-1,1): r.random()<.55 and kusa.tuft(Way(M,w,q,s*(w.w/2-r.uniform(.05,.4))),0,0,r,r.choice((.7,1,1.4)))
+        q+=r.uniform(.5,1.1)
+    for q in range(3,int(w.L)-2,4): P=Way(M,w,q,w.w/2-.14); h=r.uniform(.55,.8); P.box("枕木",-.1,.1,-.08,.08,-.1,h)
 def tobidashi(P,r):
     """飛び出し注意の、手作りの板。町内会が立てた、走る子の形"""
     from michi import bar
@@ -70,6 +81,7 @@ def build(M,tx,ty,L):
     from michi import Way
     for w in city.items(tx,ty,"道"):
         if w.name.endswith("ふた道"): futa(M,w,L)
+        if w.name=="引き込み線の道": hikikomi(M,w,L)
         if L<3 or w.kind!="道" or w.walk or not 4<=w.w<=6.5 or w.L<18: continue
         r=R("飛び出し",w.no)
         for i in(0,1):
