@@ -1,6 +1,6 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
-import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya
+import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,machikado
 from city import R
 C={"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
 SIDING={"浴室タイル":.108,"板壁":.18,"鉄板_灰":.34,"鉄板_青":.34,"鉄板_緑":.34}
@@ -431,10 +431,7 @@ def kouen_mono(M,l,p,P,w,d,a,r):
         for i,h in enumerate((.9,1.15,1.4)): x=-2.4+1.6*i; [michi.drum(Q,"看板_青",x+k,0,.035,.035,-.2,h+.02,8) for k in((0,1.6) if i==2 else (0,))]; michi.bar(Q,"車_銀",(x,0,h),(x+1.6,0,h),.015,8)
         michi.drum(Q,"看板_青",-2.4+1.6,0,.035,.035,-.2,1.17,8)
     on(w*.30,-d*.22,tetsubo,.2)
-    def board(Q):
-        [Q.box("鉄_灰",x-.03,x+.03,-.03,.03,-.1,1.95) for x in(-.75,.75)]; Q.box("壁_薄緑",-.8,.8,-.04,.03,.95,1.9,bottom=True); Q.box("屋根_灰",-.9,.9,-.16,.2,1.95,2.0,bottom=True)
-        for i in range(5): u=-.68+.28*i; h=r.uniform(.28,.42); Q.front(r.choice(("看板_白","看板_白","布_黄","布_桃","布_青")),u,u+.24,1.75-h,1.78,.034); [Q.front("鉄",u+.03,u+.03+r.uniform(.08,.17),1.70-.05*k,1.713-.05*k,.036) for k in range(4)]
-    on(-w*.34,d/2-2.2,board)
+    on(-w*.34,d/2-2.2,lambda Q: machikado.board(Q,r))
     def wc(Q):
         Q.box("側溝",-1.8,1.8,-1.4,1.7,-.15,.08); Q.box("壁_クリーム",-1.6,1.6,-1.2,1.2,.08,2.45); Q.box("屋上",-1.85,1.85,-1.45,1.6,2.45,2.6,bottom=True); Q.box("タイル_茶",-1.615,1.615,-1.215,1.215,.08,1.0); [(Q.front("鉄",x-.42,x+.42,.1,2.1,1.22),Q.box("壁_クリーム",x-.6,x+.6,1.95,2.05,.08,1.9),Q.box(c,x-.13,x+.13,1.22,1.235,2.14,2.36,bottom=True)) for x,c in((-.85,"看板_青"),(.85,"看板_赤"))]; [Q.front("すりガラス",x-.3,x+.3,1.75,2.15,-1.22,-1) for x in(-.85,.85)]
     if w*d>900: on(w*.36,-d/2+3.4,wc)
@@ -457,7 +454,7 @@ def lot(M,l,L,ps=()):
     if u=="墓地": return reien(M,l,L)
     if u=="田": doboku.pad(M,l,L,"草地") if L<2 else [doboku.retain(M,(q[0],q[1]),(q[2],q[3]),q[4],q[5],l["z"],l["z"],"草地" if False else "側溝") for q in l.get("h",[])]; return doboku.paddy(M,l,L)
     P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" else "土"); e=None
-    if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); return
+    if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); u=="すき間" and machikado.kado(P,l,w,d,L); return
     fl=l.get("fl",2)
     if l["s"]==MINKA and parts.has("TOWN_民家"):                                                    # dotsくんの手作りの平屋（中まで歩ける）。奥の3mは庭
         parts.on(P,"TOWN_民家",0,(d-11)/2); trees(P,L,[(-w/2+1.6,-d/2+1.6),(w/2-1.8,-d/2+1.9)],r,(3.5,5)); fence(M,l,L,r,"塀_ブロック",3,1.2)

@@ -86,6 +86,7 @@ def yard(l,g,L=3):
     elif k=="雑貨店":
         for x in near(*big,max(1,int((big[1]-big[0])/1.1))): c=r.randrange(3); share.put(P,f"特売の台{c}",lambda Q:wagon(Q,c),x,y1+.4,.045)
         if len(sp)>1: brooms(P,sp[0 if big is sp[-1] else -1],y1,r)
+        import machikado; share.put(P,"郵便ポスト",machikado.post,x0+.35 if du-x0>x1-dv else x1-.35,e-.32,.03)
     elif k=="駄菓子屋":
         x=big[0]+.25
         for i in range(3): share.put(P,f"カプセルの機械{i}",lambda Q:gacha(Q,i),x+.38*i,y1+.26,.045)
