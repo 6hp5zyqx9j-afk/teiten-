@@ -5,6 +5,7 @@ on:
       shots: { description: "日付/場面 を空白区切りで", required: true, default: "2027-01-19/c5_visitor_day" }
       sky: { description: "天気（空、雨、雪）", required: false, default: "" }
       site: { description: "根岸 と書くと、新しい土地で試す", required: false, default: "" }
+      name: { description: "名前を付けると、小さい写真を goods-try 枝の try/名前/ に出す（英数字）", required: false, default: "" }
       model: { description: "候補 と書くと、Apartment_next.blend で試す", required: false, default: "" }
 permissions: { contents: read }
 jobs:
@@ -31,3 +32,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: try, path: raw, retention-days: 1 }
+  deliver:                                                                   # 写真を見比べられるように、小さくして goods-try 枝へ
+    needs: try
+    if: inputs.name != ''
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: try, path: raw }
+      - env: { TOKEN: "${{ github.token }}", NAME: "${{ inputs.name }}" }
+        run: |
+          case "$NAME" in *[!A-Za-z0-9_-]*) echo "名前は英数字で"; exit 1;; esac
+          pip install -q pillow; git config --global user.name teiten; git config --global user.email noreply@github.com; URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5; do
+            rm -rf ./t; git clone -q --depth 1 -b goods-try "$URL" t; mkdir -p "t/try/$NAME"
+            python -c "import glob,sys; from PIL import Image; [Image.open(f).convert('RGB').save('t/try/%s/%s.jpg'%(sys.argv[1],f.split('/')[-1][:-4]),quality=88) for f in glob.glob('raw/*/*.png')]" "$NAME"
+            git -C t add -A; git -C t commit -qm "try $NAME" || exit 0; git -C t push -q "$URL" goods-try && exit 0; sleep 5
+          done; exit 1
