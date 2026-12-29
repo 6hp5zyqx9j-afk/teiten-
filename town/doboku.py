@@ -51,7 +51,9 @@ def nature(M,tx,ty,L):
                 if L>=3: [grass(M,x,y,S,r.choice((.9,1,1.5))) for x,y in scatter(f,int(a/2.2+r.random()),r)]
             elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/1.1+r.random()),r) if city.rail().near(x,y)[2]>4.6 and not senro.forecourt(x,y)]
             elif L>=3 and kind in("高架","池","すき間"): [grass(M,x,y,S,r.choice((.9,1))) for x,y in scatter(f,int(a/1.6+r.random()),r)]
-    for x0,y0,x1,y1,a,b,c,d in X["土どめ"].get(k,[]): retain(M,(x0,y0),(x1,y1),a,b,c,d,r.choice(STONE[:2]))
+    for x0,y0,x1,y1,a,b,c,d in X["土どめ"].get(k,[]):
+        n=r.choice(STONE[:2]); hi=max(abs(c-a),abs(d-b)); n="擁壁" if hi>4.5 else n; retain(M,(x0,y0),(x1,y1),a,b,c,d,n)      # 高い壁は、ひとつながりのコンクリート
+        if L>=3 and hi>1.6: takai(M,(x0,y0),(x1,y1),min(a,c),min(b,d),max(a,c),max(b,d))
 @functools.lru_cache(None)
 def _woods():
     G={}
@@ -82,6 +84,34 @@ def retain(M,p,q,a0,b0,a1,b1,m):
     if l<.01 or max(hi0-lo0,hi1-lo1)<.02: return
     if max(hi0-lo0,hi1-lo1)<.4: m="側溝"
     lo0-=.12; lo1-=.12; M.quad(m,[(*p,lo0),(*q,lo1),(*q,hi1),(*p,hi0)],min(lo0,lo1)); i=len(M.f[m])-1; M.uv.setdefault(m,{})[i]=[(0,lo0),(l,lo1),(l,hi1),(0,hi0)]
+def takai(M,p,q,a,b,c,d,o=0,s0=None,cap=True):
+    """道ぎわの高い擁壁の面。打ち継ぎの線、6mごとの控えの柱、水抜きの穴としみ、下りてくる管、上のふちから垂れる草。a..b が下、c..d が上"""
+    import kusa; l=math.dist(p,q)
+    if l<.05: return
+    ux,uy=(q[0]-p[0])/l,(q[1]-p[1])/l; mx,my=(p[0]+q[0])/2,(p[1]+q[1])/2; o=o or (1 if city.ground(mx-uy*1.2,my+ux*1.2)<city.ground(mx+uy*1.2,my-ux*1.2) else -1); hi=min(c-a,d-b)      # o は、低い側
+    f=lambda t,z,k:(p[0]+ux*t-uy*o*k,p[1]+uy*t+ux*o*k,z); lo=lambda t: a+(b-a)*t/l; up=lambda t: c+(d-c)*t/l
+    def slab(m,t0,t1,z0,z1,k):
+        """壁から k だけ出た板。z0,z1 は t の式"""
+        F=[f(t0,z0(t0),k),f(t1,z0(t1),k),f(t1,z1(t1),k),f(t0,z1(t0),k)]; M.quad(m,F[::1 if o<0 else -1]); T=[f(t0,z1(t0),0),f(t1,z1(t1),0),f(t1,z1(t1),k),f(t0,z1(t0),k)]; M.quad(m,T[::1 if o>0 else -1]); M.quad(m,[f(t0,z0(t0),0),f(t1,z0(t1),0),f(t1,z0(t1),k),f(t0,z0(t0),k)][::1 if o<0 else -1])
+        for t,g in((t0,1),(t1,-1)): M.quad(m,[f(t,z0(t),0),f(t,z0(t),k),f(t,z1(t),k),f(t,z1(t),0)][::g*o])
+    s0=p[0]*ux+p[1]*uy if s0 is None else s0; at=lambda step,off=0: [v*step+off-s0 for v in range(math.floor((s0-off)/step),math.ceil((s0+l-off)/step)+1) if 0<=v*step+off-s0<l]      # 街の座標でそろえるので、つづきの壁とも線がつながる
+    z=math.ceil(max(a,b)/2.4)*2.4
+    while z<min(c,d)-.7:
+        if z>max(a,b)+.5: slab("側溝",0,l,lambda t: z-.035,lambda t: z+.035,.022)
+        z+=2.4
+    if cap: slab("側溝",0,l,lambda t: up(t)-.32,lambda t: up(t)+.10,.10)
+    if hi>3.2: [slab("擁壁" if 0 else "側溝",max(0,t-.22),min(l,t+.22),lambda t: lo(t)-.1,lambda t: up(t)-.32,.16) for t in at(6.0)]
+    for j,z in enumerate([.45,1.9,3.8,5.7,7.6]):
+        for t in at(2.0,1.0+(j%2)):
+            g=lo(t)+z
+            if g>up(t)-.6: continue
+            M.quad("電線",[f(t+.045*math.cos(.785*i),g+.045*math.sin(.785*i),.012) for i in range(8)][::1 if o<0 else -1]); S=R("水抜き",round(f(t,0,0)[0]*3),round(f(t,0,0)[1]*3),j)
+            if S.random()<.3: x,y,v=f(t,g-.03,.01); kusa.tuft(kit.Put(M,x,y,S.random()*6.28,v),0,0,S,S.choice((.35,.5,.7)))      # 穴から生えた草
+    import michi; W=michi.World(M); [michi.bar(W,"雨どい",f(t,lo(t)+.1,.09),f(t,up(t)-.1,.09),.055,6) for t in at(18.0,2.6) if hi>2.4]
+    for i in range(int(l*1.6)):
+        t=(i+.5)/1.6; S=R("垂れ草",round(f(t,0,0)[0]*3),round(f(t,0,0)[1]*3))
+        if S.random()<.45 and cap: x,y,z=f(t,up(t)+.08,-.05); kusa.tuft(kit.Put(M,x,y,S.random()*6.28,z),0,0,S,S.choice((.8,1,1.4)))
+        if S.random()<.5: x,y,z=f(t,0,.12); kusa.tuft(kit.Put(M,x,y,S.random()*6.28,lo(t)),0,0,S,S.choice((.6,.9,1.3)))
 def pad(M,l,L,m="地面"):
     """敷地の地面と、まわりの擁壁"""
     z=l["z"]; P=l["p"]; M.quad(m,[(x,y,z-.012) for x,y in P]); r=R("擁壁",l["s"]); s=r.choice(("擁壁","擁壁","間知","間知","石垣" if l.get("y",1990)<1985 else "間知")); H=l.get("h",[])
@@ -111,6 +141,7 @@ def elevated(M,r,L):
             base(M,"擁壁",r,a,b,s*(w+.02),0,-1.0 if k else -.4,-.05,6); base(M,"歩道",r,a,b,s*(w-.02),s*(w+.32),.95,None,6); [base(M,"擁壁",r,a,b,s*o,0,-.05 if o>w+.1 else 0,.95,6) for o in(w-.02,w+.32)]; base(M,"擁壁",r,a,b,s*(w+.02),s*(w+.32),-.05,None,6)
             if not k:
                 A,B=r.at(a,s*w),r.at(b,s*w); g,h=city.ground(*r.at(a,s*(w+1.2))),city.ground(*r.at(b,s*(w+1.2))); M.quad("擁壁",[(*A,min(g,r.h(a)-.2)-.5),(*B,min(h,r.h(b)-.2)-.5),(*B,r.h(b)-.04),(*A,r.h(a)-.04)],min(g,h))
+                if L>=3 and min(r.h(a)-g,r.h(b)-h)>1.8: c=r.at(a,s*(w+1)); v=(-(B[1]-A[1])*(c[0]-A[0])+(B[0]-A[0])*(c[1]-A[1])); takai(M,A,B,g,h,r.h(a)-.06,r.h(b)-.06,1 if v>0 else -1,a,False)
             if L>=2: q=r.at(a,s*(w+.15)),r.at(b,s*(w+.15)); michi.bar(W,"柵",(*q[0],r.h(a)+1.18),(*q[1],r.h(b)+1.18),.035,6); P=michi.Way(M,r,a,s*(w+.15)); P.box("柵",-.04,.04,-.04,.04,.95,1.18)
         if k: base(M,"擁壁",r,a,b,w,-w,-1.0,None,6); [[base(M,"鉄橋",r,a,b,o+t,0,-2.0,-1.0,6) for t in(-.02,.02)] for o in [(-w+1)+(2*w-2)*i/max(1,round(w/1.6)) for i in range(max(1,round(w/1.6))+1)]] if k!="線路" else 0
     for a,b,k in r.spans:                                                                 # 橋脚と橋台
@@ -118,7 +149,10 @@ def elevated(M,r,L):
         for i in range(n+1):
             q=a+(b-a)*i/n; P=michi.Way(M,r,q,0); g=min(city.ground(*r.at(q,o)) for o in(-w,0,w))-r.h(q)
             if rv.near(*r.at(q))[2]<18: g=min(g,rv.h(0)-7-r.h(q))
-            if i in(0,n): P.box("擁壁",-.5,.5,-w,w,g-1,-1.0); continue
+            if i in(0,n):
+                P.box("擁壁",-.5,.5,-w,w,g-1,-1.0); e=1 if i==0 else -1; A,B=P.p(.5*e,-w,0),P.p(.5*e,w,0); c=P.p(2*e,-w,0)
+                if L>=3 and k!="線路" and g<-3: takai(M,A[:2],B[:2],city.ground(*A[:2]),city.ground(*B[:2]),r.h(q)-1.02,r.h(q)-1.02,1 if -(B[1]-A[1])*(c[0]-A[0])+(B[0]-A[0])*(c[1]-A[1])>0 else -1,0,False); [(P.box("鉄_灰",*sorted((e*.5,e*.62)),v-.32,v+.32,-2.55,-2.42,bottom=True),P.poly("店の灯_夜通し",[(e*.51,v-.3,-2.555),(e*.61,v-.3,-2.555),(e*.61,v+.3,-2.555),(e*.51,v+.3,-2.555)][::-e])) for v in(-w*.5,w*.5)]      # ガード下の灯り
+                continue
             P.box("擁壁",-.8,.8,-w*.5,w*.5,g-1,-2.7); P.box("擁壁",-1.1,1.1,-w,w,-2.75,-2.0,bottom=True)
 # ---- 池
 def water(M,q,L):
