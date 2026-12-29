@@ -291,7 +291,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
     """店やビルの入口。y は表の壁、d は敷地の端"""
     x=x0+r.uniform(.5,1.5)
     if r.random()<(.5 if shop else .35): vending(P,x+.2,y+.4,r); x+=2
-    if r.random()<.45: [bike(P,x+.4+i*.62,y+.55,1.57+r.uniform(-.12,.12),r) for i in range(r.randint(1,4)) if x+i*.62<x1-1.2]
+    if r.random()<.45: [bike(P,*((x+.4+i*.62,y+.95,1.57+r.uniform(-.12,.12)) if d-y>1.25 else (x+.9+i*1.9,y+.36,r.uniform(-.05,.05))),r) for i in range(r.randint(1,4)) if (x+i*.62<x1-1.2 if d-y>1.25 else x+i*1.9<x1-1.9)]
     elif r.random()<.5: pots(P,max(x,x1-r.uniform(1.5,4)),x1-.4,y+.22,r)
     if shop and r.random()<.5: u=r.uniform(x0+1,x1-1); m=r.choice(("看板_白","看板_黄","看板_緑","看板_赤")); P.poly(m,[(u-.28,y+.85,.05),(u+.28,y+.85,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)][::-1]); P.poly("鉄",[(u-.28,y+.45,.05),(u+.28,y+.45,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)])      # 立て看板
     if shop and r.random()<.35:                                                          # 日よけ
@@ -299,7 +299,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
     if r.random()<.6: pots(P,x0+2.1,min(x1-.3,x0+2.1+r.uniform(.6,3)),y+.24,r)
-    if r.random()<.45: bike(P,min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1),r)
+    if r.random()<.45: u=(min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
     P.box("変圧器",x0+.1,x0+.34,y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),x0+1.6,x0+1.95,y,y+.16,1.15,1.42)
 def drop(M,P,x,y,z,ps):
     """いちばん近い電柱から建物へ引く線"""
