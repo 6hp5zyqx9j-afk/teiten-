@@ -115,11 +115,21 @@ def takai(M,p,q,a,b,c,d,o=0,s0=None,cap=True):
 def pad(M,l,L,m="地面"):
     """敷地の地面と、まわりの擁壁"""
     z=l["z"]; P=l["p"]; [M.quad(m,[(x,y,z-.012) for x,y in q]) for q in(saka.holes(l,P) if L>=2 else [P])]; r=R("擁壁",l["s"]); s=r.choice(("擁壁","擁壁","間知","間知","石垣" if l.get("y",1990)<1985 else "間知")); H=l.get("h",[])
+    G={}                                                                                  # 擁壁の下の高さ。角を落とした短い辺には擁壁が無いので、となりの擁壁の下までふさぐ
+    for q in H: G[round(q[0],2),round(q[1],2)]=q[4]; G[round(q[2],2),round(q[3],2)]=q[5]
+    W={(round(q[0],2),round(q[1],2),round(q[2],2),round(q[3],2)) for q in H}; low=lambda p,o: min((G[k] for k in((round(p[0],2),round(p[1],2)),(round(o[0],2),round(o[1],2))) if k in G),default=z)
     t=.004*(1 if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(P,P[1:]+P[:1]))>0 else -1)
     for (a,b),(c,e) in zip(P,P[1:]+P[:1]):                                                # 敷地のふちの立ち上がり。無いと、道との数cmの段から下の空が見える。4mm内がわなので、擁壁のある所では裏に隠れる
         n=math.hypot(c-a,e-b)
         if n>.01:
-            i,j=-(e-b)/n*t,(c-a)/n*t; g=lambda t:(a+(c-a)*t+i,b+(e-b)*t+j); [M.quad("側溝",[(*g(u),z-.42),(*g(v),z-.42),(*g(v),z-.012),(*g(u),z-.012)]) for u,v in(saka.cut(l,(a,b),(c,e)) if L>=2 else [(0,1)])]
+            K=[round(q,2) for q in(a,b,c,e)]; D=.42 if n>1.2 or tuple(K) in W else max(.42,z-low((a,b),(c,e))+.12); i,j=-(e-b)/n*t,(c-a)/n*t; g=lambda t:(a+(c-a)*t+i,b+(e-b)*t+j); [M.quad("側溝",[(*g(u),z-D),(*g(v),z-D),(*g(v),z-.012),(*g(u),z-.012)]) for u,v in(saka.cut(l,(a,b),(c,e)) if L>=2 else [(0,1)])]
+    if L>=3:                                                                              # ふちの下の細い帯。となりの敷地や道との、1〜10cmのすき間から下の空が見えないように
+        E={(round(q[0],2),round(q[1],2)):(q[4],q[5]) for q in H}
+        for (a,b),(c,e) in zip(P,P[1:]+P[:1]):
+            n=math.hypot(c-a,e-b)
+            if n<.01: continue
+            u,v=E.get((round(a,2),round(b,2)),(None,None)); w=low((a,b),(c,e)); u,v=(min(w,z-.04)-.10,)*2 if u is None or n<1.2 else (min(u,z)-.08,min(v,z)-.08); s_=1 if t>0 else -1; i,j=(e-b)/n*s_,-(c-a)/n*s_; k,h_=.16,(c-a)/n*.1; g_=(e-b)/n*.1
+            Q=[(a-h_+i*k,b-g_+j*k,u),(c+h_+i*k,e+g_+j*k,v),(c+h_-i*.05,e+g_-j*.05,v),(a-h_-i*.05,b-g_-j*.05,u)]; M.quad("土",Q if s_>0 else Q[::-1])
     for x0,y0,x1,y1,a,b,k in [(q[0]+(q[2]-q[0])*u,q[1]+(q[3]-q[1])*u,q[0]+(q[2]-q[0])*v,q[1]+(q[3]-q[1])*v,q[4]+(q[5]-q[4])*u,q[4]+(q[5]-q[4])*v,q[6]) for q in H for u,v in(saka.cut(l,q[:2],q[2:4],True) if L>=2 else [(0,1)])]:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
         if L>=2 and d>.5:                                                                 # 擁壁の上のふち

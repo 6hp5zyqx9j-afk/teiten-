@@ -91,6 +91,13 @@ def hang(P,x0,x1,y,z,r):
         elif k<.85: P.poly(m,[S(.22,.04),S(.42,.08),S(.58,.08),S(.78,.04),S(.78,1),S(.22,1)]); [P.poly(m,[S(a,.04),S(b,.34),S(c,.44),S(a,.3)]) for a,b,c in((.22,-.08,.04),(.78,1.08,.96))]
         else: P.poly(m,[S(.2,.02),S(.8,.02),S(.8,.2),S(.2,.2)]); [P.poly(m,[S(a,.2),S(a+.29,.2),S(a+.26,1.25),S(a+.03,1.25)]) for a in(.2,.51)]
         x+=w+r.uniform(.03,.35)
+def soto(P,x0,x1,y0,y1,z,o,H=2.2,fine=True):
+    """エアコンの外の機械。o は羽の向き（+1 = +y）。足の石、羽の丸と桟、わきのふた、壁へ上がる管"""
+    P.box("室外機",x0,x1,y0,y1,z+.07,z+.62)
+    if not fine: return
+    [P.box("側溝",a,a+.1,y0-.03,y1+.03,z-.04,z+.07) for a in(x0+.07,x1-.17)]; y=(y1 if o>0 else y0)+.004*o; c=x0+(x1-x0)*.40; k=min(.23,(x1-x0)*.36); w=z+.345
+    q=[(c+k*math.cos(math.tau*i/16),y,w+k*math.sin(math.tau*i/16)) for i in range(16)]; P.poly("電線",q[::-1] if o>0 else q); drum_=[P.front("室外機",c-k*m,c+k*m,w+k*t-.006,w+k*t+.006,y+.006*o,o) for t in(-.72,-.36,0,.36,.72) for m in(math.sqrt(1-t*t),)]
+    P.front("室外機",c-.045,c+.045,w-.045,w+.045,y+.009*o,o); P.front("サッシ",x1-.17,x1-.03,z+.12,z+.57,y+.002*o,o); b=y0 if o>0 else y1; P.box("室外機",x1-.02,x1+.04,*sorted((b,b-.05*o)),z+.2,z+H)
 def balcony(P,x0,x1,y0,y1,z,r):
     """2階のベランダ。壁の上の手すり、下の幕板、洗濯物、隅の室外機"""
     top=z+1.05; [bar(P,"サッシ",(a,y1-.035,top+.14),(b,y1-.035,top+.14),.022,5) for a,b in((x0,x1),)]; P.box("サッシ",x0-.02,x1+.02,y1-.09,y1+.02,top,top+.03); n=max(2,round((x1-x0)/.9))

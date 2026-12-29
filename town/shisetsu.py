@@ -189,7 +189,7 @@ def apaato(P,l,w,d,r,L):
         z=.4+2.6*f if f else .4
         for i in range(3):
             x=-W+s*i; H.front("玄関戸",x+.5,x+1.35,z,z+1.95,y1+.03); H.front("サッシ",x+1.75,x+2.75,z+.95,z+1.75,y1+.02); H.front("すりガラス",x+1.8,x+2.7,z+1,z+1.7,y1+.035); H.box("変圧器",x+.1,x+.35,y1,y1+.14,z+1.3,z+1.7); H.box("灯具",x+1.45,x+1.6,y1,y1+.12,z+1.9,z+2.05)
-            kit.glass(H,x+.45,x+s-.45,z+(.05 if f==0 else .35),z+1.95,y0,-1,L,R("アパートの窓",i,f)); H.box("室外機",x+s-1.1,x+s-.35,y0-.42,y0-.1,z-.35 if f==0 else z+.1-3,z+.25 if f==0 else z+.7-3) if f==0 else (H.box("木",x+.35,x+s-.35,y0-.5,y0,z+.18,z+.24,bottom=True),[michi.bar(H,"鉄",(x+.38,y0-.47,z+q),(x+s-.38,y0-.47,z+q),.014,4) for q in(.45,.7,.95)])
+            kit.glass(H,x+.45,x+s-.45,z+(.05 if f==0 else .35),z+1.95,y0,-1,L,R("アパートの窓",i,f)); kit.ie.soto(H,x+s-1.1,x+s-.35,y0-.42,y0-.1,z-.4,-1,2.0,L>=3) if f==0 else (H.box("木",x+.35,x+s-.35,y0-.5,y0,z+.18,z+.24,bottom=True),[michi.bar(H,"鉄",(x+.38,y0-.47,z+q),(x+s-.38,y0-.47,z+q),.014,4) for q in(.45,.7,.95)])
     n=16; X=W+.15; k=.235                                                                    # 外階段。鉄の板
     for i in range(n): x=W-1.0+.0-.0-k*i; H.box("鉄",x-.13,x+.13,c+.02,c+.92,3.0-3.0*(i+1)/(n+1)-.03,3.0-3.0*(i+1)/(n+1),bottom=True)
     x1=W-1.0-k*(n-1); [michi.bar(H,"鉄",(W-.9,y,2.95+q),(x1-.1,y,.1+q),.035,6) for y in(c+.03,c+.93) for q in(0,)]; [michi.bar(H,"鉄",(W-.9,c+.93,3+q),(x1-.1,c+.93,.15+q),.02,5) for q in(.45,.9)]; H.box("鉄",W-.95,W,c-.1,c+.95,2.94,3.0,bottom=True); [michi.bar(H,"鉄",(W-.03,c+.92,0),(W-.03,c+.92,3.95),.035,6)]; michi.bar(H,"鉄",(W-.95,c+.92,3.95),(W-.03,c+.92,3.95),.02,5); michi.bar(H,"鉄",(W-.03,c,3.95),(W-.03,c+.92,3.95),.02,5)
