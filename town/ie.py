@@ -1,7 +1,7 @@
 """ふつうの家の作り込み。屋根の厚みと瓦の段、鼻隠しと軒裏、雨どい、窓の枠と雨戸と格子、ベランダの手すりと洗濯物、門、アンテナ。
    形は kit.house が決め、ここは近くで見る所だけを足す。乱数は家ごとに別なので、足しても家の形は変わらない"""
 import math
-from michi import bar
+from michi import bar,drum
 L3=lambda a,b,t: tuple(a[i]+(b[i]-a[i])*t for i in range(3))
 def slope(P,m,A,B,b,a,kind,back=False):
     """屋根の1面。A→B が軒先、a→b が棟の側（同じ点でもよい）。瓦は段と筋、スレートは段だけ、金属は筋だけ"""
@@ -126,3 +126,27 @@ def cap(P,wa,a,b,y0,y1,h,r):
 def wall(P,x0,x1,y0,y1,n,r):
     """壁の足もとの水切りと、階の境の胴差"""
     for z,t,k,m in(((.45,.05,.05,"サッシ"),) + (((3.22,.13,.028,r.choice(("鼻_茶","鼻_白"))),) if n>1 and r.random()<.55 else ())): P.box(m,x0-k,x1+k,y0-k,y1+k,z,z+t,bottom=True)
+def niwa(P,x0,x1,y0,y1,w,d,n,r):
+    """家の足もと。門から玄関までの踏み石、横と裏の物（物置、ガスのボンベ、水栓、物干し）、妻の換気口、表札"""
+    e=d/2; u=x0+1.0; k=r.random()
+    if e-y1>1.5:                                                                          # 門から玄関まで
+        if k<.5: P.box("歩道",u-.55,u+.55,y1+1.3,e-.02,-.04,.035)
+        else: z=y1+1.62; m=r.choice(("側溝","段石")); [P.box(m,u-.27+.1*(i%2),u+.23+.1*(i%2),z+.62*i-.2,z+.62*i+.22,-.03,.04) for i in range(int((e-z-.1)/.62)+1)]
+    L,Q=x0+w/2,w/2-x1; s=-1 if L>Q else 1; g=max(L,Q); sx=(x0 if s<0 else x1)                # あいている方の横
+    if r.random()<.5 and min(L,Q)>.62:                                                   # ガスのボンベは、せまい方の横
+        t=-s; b=x1 if t>0 else x0; y=y0+r.uniform(.6,1.4); [(drum(P,"鉄_灰",b+t*.27,y+.36*i,.155,.155,.06,1.12,12),drum(P,"鉄",b+t*.27,y+.36*i,.09,.09,1.12,1.27,8)) for i in range(2)]; P.box("側溝",*sorted((b+t*.08,b+t*.46)),y-.2,y+.56,0,.06); bar(P,"鉄",(b+t*.02,y+.18,1.0),(b+t*.10,y+.18,1.0),.02,4)
+    if g>1.5 and not(w-(x1-x0)>3.4):                                                      # 物置（車の無い家だけ）
+        a,b=sorted((sx+s*(g-.95),sx+s*(g-.2))); y=y0+.4; m=r.choice(("鉄板_灰","鉄板_緑","室外機")); P.box(m,a,b,y,y+1.5,.08,1.88); P.box("屋根_灰",a-.05,b+.05,y-.05,y+1.58,1.88,1.95,bottom=True); f=a if s>0 else b; [P.side("サッシ",y+.04+.72*i,y+.72+.72*i,.12,1.84,f-s*(.006+.004*i),-s) for i in range(2)]; [P.box("側溝",a+.02,b-.02,v,v+.15,0,.08) for v in(y+.05,y+1.3)]
+    if r.random()<.55: t=x1-r.uniform(.3,.8); P.box("側溝",t-.05,t+.05,y1+.12,y1+.22,0,.86); bar(P,"車_銀",(t,y1+.22,.74),(t,y1+.33,.72),.014,5); P.box("側溝",t-.24,t+.24,y1+.14,y1+.60,0,.09)                                          # 外の水栓
+    if y0+d/2>1.55:                                                                       # 裏の物干し
+        a,b=x0+.6,min(x1-.4,x0+3.4); v=y0-.95; [bar(P,"車_銀",(q,v,0),(q,v,1.95),.02,6) for q in(a,b)]; [bar(P,"車_銀",(q,v-.3,1.8),(q,v+.3,1.8),.014,4) for q in(a,b)]; hang(P,a-.2,b+.2,v-.26,1.84,r) if r.random()<.6 else bar(P,"車_銀",(a-.2,v-.26,1.84),(b+.2,v-.26,1.84),.014,5)
+    for y,o in((y1,1),(y0,-1)):                                                           # 床下の換気口
+        x=x0+2.4
+        while x<x1-.6: P.front("鉄",x,x+.36,.17,.33,y+.034*o,o); [P.front("基礎",x+.09*i-.008,x+.09*i+.008,.17,.33,y+.038*o,o) for i in range(1,4)]; x+=1.82
+    P.box(r.choice(("墓石","木","看板_白")),x0+1.62,x0+1.86,y1,y1+.03,1.62,1.74)                 # 表札
+def tsuma(P,m,x0,x1,y0,y1,z,h,r):
+    """切妻の三角の壁。換気の格子と、梁の先"""
+    q=r.choice(("サッシ","鼻_茶")); w=.26; c=z+h*.42; long=x1-x0>=y1-y0
+    for o in(-1,1):
+        if long: X=x1 if o>0 else x0; v=(y0+y1)/2; P.box(q,*sorted((X,X+.03*o)),v-w,v+w,c-.16,c+.16,bottom=True); [P.side("鉄",v-w+.03,v+w-.03,c-.13+.055*i,c-.10+.055*i,X+.033*o,o) for i in range(5)]
+        else: Y=y1 if o>0 else y0; v=(x0+x1)/2; P.box(q,v-w,v+w,*sorted((Y,Y+.03*o)),c-.16,c+.16,bottom=True); [P.front("鉄",v-w+.03,v+w-.03,c-.13+.055*i,c-.10+.055*i,Y+.033*o,o) for i in range(5)]

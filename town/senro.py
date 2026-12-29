@@ -210,9 +210,22 @@ def platform(M,q,L):
     if parts.has(T): parts.on(Q,T,0,0,turn=turn)
     else: E=Flip(Q,s); E.box("基礎",-5.4,5.4,-2,2,0,.4); E.box("壁_白",-5.3,5.3,-2,2,.4,3.2); kit.hip(E,"屋根_茶",-5.3,5.3,-2,2,3.2,1.3,.6); E.front("玄関戸",-1.2,1.2,.1,2.4,2.02)
     y0,y1=sorted((s*b,s*(b+11))); P.box("歩道",-28,28,*sorted((s*(b+.05),s*(b+11.4))),-.1,.035); [michi.drum(P,"側溝",x,s*(b+10.6),.09,.09,0,.8,8) for x in range(-26,27,3) if abs(x)>3]; [michi.bike(P,x+.6*i,s*(b+1.4),1.57,R("駅の自転車",i,x)) for x in(-24,10) for i in range(16)] if L>=3 else 0                                                                         # 駅舎の前の敷石
+    if L>=2: kaidan(Flip(On(M,q),s),b)
     if L>=3:                                                                                                                                  # 自転車の列のはしにスクーター。駅舎のわきに公衆電話（dotsくんの形）。戸は広場の側で、前は柱まで7m以上あいている
-        [michi.scooter(P,x,s*(b+1.75),0 if s>0 else math.pi,f"駅{x}",.035) for x in(-13.7,-12.5,20.3)]
+        [michi.scooter(P,x,s*(b+1.75),0 if s>0 else math.pi,f"駅{x}",.035) for x in(-13.4,-11.6,20.9)]
         if parts.has("TOWN_公衆電話ボックス"): parts.on(On(M,q-8.2,s*(b+1.5)),"TOWN_公衆電話ボックス",0,0,.035,turn=turn)
+def kaidan(E,b):
+    """駅舎の前の敷石（.035）から、一段高い駅前広場の歩道（.95）へ上がる、広い段とスロープ。スロープは12分の1より少しゆるい"""
+    y=b+11.42; lo,hi=.035,.95; n=6; k=(hi-lo)/n; t=.33; o=E.o; Y=lambda x:19.25+(x*o+32)*.0738      # Y は、広場の敷地のふち。x*o が線路の向きの位置
+    E.box("歩道",*sorted((-9.2*o,23*o)),y-.3,y+.05,-.12,lo)
+    for i in range(n): u=y+t*i; v=u+t if i<n-1 else y+t*(n-1)+.4; E.box("側溝",-9,9,u,v,lo-.1,lo+k*(i+1),"歩道"); E.poly("看板_白",[(-9,u+.02,lo+k*(i+1)+.002),(9,u+.02,lo+k*(i+1)+.002),(9,u+.055,lo+k*(i+1)+.002),(-9,u+.055,lo+k*(i+1)+.002)])
+    c=y+t*(n-1)+.35; D=lambda m,q:(E.poly(m,q),E.poly(m,q[::-1])); f=lambda m,a,d,z: D(m,[(a,c,z),(d,c,z),(d,Y(d)+.12,z),(a,Y(a)+.12,z)]); f("歩道",-9,9,hi); [E.poly("側溝",[(x,c,-.1),(x,Y(x)+.1,-.1),(x,Y(x)+.1,hi),(x,c,hi)][::g]) for x in(-9,9) for g in(1,-1)]; E.box("黄",-8.6,8.6,c+.05,c+.35,hi-.02,hi+.004)
+    x0,x1,x2=(v*o for v in(10.2,21.4,23.0)); y1=y+1.6                                                             # スロープと、上の踊り場
+    D("歩道",[(x0,y,lo+.002),(x1,y,hi),(x1,y1,hi),(x0,y1,lo+.002)]); D("歩道",[(x1,y,hi),(x2,y,hi),(x2,Y(x2)+.12,hi),(x1,Y(x1)+.12,hi)])
+    for v,g in((y,1),(y1,-1)): E.poly("側溝",[(x0,v,-.1),(x1,v,-.1),(x1,v,hi),(x0,v,lo)][::g]); E.poly("側溝",[(x0,v,-.1),(x1,v,-.1),(x1,v,hi),(x0,v,lo)][::-g])
+    [E.poly("側溝",q[::g]) for q in([(x1,y,-.1),(x2,y,-.1),(x2,y,hi),(x1,y,hi)],[(x2,y,-.1),(x2,Y(x2)+.1,-.1),(x2,Y(x2)+.1,hi),(x2,y,hi)],[(x1,y1,-.1),(x1,Y(x1)+.1,-.1),(x1,Y(x1)+.1,hi),(x1,y1,hi)]) for g in(1,-1)]
+    def rail(P): [michi.bar(E,"車_銀",(p[0],p[1],p[2]+z),(q[0],q[1],q[2]+z),.02,6) for p,q in zip(P,P[1:]) for z in(.65,.85)]; [michi.bar(E,"車_銀",(p[0]+(q[0]-p[0])*i/m,p[1]+(q[1]-p[1])*i/m,p[2]+(q[2]-p[2])*i/m),(p[0]+(q[0]-p[0])*i/m,p[1]+(q[1]-p[1])*i/m,p[2]+(q[2]-p[2])*i/m+.85),.02,6) for p,q in zip(P,P[1:]) for m in(max(1,round(math.dist(p,q)/1.5)),) for i in range(m+1)]
+    rail([(x0,y+.08,lo),(x1,y+.08,hi),(x2-.08*o,y+.08,hi),(x2-.08*o,Y(x2),hi)]); rail([(x0,y1-.08,lo),(x1+.08*o,y1-.08,hi),(x1+.08*o,Y(x1),hi)]); [rail([(x,y+.05,lo),(x,c,hi)]+([(x,Y(x),hi)] if abs(x)>8 else [])) for x in(-8.9,0,8.9)]
 def forecourt(x,y):
     """駅舎の前の敷石の上か。ここには草を生やさない"""
     W=city.rail(); q=W.near(x,y)[0]; t=q-eki()

@@ -50,7 +50,7 @@ def house(P,w,d,r,L):
     if x1-x0<4.4: k=min(4.4,w-.9); x0=max(-w/2+.45,min((x0+x1-k)/2,w/2-.45-k)); x1=x0+k
     wl,rf=r.choice(WALL),r.choice(ROOF); n=2 if r.random()<.88 else 1; z=.45+2.85*n; wl,rf=age(P,wl,rf)
     P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); P.box(wl,x0,x1,y0,y1,.45,z); k=r.random(); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random())
-    if k<.5: h=r.uniform(1.3,2); gable(P,rf,wl,x0,x1,y0,y1,z,h); ie.roof(P,"切妻",rf,x0,x1,y0,y1,z,h,ri) if fine else 0
+    if k<.5: h=r.uniform(1.3,2); gable(P,rf,wl,x0,x1,y0,y1,z,h); (ie.roof(P,"切妻",rf,x0,x1,y0,y1,z,h,ri),ie.tsuma(P,wl,x0,x1,y0,y1,z,h,omote.rnd(P,"妻"))) if fine else 0
     elif k<.88: h=r.uniform(1.4,1.9); hip(P,rf,x0,x1,y0,y1,z,h); ie.roof(P,"寄棟",rf,x0,x1,y0,y1,z,h,ri) if fine else 0
     else: P.box(wl,x0,x1,y0,y1,z,z+.45,"屋上")
     if L>=2:
@@ -63,7 +63,7 @@ def house(P,w,d,r,L):
             for x,o in((x0,-1),(x1,1)):
                 y=y0+1
                 while y<y1-1.2:
-                    if r.random()<.5: P.side("サッシ",y-.05,y+.85,z0+.95,z0+1.9,x+.02*o,o); P.side("窓",y,y+.8,z0+1,z0+1.85,x+.04*o,o); ie.pane(P,y,y+.8,z0+1,z0+1.85,x,o,ri) if fine else 0
+                    if r.random()<.66: P.side("サッシ",y-.05,y+.85,z0+.95,z0+1.9,x+.02*o,o); P.side("窓",y,y+.8,z0+1,z0+1.85,x+.04*o,o); ie.pane(P,y,y+.8,z0+1,z0+1.85,x,o,ri) if fine else 0
                     y+=r.uniform(1.8,2.8)
         P.front("玄関戸",x0+.55,x0+1.45,.45,2.5,y1+.04,1); P.box("壁_灰",x0+.3,x0+1.9,y1,y1+.9,2.65,2.78); P.box("室外機",x1-1.2,x1-.4,y0-.45,y0-.12,.05,.65)
         k=r.random() if n>1 else 0
@@ -76,7 +76,7 @@ def house(P,w,d,r,L):
         ie.gate(P,wa,g+.28,G2-.28,d/2,h,ri) if G2-g>1.6 and g-.0>-w/2 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,h,ri) for u,v in((-w/2,g),(G2,w/2))]
         if r.random()<.45: tree(P,r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5,r.uniform(2,4.2),r,.7)
         if w-a>3.4: car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-2.6,r)
-        omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2,random.Random(r.random()))
+        omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False); michi.yard(P,x0,x1,y1,d/2,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
     return (x0+x1)/2,y1+.1,z-.4
 def block(P,w,d,r,L,floors,shop=False,office=False):
     """アパート、マンション、店の入ったビル"""
@@ -106,7 +106,7 @@ def block(P,w,d,r,L,floors,shop=False,office=False):
         if shop and floors>3: q=r.uniform(3,min(9,H*.6)); omote.tower(P,x1,x1+.7,y1-.3,y1-.05,H-q-1,H-1,omote.rnd(P,"縦")); r.choice(range(4))
     if L>=3:
         for i in range(max(1,int((x1-x0)/4))): P.box("室外機",x0+1+i*3.6,x0+1.9+i*3.6,y0+.6,y0+1,H,H+.8)
-        omote.sides(P,x0,x1,y0,y1,floors,.2,3.05,omote.rnd(P,"横")); michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop)
+        omote.sides(P,x0,x1,y0,y1,floors,.2,3.05,omote.rnd(P,"横")); michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop); biru.ashi(P,x0,x1,y0,y1,wl,nb,floors,omote.rnd(P,"足もと")) if not shop and not office else 0
         if inside and ura.some(P): ura.back(P,x0,x1,y0,d,nb,99 if bal else floors,H,omote.rnd(P,"裏"))
     return x0+.8,y1+.1,min(H-.4,6.2)
 def tree(P,x,y,h,r,n=1):

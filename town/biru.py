@@ -116,3 +116,17 @@ def top(P,x0,x1,y0,y1,H,floors,r):
         for a,b in(((x0,y1),(x1,y1)),((x0,y0),(x0,y1)),((x1,y0),(x1,y1))):
             for z in(.35,.75): bar(P,"柵",(*a,H+.93+z),(*b,H+.93+z),.018,4)
             n=max(2,round(math.dist(a,b)/1.8)); [bar(P,"柵",(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,H+.9),(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,H+1.7),.018,4) for i in range(n+1)]
+def ashi(P,x0,x1,y0,y1,wl,nb,floors,r):
+    """アパートの、歩く人の目の高さ。横の壁の腰のタイルと階の帯、集合ポスト、壁の建物の名、水道のふた、入口の案内板"""
+    import shisetsu
+    s=(x1-x0)/nb; t=r.choice(("タイル_茶","タイル_灰","壁_灰","基礎")); band=r.random()<.6; sg=r.choice((-1,1))
+    for x,o in((x0,-1),(x1,1)):
+        if t!=wl: P.box(t,*sorted((x,x+.022*o)),y0,y1,0,1.02,bottom=True); P.box("側溝",*sorted((x,x+.035*o)),y0,y1,1.02,1.05,bottom=True)
+        if band: [P.box("壁_灰",*sorted((x,x+.03*o)),y0,y1,.2+FH*f-.09,.2+FH*f+.03,bottom=True) for f in range(1,floors+1)]
+    X=x1 if sg>0 else x0; Q=shisetsu.at(P,X,(y0+y1)/2,-sg*math.pi/2); Q.M=P.M; n=r.choice(("ナシノハイツ","コーポナシノ","サンハイツ","グリーンコーポ","ハイツタニ","コーポサクラ")); h=min(.42,(y1-y0-1.5)/(len(n)*.98))
+    if h>.2: omote.text(Q,"鉄" if wl in("壁_白","壁_クリーム","壁_ベージュ") else "看板_白",n,omote.width(n,h)/2,.2+FH*floors-.55,h,.036,bold=.13)
+    m=r.choice(("車_銀","鉄_灰","壁_灰")); k=nb*floors; c=min(4,k); w=.27; u=(x0+s-.1-c*w/2) if nb>1 else x0+.1; u=max(x0+.05,min(u,x1-c*w-.05)); rows=-(-k//c); z=1.62-.17*rows
+    P.box(m,u-.02,u+c*w+.02,y1,y1+.03,z-.03,1.65,bottom=True)
+    for i in range(k):                                                                  # 集合ポスト
+        a=u+w*(i%c); b=1.62-.17*(i//c); P.box(m,a+.008,a+w-.008,y1+.03,y1+.26,b-.162,b-.008,bottom=True); P.front("鉄",a+.04,a+w-.04,b-.05,b-.03,y1+.262); P.front("看板_白",a+.05,a+.13,b-.125,b-.085,y1+.262); (P.poly("看板_白",[(a+.06,y1+.262,b-.045),(a+w-.07,y1+.262,b-.045),(a+w-.06,y1+.33,b-.02),(a+.07,y1+.33,b-.02)][::-1]) if r.random()<.25 else 0)
+    [P.box("鉄_灰",x0+s*i+s*.5-.2,x0+s*i+s*.5+.2,y1+.75,y1+.98,-.02,.022) for i in range(nb)]; P.box("側溝",x0,x1,y1,y1+.55,-.05,.05)             # 量水器のふた、犬走り
