@@ -1,6 +1,6 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
-import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya
+import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,machikado
 from city import R
 C={"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
 SIDING={"浴室タイル":.108,"板壁":.18,"鉄板_灰":.34,"鉄板_青":.34,"鉄板_緑":.34}
@@ -124,16 +124,8 @@ def mise(P,x0,x1,y0,y1,z,r):
     """明かりのついた店の中。正面は硝子。床、天井の灯、棚と品物、奥の冷蔵ケース、レジ"""
     P.poly("鼻_白",[(x0,y0,.12),(x1,y0,.12),(x1,y1,.12),(x0,y1,.12)]); P.poly("布_白",[(x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z)]); P.front("布_白",x0,x1,.12,z,y0+.01); P.side("布_白",y0,y1,.12,z,x0+.01,1); P.side("布_白",y0,y1,.12,z,x1-.01,-1)
     n=max(2,int((x1-x0)/2.4)); [P.poly("店の灯_夜通し",[(x-.12,y1-.8,z-.03),(x+.12,y1-.8,z-.03),(x+.12,y0+.6,z-.03),(x-.12,y0+.6,z-.03)]) for x in [x0+(x1-x0)*(i+.5)/n for i in range(n)]]
-    def goods(a,b,y,zs,d,o=1):
-        for q in zs:
-            u=a
-            while u<b-.1: w=r.uniform(.09,.26); h=r.uniform(.12,.27); m=r.choice(omote.GOODS); v=min(b,u+w); P.front(m,u,v-.012,q,q+h,y+o*d,o); P.poly(m,[(u,y,q+h),(v-.012,y,q+h),(v-.012,y+o*d,q+h),(u,y+o*d,q+h)] if o>0 else [(u,y+o*d,q+h),(v-.012,y+o*d,q+h),(v-.012,y,q+h),(u,y,q+h)]); u=v
-    P.box("壁_灰",x0+.1,x1-.1,y0+.02,y0+.8,.12,2.3); P.front("店の灯_夜通し",x0+.2,x1-.2,2.05,2.25,y0+.81); goods(x0+.2,x1-3,y0+.8,(.5,.9,1.3,1.7),.05)                               # 冷蔵ケース
-    y=y0+2.6; a,b=x0+1.4,x1-3.4
-    while y<y1-2.2 and b-a>1.5: P.box("布_白",a,b,y-.42,y+.42,.12,.3); P.box("布_白",a,b,y-.03,y+.03,.3,1.5); [(P.box("サッシ",a,b,y-.4,y+.4,q-.03,q),[P.front("看板_白",a+.1+.55*k_,a+.42+.55*k_,q-.028,q-.002,y+g*.402,g) for k_ in range(int((b-a-.4)/.55)) for g in(1,-1)]) for q in(.32,.72,1.1)]; goods(a,b,y+.05,(.33,.73,1.11),.33,1); goods(a,b,y-.05,(.33,.73,1.11),.33,-1); y+=2.1
-    P.box("壁_クリーム",x1-2.6,x1-1.9,y0+2,y1-1.4,.12,1.05,"布_白"); P.box("鉄",x1-2.5,x1-2.1,y1-3,y1-2.6,1.05,1.4); [P.box("布_白",u,u+.8,y1-.65,y1-.2,.12,1.15) for u in [x0+.6+.95*i for i in range(int((x1-x0)*.4))] if u<x1-4]; goods(x0+.6,min(x1-4,x0+.6+.95*int((x1-x0)*.4)),y1-.2,(.5,.8),.03)      # レジと、窓ぎわの雑誌の棚
     # 正面の硝子。5つめと6つめの柱の間が入口（引き分けの自動ドア。開いた形で、レジと棚の前の通路へまっすぐ入れる）
-    U=[x0+(x1-x0)*k/8 for k in range(9)]; da,db=U[5],U[6]; [P.front("硝子",u,v,.12,z,y1) for u,v in((x0,da),(db,x1))]; P.front("硝子",da,db,2.32,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in U]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); [P.box("サッシ",u,v,y1-.02,y1+.05,.12,.2) for u,v in((x0,da),(db,x1))]
+    U=[x0+(x1-x0)*k/8 for k in range(9)]; da,db=U[5],U[6]; import konbini; konbini.naka(P,x0,x1,y0,y1,z,r,da,db,.12); [P.front("硝子",u,v,.12,z,y1) for u,v in((x0,da),(db,x1))]; P.front("硝子",da,db,2.32,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in U]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); [P.box("サッシ",u,v,y1-.02,y1+.05,.12,.2) for u,v in((x0,da),(db,x1))]
     P.box("サッシ",da,db,y1-.09,y1+.07,2.2,2.34,bottom=True); P.box("鉄",(da+db)/2-.11,(da+db)/2+.11,y1+.07,y1+.12,2.23,2.30,bottom=True); P.box("サッシ",da+.02,db-.02,y1-.09,y1+.05,.105,.124); P.poly("鉄",[(da+.1,y1-1.25,.124),(db-.1,y1-1.25,.124),(db-.1,y1-.15,.124),(da+.1,y1-.15,.124)])
     for u,v in((da-(db-da)/2+.05,da+.05),(db-.05,db+(db-da)/2-.05)):                                                                                                   # 横へ開いた戸
         [P.front("硝子",u+.04,v-.04,.18,2.2,y1-.065,g) for g in(1,-1)]; [P.box("サッシ",*q,y1-.085,y1-.045,*e,bottom=True) for q,e in(((u,u+.04),(.125,2.2)),((v-.04,v),(.125,2.2)),((u,v),(2.15,2.2)),((u,v),(.125,.18)))]; P.front("看板_緑",(u+v)/2-.12,(u+v)/2+.12,1.28,1.42,y1-.040)
@@ -431,10 +423,7 @@ def kouen_mono(M,l,p,P,w,d,a,r):
         for i,h in enumerate((.9,1.15,1.4)): x=-2.4+1.6*i; [michi.drum(Q,"看板_青",x+k,0,.035,.035,-.2,h+.02,8) for k in((0,1.6) if i==2 else (0,))]; michi.bar(Q,"車_銀",(x,0,h),(x+1.6,0,h),.015,8)
         michi.drum(Q,"看板_青",-2.4+1.6,0,.035,.035,-.2,1.17,8)
     on(w*.30,-d*.22,tetsubo,.2)
-    def board(Q):
-        [Q.box("鉄_灰",x-.03,x+.03,-.03,.03,-.1,1.95) for x in(-.75,.75)]; Q.box("壁_薄緑",-.8,.8,-.04,.03,.95,1.9,bottom=True); Q.box("屋根_灰",-.9,.9,-.16,.2,1.95,2.0,bottom=True)
-        for i in range(5): u=-.68+.28*i; h=r.uniform(.28,.42); Q.front(r.choice(("看板_白","看板_白","布_黄","布_桃","布_青")),u,u+.24,1.75-h,1.78,.034); [Q.front("鉄",u+.03,u+.03+r.uniform(.08,.17),1.70-.05*k,1.713-.05*k,.036) for k in range(4)]
-    on(-w*.34,d/2-2.2,board)
+    on(-w*.34,d/2-2.2,lambda Q: machikado.board(Q,r))
     def wc(Q):
         Q.box("側溝",-1.8,1.8,-1.4,1.7,-.15,.08); Q.box("壁_クリーム",-1.6,1.6,-1.2,1.2,.08,2.45); Q.box("屋上",-1.85,1.85,-1.45,1.6,2.45,2.6,bottom=True); Q.box("タイル_茶",-1.615,1.615,-1.215,1.215,.08,1.0); [(Q.front("鉄",x-.42,x+.42,.1,2.1,1.22),Q.box("壁_クリーム",x-.6,x+.6,1.95,2.05,.08,1.9),Q.box(c,x-.13,x+.13,1.22,1.235,2.14,2.36,bottom=True)) for x,c in((-.85,"看板_青"),(.85,"看板_赤"))]; [Q.front("すりガラス",x-.3,x+.3,1.75,2.15,-1.22,-1) for x in(-.85,.85)]
     if w*d>900: on(w*.36,-d/2+3.4,wc)
@@ -457,7 +446,7 @@ def lot(M,l,L,ps=()):
     if u=="墓地": return reien(M,l,L)
     if u=="田": doboku.pad(M,l,L,"草地") if L<2 else [doboku.retain(M,(q[0],q[1]),(q[2],q[3]),q[4],q[5],l["z"],l["z"],"草地" if False else "側溝") for q in l.get("h",[])]; return doboku.paddy(M,l,L)
     P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" else "土"); e=None
-    if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); return
+    if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); u=="すき間" and machikado.kado(P,l,w,d,L); return
     fl=l.get("fl",2)
     if l["s"]==MINKA and parts.has("TOWN_民家"):                                                    # dotsくんの手作りの平屋（中まで歩ける）。奥の3mは庭
         parts.on(P,"TOWN_民家",0,(d-11)/2); trees(P,L,[(-w/2+1.6,-d/2+1.6),(w/2-1.8,-d/2+1.9)],r,(3.5,5)); fence(M,l,L,r,"塀_ブロック",3,1.2)
