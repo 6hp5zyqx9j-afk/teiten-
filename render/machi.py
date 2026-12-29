@@ -83,6 +83,40 @@ def light(B):
     return back
 def world(o): return o.matrix_basis.copy() if o.parent is None else world(o.parent)@o.matrix_parent_inverse@o.matrix_basis      # 隠れている物でも使える、本当の位置
 SHIFT=-1.55                                                                # 今の道の真ん中（Y=-7.45）から、新しい道の真ん中（Y=-9.0）まで
+HANG={"PROP_柵の手袋":("杭",3.12,8.27,-1.57),"PROP_靴下_柵":("針金",5.90,8.27,-1.67),"PROP_迷い猫の貼り紙":("柱",-9.80,-8.505,-3.02)}      # 何に掛かっているか、今の土地でのその物の真ん中と上（柱は足もと）
+def hang(kind,x,y,z,c):
+    """掛ける相手を、新しい土地の同じ種類の物から選び、そこへの動かし方を返す。相手が無ければ None"""
+    import city
+    m=frame(); t=0
+    if kind=="柱":
+        k=city.key(X,Y); Q=[m@Vector((*p[:2],city.ground(*p[:2]))) for a in(-1,0,1) for b in(-1,0,1) for p,_,_ in city.items(k[0]+a,k[1]+b,"電柱")]; g=min(Q,key=lambda q:math.dist(q[:2],(x,y)),default=None)
+        if g is None or math.dist(g[:2],(x,y))>6: return None
+        to=(g.x+.015*(1 if kind=="柱" else 0),g.y,g.z)
+    else:                                                                    # 線路の手前の柵。杭の頭と、いちばん上の針金
+        V={"枕木":[],"鉄":[]}; r=city.rail(); w=m.inverted(); side=1 if r.near(X,Y)[2]>0 else -1
+        for o in c.objects:
+            if o.type!="MESH" or not o.name.startswith("街_"): continue
+            M=[(q.name.split("｜")[-1] if q else "") for q in o.data.materials]
+            for p in o.data.polygons:
+                n=M[p.material_index]
+                if n in V:
+                    for i in p.vertices:
+                        q=o.matrix_basis@o.data.vertices[i].co
+                        if abs(q.x-x)<5 and 6<q.y<16 and q.z>-2.8:
+                            u=w@q
+                            if 4.2<r.near(u.x,u.y)[2]*side<4.8: V[n].append(q)
+        P=[]
+        for q in V["枕木"]:
+            g=next((g for g in P if math.dist(g[0][:2],q[:2])<.4),None); g.append(q) if g else P.append([q])
+        P=sorted((sum(q.x for q in g)/len(g),sum(q.y for q in g)/len(g),max(q.z for q in g)) for g in P)
+        if len(P)<2: return None
+        i=max([0]+[i for i,g in enumerate(P[:-1]) if g[0]<x]); a,b=P[i],P[i+1]; t=math.atan2(b[1]-a[1],b[0]-a[0])
+        if kind=="杭": to=min(a,b,key=lambda g:abs(g[0]-x))
+        else:
+            f=(x-a[0])/(b[0]-a[0]); h=[max((q.z for q in V["鉄"] if abs(q.x-g[0])<.3),default=None) for g in(a,b)]
+            if None in h: return None
+            to=(x,a[1]+(b[1]-a[1])*f,h[0]+(h[1]-h[0])*f)
+    return Matrix.Translation(to)@Matrix.Rotation(t,4,"Z")@Matrix.Translation((-x,-y,-z))
 def outdoor(c):
     """今の土地に合わせて作られた、外の時限小物（道の補修跡、チョークの絵、通る人など）を、新しい道の上へ移す。出る日や形は変えない。平たい物は路面に沿わせる"""
     from mathutils.bvhtree import BVHTree
@@ -95,6 +129,11 @@ def outdoor(c):
         O=[o for o in k.all_objects if o.type in("MESH","CURVE","FONT") and (o.type!="MESH" or len(o.data.vertices))]
         if not O: continue
         W={o:[world(o)@Vector(v) for v in o.bound_box] for o in O}; P=[p for v in W.values() for p in v]; lo,hi=[[f(p[i] for p in P) for i in range(3)] for f in(min,max)]; cy=(lo[1]+hi[1])/2
+        h=next((v for n,v in HANG.items() if k.name.startswith(n)),None); M=hang(*h,c) if h else None
+        if M:
+            for o in k.all_objects:
+                if o.parent is None: o.matrix_basis=M@o.matrix_basis
+            q=M@Vector(((lo[0]+hi[0])/2,cy,(lo[2]+hi[2])/2)); done.append((k.name,h[0],"→",[round(v,2) for v in q])); continue
         if cy>-5.6 or lo[2]>-2.4: (hi[1]>4.6 or lo[1]<-6.5 or lo[2]<-2.4) and left.append((k.name,[round(v,2) for v in lo+hi])); continue
         m=Matrix.Translation((0,SHIFT,0)); cx=(lo[0]+hi[0])/2; g=ground(cx,cy+SHIFT)
         if g is None: left.append((k.name,"地面なし")); continue
