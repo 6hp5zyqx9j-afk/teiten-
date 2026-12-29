@@ -38,7 +38,9 @@ def grow(P,h,kind,r):
     for i in range(1,len(N)): j=up_[i]; D[i]=unit(tuple(N[i][q]-N[j][q] for q in range(3))); kid[j]=i if j not in kid or load[i]>load[kid[j]] else kid[j]
     turn=lambda i: unit(tuple(D[i][q]+D[kid[i]][q] for q in range(3))) if i in kid else D[i]
     for i in range(1,len(N)):
-        j=up_[i]; main=j and kid[j]==i; rod(P,"幹",N[j],N[i],(g(j) if main else g(i)*1.1) if j else g(1)*1.45,g(i),9 if load[i]>5 else 5 if load[i]>1 else 3,turn(j) if main else D[i],turn(i))
+        j=up_[i]; main=j and kid[j]==i
+        if i==1: root(P,N[1],g(1),h,r); continue
+        rod(P,"幹",N[j],N[i],(g(j) if main else g(i)*1.1) if j else g(1)*1.45,g(i),14 if load[i]>len(tip)*.4 else 9 if load[i]>5 else 5 if load[i]>1 else 3,turn(j) if main else D[i],turn(i))
     m=int(min(430,190+44*h)); t=(.044,.042,.038)[kind]+.0034*h; o=(0,0,h*(cz-.08))
     for X in C:
         k=h*r.uniform(.075,.115); out=unit(tuple((X[i]-o[i])/(rx if i<2 else rz) for i in range(3)))
@@ -46,6 +48,24 @@ def grow(P,h,kind,r):
             v=unit((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))); c=k*r.random()**.42; Y=(X[0]+v[0]*c*1.15,X[1]+v[1]*c*1.15,X[2]+v[2]*c*.72-.02*h*(c/k)**2)
             e=sum(v[i]*out[i] for i in range(3))*c/k; q="葉_明" if e+r.uniform(-.5,.5)>.62 else "葉_暗" if e+r.uniform(-.5,.5)<-.35 else "葉"
             leaf(P,q,Y,unit((v[0]*.5+out[0]*.4+r.gauss(0,.45),v[1]*.5+out[1]*.4+r.gauss(0,.45),.75+r.gauss(0,.4))),t*r.uniform(.7,1.2),r)
+def root(P,b,g,h,r):
+    """幹の根もと。土をつかむように、何本かの根へ張り出す。坂に立っても浮かないように、地面の下まで続ける"""
+    n=20; K=[(6.2832*(i+r.uniform(-.28,.28))/5,r.uniform(.5,1.15)) for i in range(5)]; s=.034*h; G=[]
+    for z in(-1.5,-.7,-.3,-.12,0,.05*b[2],.12*b[2],.22*b[2],.38*b[2],.62*b[2],b[2]):
+        k=max(0,z)/b[2]; f=(.62*math.exp(-max(0,z)/s)*(1-k)+.30*min(1.5,max(0,-z))); q=[]
+        for i in range(n+1):
+            a=6.2832*(i%n)/n; e=max(w*math.exp(-(((a-c+3.1416)%6.2832-3.1416)/.30)**2) for c,w in K); d=g*(1+f*(.35+1.5*e)); q.append((b[0]*k+d*math.cos(a),b[1]*k+d*math.sin(a),z))
+        G.append(q)
+    for u,v in zip(G,G[1:]): [P.poly("幹",[u[i],u[i+1],v[i+1],v[i]]) for i in range(n)]
+def bark(t,b,n,c):
+    """樹皮。縦の割れ目、灰色の地衣、根もとと日かげの苔"""
+    from hosou import Net
+    import build
+    N=Net(t); s=t.nodes.new("ShaderNodeVectorMath"); s.operation="MULTIPLY"; s.inputs[1].default_value=(1,1,.13); t.links.new(N.bend(9,.045),s.inputs[0]); q=s.outputs[0]
+    fib=N.noise(60,5,.75,q).outputs[0]; gap=N.ramp(N.m("ADD",N.cell(44,"DISTANCE_TO_EDGE",q).outputs[0],N.m("MULTIPLY",N.m("SUBTRACT",fib,.5),.55)),-.04,.15); tone=N.m("MULTIPLY",N.ramp(gap,0,1,.70,1.08),N.ramp(fib,.3,.7,.68,1.26)); tone=N.m("MULTIPLY",tone,N.ramp(N.noise(1.3,3).outputs[0],.3,.7,.8,1.15)); col=N.scale((c[0]*1.05,c[1]*1.05,c[2]*1.06),tone)
+    col=N.mix(N.m("MULTIPLY",N.ramp(N.noise(6.5,4,.7).outputs[0],.58,.66),.45),col,N.scale((.235,.245,.205),tone)); z=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.P,z.inputs[0]); low=N.ramp(build.foot(t,z.outputs[2]),.1,1.5,.62,.10)
+    col=N.mix(N.m("MULTIPLY",low,N.ramp(N.noise(4.2,4,.7).outputs[0],.40,.60)),col,N.scale((.066,.086,.028),tone)); t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.95; b.inputs["Specular IOR Level"].default_value=.15
+    p=t.nodes.new("ShaderNodeBump"); p.inputs["Strength"].default_value=.9; p.inputs["Distance"].default_value=.007; t.links.new(gap,p.inputs["Height"]); t.links.new(p.outputs[0],b.inputs["Normal"])
 def rod(P,m,a,b,r0,r1,n,da=None,db=None):
     """先が細くなる枝。da、db は両はしの切り口の向き"""
     d=unit(tuple(b[i]-a[i] for i in range(3))); w=[]
@@ -79,5 +99,5 @@ def surface(t,b,n,c):
     """葉の材質。1枚ごとに色が少しちがい、日が裏へ透ける"""
     N=t.nodes; L=t.links; g=N.new("ShaderNodeNewGeometry"); q=N.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value=.45; q.inputs["Detail"].default_value=3; L.new(g.outputs["Position"],q.inputs["Vector"])
     a=N.new("ShaderNodeMapRange"); a.inputs[1].default_value=.3; a.inputs[2].default_value=.7; a.inputs[3].default_value=.0; a.inputs[4].default_value=.45; L.new(q.outputs[0],a.inputs[0]); s=N.new("ShaderNodeMath"); s.operation="MULTIPLY_ADD"; s.inputs[1].default_value=.55; L.new(g.outputs["Random Per Island"],s.inputs[0]); L.new(a.outputs[0],s.inputs[2])
-    x=N.new("ShaderNodeMix"); x.data_type="RGBA"; x.inputs[6].default_value=(c[0]*.62,c[1]*.72,c[2]*.75,1); x.inputs[7].default_value=(c[0]*1.55,c[1]*1.28,c[2]*1.1,1); L.new(s.outputs[0],x.inputs[0]); L.new(x.outputs[2],b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.52
+    x=N.new("ShaderNodeMix"); x.data_type="RGBA"; x.inputs[6].default_value=(c[0]*.62,c[1]*.72,c[2]*.75,1); x.inputs[7].default_value=(c[0]*1.55,c[1]*1.28,c[2]*1.1,1); L.new(s.outputs[0],x.inputs[0]); L.new(x.outputs[2],b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.52; b.inputs["Specular IOR Level"].default_value=.22 if n in("笹の葉","厚い葉") or n[:2]=="落葉" else .5
     v=N.new("ShaderNodeVectorMath"); v.operation="MULTIPLY"; v.inputs[1].default_value=(1.9,1.75,.75); L.new(x.outputs[2],v.inputs[0]); w=N.new("ShaderNodeBsdfTranslucent"); L.new(v.outputs[0],w.inputs[0]); m=N.new("ShaderNodeMixShader"); m.inputs[0].default_value=.36; L.new(b.outputs[0],m.inputs[1]); L.new(w.outputs[0],m.inputs[2]); o=next(k for k in N if k.type=="OUTPUT_MATERIAL"); L.new(m.outputs[0],o.inputs[0])

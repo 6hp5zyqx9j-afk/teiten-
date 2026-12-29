@@ -1,5 +1,5 @@
 """昼の光: 時刻、季節、天気で、太陽の向きと高さ、色、明るさを変える。モデルの昼の明かり（LIGHTS_DAY）を晴れた昼として扱い、そこからの差だけを付ける"""
-import bpy,math,datetime,mathutils,os,across
+import bpy,math,datetime,mathutils,os,across,basho
 BEAM=float(os.environ.get("BEAM","15"))
 D=bpy.data; BASE={}; EAST=-1   # 夕方の太陽が、棚のある壁の反対側（+x）に来る
 SUNS=("Sun",); FAR=("線路の直射",); WARM=("対岸の照り返し","襖からの返り","台所の返り","土間の返り","枕元の返り")
@@ -9,7 +9,7 @@ def keep():
     for o in D.objects:   # 窓ガラスが日差しの影を作ってしまうので、ガラスだけ影を落とさない
         if o.type=="MESH" and o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name.startswith("窓ガラス"): o.visible_shadow=False
     if c and not D.objects.get("道の空"):   # 北側の道と外廊下に届く、空の明るさ
-        l=D.lights.new("道の空","AREA"); l.shape="RECTANGLE"; l.size=34; l.size_y=4.6; l.energy=float(os.environ.get("ROAD","2600")); l.color=(.86,.93,1); o=D.objects.new("道の空",l); o.location=(0,-8.4,6.2); c.objects.link(o); o.visible_camera=False
+        p,w,h=basho.at("道の空"); l=D.lights.new("道の空","AREA"); l.shape="RECTANGLE"; l.size=w; l.size_y=h; l.energy=float(os.environ.get("ROAD","2600")); l.color=(.86,.93,1); o=D.objects.new("道の空",l); o.location=p; c.objects.link(o); o.visible_camera=False
     L=[o for o in c.all_objects if o.type=="LIGHT"] if c else []; print("done 昼の明かり",[(o.name,round(o.data.energy,1)) for o in L],"明かり以外",[o.name for o in c.all_objects if o.type!="LIGHT"] if c else None)
     two_floors(); link()
     for o in L: BASE[o.name]=(o.data.energy,tuple(o.data.color),tuple(o.rotation_euler))
@@ -22,6 +22,7 @@ def vis_on(n):
     walk(bpy.context.view_layer.layer_collection)
 def two_floors():
     """向かいの建物を 2 階建てにする。3 階の窓や手すりを外し、外壁を切り下げて、屋上のふちと給水タンクを載せる"""
+    if not basho.at("向かい"): return
     if D.collections.get("向かい_屋上"): vis_on("向かい_屋上"); print("done 向かいの2階建てはモデルのものを使う",flush=True); return   # モデル側で作られたら、こちらでは作らない
     n=0
     for o in list(D.objects):

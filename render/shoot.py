@@ -1,4 +1,5 @@
 import bpy,mathutils,math,sys,os,json,time
+T0=time.time()
 from mathutils import Vector
 OUT,JOBS,R=sys.argv[1:4]; SPP="16"; R=R.rstrip("/")+"/"; SHARD=[int(x) for x in (sys.argv[4] if len(sys.argv)>4 else "0/1").split("/")]; os.makedirs(OUT,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=R+"Apartment_201.blend",load_ui=False,use_scripts=False)
@@ -42,7 +43,7 @@ def drop_world():
             except ReferenceError: pass
     if ws: LC.clear(); walk(bpy.context.view_layer.layer_collection); print("WORLD を外した:",len(inside-keep),"個",flush=True)
 drop_world()
-import town,fittings,events; town.fix(); fittings.fit(); events.build()
+import town,fittings,events,basho,machi; town.fix(); fittings.fit(); events.build()
 # 小物だけの小さいファイル（Props_○○.blend）を部屋に合わせる。PROP_○○ と 来客 のコレクションだけを、その場所のまま足す。壊れていても撮影は止めない
 def add_parts():
     import glob
@@ -131,6 +132,7 @@ for n in ["家族写真"]+[f"植物_{i}" for i in range(5)]:
     if n in D.collections: vis(n,True)   # 隠れたままだと位置が計算されない
 bpy.context.view_layer.update(); dress.dress(); LC.clear(); walk(bpy.context.view_layer.layer_collection); PROPS=[c.name for c in D.collections["PROPS"].children]
 import daylight; daylight.keep()
+if basho.new(): machi.build(); LC.clear(); walk(bpy.context.view_layer.layer_collection)   # 街はいちばん最後。物が多いので、先に建てると、ここまでの準備がぜんぶ遅くなる
 import curtain
 def fidget(j,key):
     """同じ場面でも、数分ごとに少しだけ違う仕草にする。同じ時間帯なら、どのカメラでも同じ仕草になる"""
@@ -170,7 +172,7 @@ def setup(j,day=None):
     for n in PROPS: vis(n,n in show)
     for n in ALLPROP: vis(n,n in j.get("props",()))   # メモで足された小物
     vis("TV_ON",bool(tv)); prog.hide_render=prog.hide_viewport=True
-    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day"); [h(L!="day") for h in HEADS]
+    vis("KOTATSU_ON",season=="WINTER" and L in("lit","glow")); vis("LIGHTS_DAY",L=="day"); vis("LIGHTS_ROOM",L=="lit" or bool(j.get("room"))); vis("LIGHTS_HALL",L!="day"); vis("NIGHT_CITY",L!="day"); [h(L!="day") for h in HEADS]; machi.night(L!="day",j.get("minute")); machi.sky(show)
     vis("LIGHTS_BATH_201",bool(j.get("bath"))); BATHDOOR and BATHDOOR(bool(j.get("bath")))
     bg.inputs[1].default_value={"day":.38,"lit":.015,"glow":.03,"dark":.004}[L]
     daylight.reset()
@@ -184,7 +186,7 @@ def setup(j,day=None):
     if "通過する電車・光" in D.collections: vis("通過する電車・光",train and L!="day")
     if train and L=="day":
         o=D.objects.get("線路側の空")
-        if o: o.data.energy*=.30   # 車体が近すぎて白く飛ぶ
+        if o: o.data.energy*=basho.at("電車の陰り")   # 車体が近すぎて白く飛ぶ
     for o in D.collections["通過する電車"].all_objects:
         if o.type=="LIGHT": o.hide_render=L=="day" or "通過する電車・光" in D.collections
     m=D.materials.get("車窓")   # 車内の明かり。昼は外の方が明るい
@@ -265,11 +267,14 @@ if __name__=="__main__":
     if SHARD[0]==0: report(miss)
     if miss: sys.exit("モデルに無い名前: "+", ".join(miss))
     SEE={}
+    print("INFO done 準備:",round(time.time()-T0,1),"秒 物",len(D.objects),flush=True)
     for i,(d,shot) in enumerate(todo):
         t=time.time(); p=f"{OUT}/{d}/{shot}.png"
         if os.path.exists(p): continue
         sc,used,day,slot,act=scene_of(d,shot); setup(sc,day)
         if slot and sc["res"]: fidget(sc,f"{d}/{slot}/{act}")
         if sc["res"] and "_x_" in shot: SEE[f"{d}/{shot}"]=seen(S.camera)
-        S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True)
+        if i==0:                                                             # 明るさが違うときに見くらべる、全体に効く設定
+            v=S.view_settings; Y=[o for o in S.objects if o.type=="LIGHT" and not o.hide_render and o.visible_get()]; print("INFO done 光の条件:",v.view_transform,v.look,"露出",round(v.exposure,2),"ガンマ",v.gamma,"フィルム",S.cycles.film_exposure,"光の木",S.cycles.use_light_tree,"上限",S.cycles.sample_clamp_direct,S.cycles.sample_clamp_indirect,"はね返り",[S.cycles.max_bounces,S.cycles.diffuse_bounces,S.cycles.glossy_bounces,S.cycles.transmission_bounces,S.cycles.transparent_max_bounces],"打ち切り",round(S.cycles.light_sampling_threshold,3),"簡易",S.cycles.use_fast_gi,"空",round(S.world.node_tree.nodes["Background"].inputs[1].default_value,4),"単位",S.unit_settings.scale_length,"灯",len(Y),"合計W",round(sum(o.data.energy for o in Y)),"強い順",[(o.name,round(o.data.energy,1),[round(q,1) for q in o.matrix_world.translation]) for o in sorted(Y,key=lambda o:-o.data.energy)[:8]],flush=True)
+        t1=time.time(); S.render.filepath=p; bpy.ops.render.render(write_still=True); print("done",d,shot,round(time.time()-t,1),*used,flush=True); print("INFO done 内わけ: 設定",round(t1-t,1),"描画",round(time.time()-t1,1),flush=True)
     json.dump(SEE,open(f"{OUT}/seen-{SHARD[0]}.json","w"),ensure_ascii=False)

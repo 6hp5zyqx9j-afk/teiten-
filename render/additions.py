@@ -55,6 +55,9 @@ class Additions:
         o["cycle"]=[max(1,int(x)) for x in r["cycle"]] if r.get("cycle") else None; o["stage_days"]=max(1,int(r.get("stage_days",7))); o["loop"]=bool(r.get("loop",True)); o["start"]=days(str(r.get("start","2026-12-22")))
         o["door"]=bool(r.get("door")) or any("しめ飾り" in n for n in o["names"]); o["washed"]=bool(r.get("washed")); need(not o["washed"] or o["cycle"],"washed には cycle が必要です"); o["instead"]=set(lst("instead")); o["hide"]=set(lst("hide")); o["shut"]=r.get("shut")
         o["hold"]=str(r["hold"]).removeprefix("HOLD_") if r.get("hold") else None; o["nohold"]="hold" in r and r["hold"] is None
+        if t=="pose":                                                         # 元の場面を限る条件。書かなければ、今までどおり
+            cut=lambda x,p: x[len(p):] if x.startswith(p) else x
+            o["from"]={"spot":{x if x.startswith("SPOT_") else "SPOT_"+x for x in lst("spot")},"pose":{cut(x,"POSE_") for x in lst("from_pose")},"item":{None if x in("なし","") else cut(x,"HOLD_") for x in lst("from_hold")}}; o["not_wear"]={cut(x,"WEAR_") for x in lst("not_wear")}; o["with"]=lst("with")
         need(not o["hold"] or "HOLD_"+o["hold"] in have["hold"],"モデルに無い名前: HOLD_"+str(o["hold"])[:50]); return o
     def today(s,o,iso,day):
         d=datetime.date.fromisoformat(iso); md=iso[5:]
@@ -97,15 +100,23 @@ class Additions:
             sc["props"].append(o["names"][i]); sc["hide"]=list(sc["hide"])+list(o["hide"]); used.append(o["name"])
         if r and r["wear"] in ("マフラー","半纏") and day.get("month",12) not in SEASON["冬"]: r["wear"]=None   # 冬以外は着ていない
         if r and "_stare_" not in scene:
-            for o in s.order("pose",iso):
-                if s.match(o,iso,day,scene,slot):
-                    r["pose"]=o["names"][0][5:]; r["frame"]=1; used.append(o["name"])
-                    if o["hold"] or o["nohold"]: r["item"]=o["hold"]
-                    if isinstance(o["shut"],bool): r["shut"]=o["shut"]
-                    break
-            for o in s.order("hold",iso):
-                if (r["item"] in o["instead"] if r["item"] else not o["instead"]) and s.match(o,iso,day,scene,slot): r["item"]=o["names"][0][5:]; used.append(o["name"]); break
-            for o in s.order("wear",iso):
-                if r["wear"] in KEEP or (r["wear"] and r["wear"] not in o["instead"]): continue
-                if s.match(o,iso,day,scene,slot): r["wear"]=o["names"][0][5:]; r["added"]=True; used.append(o["name"]); break
+            was=dict(r); n0=len(used); on=set(sc["props"])|set(sc.get("show") or [])
+            fits=lambda o: all(not v or was.get(k) in v for k,v in o["from"].items()) and all(any(w in x for x in on) for w in o["with"])
+            def dress(skip):
+                """姿勢、持ち物、服の順に選ぶ。選んだ姿勢の行を返す"""
+                got=None
+                for o in s.order("pose",iso):
+                    if o["name"] not in skip and fits(o) and s.match(o,iso,day,scene,slot):
+                        r["pose"]=o["names"][0][5:]; r["frame"]=1; used.append(o["name"]); got=o
+                        if o["hold"] or o["nohold"]: r["item"]=o["hold"]
+                        if isinstance(o["shut"],bool): r["shut"]=o["shut"]
+                        break
+                for o in s.order("hold",iso):
+                    if (r["item"] in o["instead"] if r["item"] else not o["instead"]) and s.match(o,iso,day,scene,slot): r["item"]=o["names"][0][5:]; used.append(o["name"]); break
+                for o in s.order("wear",iso):
+                    if r["wear"] in KEEP or (r["wear"] and r["wear"] not in o["instead"]): continue
+                    if s.match(o,iso,day,scene,slot): r["wear"]=o["names"][0][5:]; r["added"]=True; used.append(o["name"]); break
+                return got
+            skip=set()
+            while (o:=dress(skip)) and r["wear"] in o["not_wear"]: skip.add(o["name"]); r.clear(); r.update(was); del used[n0:]      # 最後に着た物と合わない姿勢は、無かったことにして選び直す
         return used

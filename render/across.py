@@ -30,7 +30,7 @@ def futon(x,z,R,m):   # 手すりに干した布団
 CUR=[("生成り",(.62,.57,.46)),("白レース",(.74,.75,.74)),("緑",(.20,.29,.24)),("えんじ",(.33,.13,.12)),("紺",(.12,.16,.25)),("からし",(.52,.38,.15)),("花柄あせ",(.55,.42,.40))]
 FUT=[("布団白",(.78,.77,.73)),("布団桃",(.66,.40,.40)),("布団青",(.30,.40,.55)),("布団茶",(.45,.33,.22))]
 CLO=[("白",(.80,.80,.78)),("水色",(.45,.58,.66)),("灰",(.38,.38,.39)),("紺地",(.10,.13,.22)),("赤",(.50,.12,.10)),("黄",(.68,.57,.25)),("緑地",(.24,.36,.27))]
-import events
+import events,basho
 def clear():
     global C
     C=D.collections.get("向かいの暮らし")
@@ -40,7 +40,9 @@ def clear():
         if isinstance(d,bpy.types.Mesh) and not d.users: D.meshes.remove(d)
 def apply(iso,minute,sky,cloud,dusk):
     """昼の写真だけに足す。夜は、モデルにもとからある灯る窓に任せる"""
-    clear(); t=720 if minute is None else minute; wet=sky in("雨","台風","雪"); dark=wet or dusk>.35
+    clear()
+    if not basho.at("向かい"): return
+    t=720 if minute is None else minute; wet=sky in("雨","台風","雪"); dark=wet or dusk>.35
     for x,f in UNITS:
         H=random.Random(f"家{x}/{f}"); R=random.Random(f"{iso}/{x}/{f}"); who=H.choices(["会社員","家族","年寄り","空き部屋"],[4,4,3,2])[0]; z=-2+3*f
         if who=="空き部屋": continue

@@ -1,15 +1,6 @@
 """建物の無い敷地。月ぎめの駐車場、土管のある空き地、家のあいだの小さな畑。並びすぎた家と店に、すき間と空を作る"""
 import math,random
 import michi,omote,senro
-def width(P,face_y,x,y,face):
-    """敷地の前の道の幅"""
-    import city
-    return min(((abs(q-(y+face*face_y)),w) for q,w in city.lines("y")))[1]
-def pick(P,w,d,z):
-    r=omote.rnd(P,"空き"); q=r.random()
-    if not 8<=w<=34 or d<9: return None,r
-    a,b,c={"住宅":(.040,.028,.014),"商店街":(.060,.022,0),"繁華街":(.040,.008,0)}.get(z,(0,0,0))
-    return ("駐車場" if q<a else "空き地" if q<a+b else "畑" if q<a+b+c else None),r
 def net(P,x0,y0,x1,y1,h=1.25):
     """金網のフェンス。ブロック2段の上に立つ"""
     l=math.hypot(x1-x0,y1-y0); n=max(1,round(l/2)); f=lambda k,z:(x0+(x1-x0)*k,y0+(y1-y0)*k,z); a,b=min(x0,x1)-.06,max(x0,x1)+.06; c,e=min(y0,y1)-.06,max(y0,y1)+.06; P.box("塀_ブロック",a,b,c,e,0,.4)
@@ -54,12 +45,10 @@ def pipe(P,x,y,z,ang,l,r1,m="側溝",n=20):
 def vacant(P,w,d,r,L):
     a,b,c,e=-w/2+.1,w/2-.1,-d/2+.1,d/2; P.box("土",a,b,c,e-.1,-.04,.02)
     if L<3: P.poly("芝",[(a+1,c+1,.03),(b-1,c+1,.03),(b-1,e-2,.03),(a+1,e-2,.03)]); return
-    n=11; m=9; H=lambda x,y: .03+.10*(math.sin(x*.9+P.x)*math.cos(y*.7+P.y)+.6)*min(1,(x-a)/1.5,(b-x)/1.5,(y-c)/1.5,(e-y)/1.5); X=[a+(b-a)*i/n for i in range(n+1)]; Y=[c+(e-.2-c)*j/m for j in range(m+1)]
+    n=22; m=18; H=lambda x,y: .03+.10*(math.sin(x*.9+P.x)*math.cos(y*.7+P.y)+.6)*min(1,(x-a)/1.5,(b-x)/1.5,(y-c)/1.5,(e-y)/1.5); X=[a+(b-a)*i/n for i in range(n+1)]; Y=[c+(e-.2-c)*j/m for j in range(m+1)]
     for i in range(n):
         for j in range(m): P.poly("土",[(x,y,H(x,y)) for x,y in((X[i],Y[j]),(X[i+1],Y[j]),(X[i+1],Y[j+1]),(X[i],Y[j+1]))])
-    for _ in range(min(380,int(w*d*2.2))):
-        x,y=r.uniform(a,b),r.uniform(c,e-.3); path=abs(x-(.25*w*math.sin(y*.35)))
-        if path>.55 or r.random()<.12: senro.tuft(P,x,y,r,r.choice((.8,1,1.2,1.9 if path>2 else 1)))
+    import kusa; kusa.meadow(P,a,b,c,e-.2,H,lambda x,y: abs(x-.25*w*math.sin(y*.35)),r)
     if w>9 and r.random()<.7:                                            # 積まれた土管
         t=r.uniform(-.3,.3); x,y=r.uniform(-w*.18,w*.18),c+min(4.2,d*.36); R=r.uniform(.42,.52); D=2*R+.02; [pipe(P,x-u*math.sin(t),y+u*math.cos(t),z,t,2.3,R) for u,z in((-D/2,.03),(D/2,.03),(0,.03+D*.866))]
     else: P.box("側溝",-w*.2,w*.12,c+1.5,c+4.5,0,.16); P.box("塀_ブロック",-w*.2,-w*.2+.15,c+1.5,c+3.8,0,.55)      # 家のあとの基礎
@@ -72,17 +61,13 @@ def vacant(P,w,d,r,L):
     x=Q[1 if gap!=1 else 2]+.7; P.box("木",x-.04,x+.04,e-.6,e-.53,0,1.7); P.box("看板_白",x-.45,x+.45,e-.53,e-.50,1.05,1.65,bottom=True); [P.front(m,x-.36,x+q,z,z+.03,e-.495) for m,z,q in(("看板_赤",1.5,.36),("鉄",1.36,.30),("鉄",1.24,.34),("鉄",1.13,.1))]
 def field(P,w,d,r,L):
     """畑。畝ごとに違う菜っぱ"""
-    a,b,c,e=-w/2+.3,w/2-.3,-d/2+.3,d/2-.5; P.box("土",a-.2,b+.2,c-.2,e+.4,-.04,.02); n=max(3,int((b-a)/1.15)); s=(b-a)/n
+    import kusa
+    a,b,c,e=-w/2+.3,w/2-.3,-d/2+.3,d/2-.5; P.box("畑土",a-.2,b+.2,c-.2,e+.4,-.04,.02); n=max(3,int((b-a)/1.15)); s=(b-a)/n
     for i in range(n):
-        x=a+s*(i+.5); T=[(x-.38,0),(x-.22,.17),(x+.22,.17),(x+.38,0)]
-        for (u,p),(v,q) in zip(T,T[1:]): P.poly("土",[(u,c,p),(v,c,q),(v,e,q),(u,e,p)][::-1])
-        if L<3: continue
-        k=r.choice((0,0,1,1,2,3)); y=c+.3
-        while y<e-.2:
-            if k==0: michi.bush(P,x,y,.16,r.uniform(.15,.21),r,6,r.choice(("葉","葉_明"))); y+=.55
-            elif k==1: michi.bush(P,x+r.uniform(-.04,.04),y,.14,r.uniform(.10,.14),r,6,"葉_明"); y+=.38
-            elif k==2: [michi.bar(P,"葉",(x+u,y+r.uniform(-.03,.03),.15),(x+u+r.uniform(-.06,.06),y+r.uniform(-.06,.06),r.uniform(.42,.6)),.009,3) for u in(-.05,0,.05)]; y+=.17      # ネギ
-            else: y+=9                                                    # 何も植えていない畝
+        x=a+s*(i+.5)
+        if L<3: P.box("畑土",x-.3,x+.3,c,e,0,.16); continue
+        kusa.ridge(P,x,c,e,r); k=r.choice((0,0,1,1,2,3,3,None))
+        if k is not None: kusa.row(P,x,c,e,r,k)                           # None は、何も植えていない畝
     if L<3: return
     weeds(P,a,b,c,e,int(w*d*.2),r,.7); x=r.choice((a+.7,b-.7)); P.box("壁_灰",x-.6,x+.6,c,c+1.2,.05,1.9); P.poly("屋根_灰",[(x-.7,c-.1,1.9),(x+.7,c-.1,1.9),(x+.7,c+1.35,2.08),(x-.7,c+1.35,2.08)]); P.front("シャッター",x-.45,x+.45,.1,1.75,c+1.205)
     michi.drum(P,"看板_青",x+(1.0 if x<0 else -1.0),c+.6,.29,.29,0,.88,14); [P.box("側溝",u,u+.4,e+.15,e+.3,0,.12) for u in [a+.42*i for i in range(int((b-a)/.42))] if abs(u)>.7]

@@ -44,6 +44,13 @@ def paint(t,b,n,c):
     """白線。粒の高い所から順にはげて、下の舗装が見える。ひびも通る"""
     N=Net(t); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(105,"F1").outputs[1],w.inputs[0]); g=N.m("ADD",N.m("MULTIPLY",w.outputs[0],.20),N.noise(9,5,.72).outputs[0]); old=N.ramp(N.noise(.23,3,.6).outputs[0],.34,.66,.80,.50); off=N.ramp(N.m("SUBTRACT",g,old),-.03,.05)
     f=cracks(N,1,0.); off=N.m("MAXIMUM",N.m("MULTIPLY",off,.88),N.m("MULTIPLY",f,.85)); tone=N.ramp(N.noise(2.3,5,.65).outputs[0],.3,.7,.74,1.05); t.links.new(N.mix(off,N.scale(c,tone),(.098,.095,.090)),b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.7
+def old(t,b,n,c):
+    """古い階段のコンクリートと、塗りのはげた手すり"""
+    N=Net(t)
+    if n=="手すり":
+        tone=N.ramp(N.noise(5,4,.7).outputs[0],.3,.7,.8,1.12); col=N.scale(c,tone); rust=N.ramp(N.m("ADD",N.m("MULTIPLY",N.noise(2.3,3).outputs[0],.55),N.m("MULTIPLY",N.noise(34,4,.75).outputs[0],.45)),.525,.565); col=N.mix(N.m("MULTIPLY",rust,.9),col,N.scale((.135,.058,.026),tone)); t.links.new(col,b.inputs["Base Color"]); N.put(b.inputs["Roughness"],N.ramp(rust,0,1,.5,.95)); return
+    w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(120,"F1").outputs[1],w.inputs[0]); tone=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.74,1.2),N.ramp(N.noise(1.1,5,.7).outputs[0],.3,.7,.70,1.15)); col=N.scale(c,tone); damp=N.ramp(N.noise(2.4,4,.72).outputs[0],.44,.66); col=N.mix(N.m("MULTIPLY",damp,.55),col,N.scale((.075,.070,.056),tone))
+    moss=N.m("MULTIPLY",N.ramp(N.noise(.7,4,.65).outputs[0],.47,.62),N.ramp(N.noise(9,4,.75).outputs[0],.42,.60)); col=N.mix(N.m("MULTIPLY",moss,.62 if n=="蹴上" else .34),col,N.scale((.078,.094,.036),tone)); f=cracks(N,.8,0.); col=N.mix(N.m("MULTIPLY",f,.75),col,(.035,.033,.028)); t.links.new(col,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.94; b.inputs["Specular IOR Level"].default_value=.2
 def slab(t,b,n,c):
     """側溝のふたと歩道。砂粒、雨でできた黒ずみ、細いひび"""
     N=Net(t); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(N.cell(160,"F1").outputs[1],w.inputs[0]); tone=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.86,1.10),N.ramp(N.noise(.9,4,.7).outputs[0],.30,.70,.74,1.14)); col=N.scale(c,tone)
