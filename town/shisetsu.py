@@ -122,7 +122,7 @@ def shell(P,m,x0,x1,y0,y1,h):
     P.side(m,y0,y1,0,h,x0,-1); P.side(m,y0,y1,0,h,x1,1); P.front(m,x0,x1,0,h,y0,-1); P.poly("屋上",[(x0,y0,h),(x1,y0,h),(x1,y1,h),(x0,y1,h)]); P.front(m,x0,x1,2.75,h,y1); P.front(m,x0,x1,0,.12,y1)
 def mise(P,x0,x1,y0,y1,z,r):
     """明かりのついた店の中。正面は硝子。床、天井の灯、棚と品物、奥の冷蔵ケース、レジ"""
-    P.poly("壁_白",[(x0,y0,.12),(x1,y0,.12),(x1,y1,.12),(x0,y1,.12)]); P.poly("壁_白",[(x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z)]); P.front("壁_白",x0,x1,.12,z,y0+.01); P.side("壁_白",y0,y1,.12,z,x0+.01,1); P.side("壁_白",y0,y1,.12,z,x1-.01,-1)
+    P.poly("鼻_白",[(x0,y0,.12),(x1,y0,.12),(x1,y1,.12),(x0,y1,.12)]); P.poly("布_白",[(x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z)]); P.front("布_白",x0,x1,.12,z,y0+.01); P.side("布_白",y0,y1,.12,z,x0+.01,1); P.side("布_白",y0,y1,.12,z,x1-.01,-1)
     n=max(2,int((x1-x0)/2.4)); [P.poly("店の灯_夜通し",[(x-.12,y1-.8,z-.03),(x+.12,y1-.8,z-.03),(x+.12,y0+.6,z-.03),(x-.12,y0+.6,z-.03)]) for x in [x0+(x1-x0)*(i+.5)/n for i in range(n)]]
     def goods(a,b,y,zs,d,o=1):
         for q in zs:
@@ -130,9 +130,13 @@ def mise(P,x0,x1,y0,y1,z,r):
             while u<b-.1: w=r.uniform(.09,.26); h=r.uniform(.12,.27); m=r.choice(omote.GOODS); v=min(b,u+w); P.front(m,u,v-.012,q,q+h,y+o*d,o); P.poly(m,[(u,y,q+h),(v-.012,y,q+h),(v-.012,y+o*d,q+h),(u,y+o*d,q+h)] if o>0 else [(u,y+o*d,q+h),(v-.012,y+o*d,q+h),(v-.012,y,q+h),(u,y,q+h)]); u=v
     P.box("壁_灰",x0+.1,x1-.1,y0+.02,y0+.8,.12,2.3); P.front("店の灯_夜通し",x0+.2,x1-.2,2.05,2.25,y0+.81); goods(x0+.2,x1-3,y0+.8,(.5,.9,1.3,1.7),.05)                               # 冷蔵ケース
     y=y0+2.6; a,b=x0+1.4,x1-3.4
-    while y<y1-2.2 and b-a>1.5: P.box("壁_白",a,b,y-.42,y+.42,.12,.3); P.box("壁_白",a,b,y-.03,y+.03,.3,1.5); [P.box("サッシ",a,b,y-.4,y+.4,q-.03,q) for q in(.32,.72,1.1)]; goods(a,b,y+.05,(.33,.73,1.11),.33,1); goods(a,b,y-.05,(.33,.73,1.11),.33,-1); y+=2.1
-    P.box("壁_クリーム",x1-2.6,x1-1.9,y0+2,y1-1.4,.12,1.05,"壁_白"); P.box("鉄",x1-2.5,x1-2.1,y1-3,y1-2.6,1.05,1.4); [P.box("壁_白",u,u+.8,y1-.65,y1-.2,.12,1.15) for u in [x0+.6+.95*i for i in range(int((x1-x0)*.4))] if u<x1-4]; goods(x0+.6,min(x1-4,x0+.6+.95*int((x1-x0)*.4)),y1-.2,(.5,.8),.03)      # レジと、窓ぎわの雑誌の棚
-    P.front("硝子",x0,x1,.12,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in [x0+(x1-x0)*k/8 for k in range(9)]]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); P.box("サッシ",x0,x1,y1-.02,y1+.05,.12,.2)
+    while y<y1-2.2 and b-a>1.5: P.box("布_白",a,b,y-.42,y+.42,.12,.3); P.box("布_白",a,b,y-.03,y+.03,.3,1.5); [(P.box("サッシ",a,b,y-.4,y+.4,q-.03,q),[P.front("看板_白",a+.1+.55*k_,a+.42+.55*k_,q-.028,q-.002,y+g*.402,g) for k_ in range(int((b-a-.4)/.55)) for g in(1,-1)]) for q in(.32,.72,1.1)]; goods(a,b,y+.05,(.33,.73,1.11),.33,1); goods(a,b,y-.05,(.33,.73,1.11),.33,-1); y+=2.1
+    P.box("壁_クリーム",x1-2.6,x1-1.9,y0+2,y1-1.4,.12,1.05,"布_白"); P.box("鉄",x1-2.5,x1-2.1,y1-3,y1-2.6,1.05,1.4); [P.box("布_白",u,u+.8,y1-.65,y1-.2,.12,1.15) for u in [x0+.6+.95*i for i in range(int((x1-x0)*.4))] if u<x1-4]; goods(x0+.6,min(x1-4,x0+.6+.95*int((x1-x0)*.4)),y1-.2,(.5,.8),.03)      # レジと、窓ぎわの雑誌の棚
+    # 正面の硝子。5つめと6つめの柱の間が入口（引き分けの自動ドア。開いた形で、レジと棚の前の通路へまっすぐ入れる）
+    U=[x0+(x1-x0)*k/8 for k in range(9)]; da,db=U[5],U[6]; [P.front("硝子",u,v,.12,z,y1) for u,v in((x0,da),(db,x1))]; P.front("硝子",da,db,2.32,z,y1); [P.box("サッシ",u-.03,u+.03,y1-.02,y1+.05,.12,z) for u in U]; P.box("サッシ",x0,x1,y1-.02,y1+.05,z-.08,z,bottom=True); [P.box("サッシ",u,v,y1-.02,y1+.05,.12,.2) for u,v in((x0,da),(db,x1))]
+    P.box("サッシ",da,db,y1-.09,y1+.07,2.2,2.34,bottom=True); P.box("鉄",(da+db)/2-.11,(da+db)/2+.11,y1+.07,y1+.12,2.23,2.30,bottom=True); P.box("サッシ",da+.02,db-.02,y1-.09,y1+.05,.105,.124); P.poly("鉄",[(da+.1,y1-1.25,.124),(db-.1,y1-1.25,.124),(db-.1,y1-.15,.124),(da+.1,y1-.15,.124)])
+    for u,v in((da-(db-da)/2+.05,da+.05),(db-.05,db+(db-da)/2-.05)):                                                                                                   # 横へ開いた戸
+        [P.front("硝子",u+.04,v-.04,.18,2.2,y1-.065,g) for g in(1,-1)]; [P.box("サッシ",*q,y1-.085,y1-.045,*e,bottom=True) for q,e in(((u,u+.04),(.125,2.2)),((v-.04,v),(.125,2.2)),((u,v),(2.15,2.2)),((u,v),(.125,.18)))]; P.front("看板_緑",(u+v)/2-.12,(u+v)/2+.12,1.28,1.42,y1-.040)
 def konbini(P,l,w,d,r,L,name="ナシノストア"):
     """コンビニ。平屋で、前は駐車場。屋号は架空"""
     if d<13 or w<9: return biru(P,l,w,d,r,L,2,True)
@@ -441,6 +445,7 @@ def busstop(M,p,L):
     if L<2: return
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
+MINKA="-725.110"                                                            # 手作りの民家を建てる敷地。根岸の道から入る路地の、昭和35年の家（間口8.3m、奥行14m）
 F={"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
 def lot(M,l,L,ps=()):
     u=l["use"]
@@ -454,7 +459,9 @@ def lot(M,l,L,ps=()):
     P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" else "土"); e=None
     if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); return
     fl=l.get("fl",2)
-    if u=="家": e=ie_(P,l,w,d,r,L)
+    if l["s"]==MINKA and parts.has("TOWN_民家"):                                                    # dotsくんの手作りの平屋（中まで歩ける）。奥の3mは庭
+        parts.on(P,"TOWN_民家",0,(d-11)/2); trees(P,L,[(-w/2+1.6,-d/2+1.6),(w/2-1.8,-d/2+1.9)],r,(3.5,5)); fence(M,l,L,r,"塀_ブロック",3,1.2)
+    elif u=="家": e=ie_(P,l,w,d,r,L)
     elif u=="アパート": Q=at(P,0,max(0,(d-16)/2)); Q.d=min(d,16); Q.apt=1; e=kit.block(Q,min(w,30),min(d,16),r,L,fl)
     elif u=="マンション": e=biru(P,l,w,d,r,L,fl,r.random()<.3)
     elif tenpo.is_(l): e=tenpo.build(P,l,L)
