@@ -254,6 +254,12 @@ def _bike(P,m,x=0,y=0,a=0):
     bar(P,"車_銀",f(.34,1.0,-.27),f(.34,1.0,.27),.012,4); P.poly("鉄",[f(-.36,.9,-.08),f(-.08,.9,-.03),f(-.08,.9,.03),f(-.36,.9,.08)])
     for k in(-.16,.16): P.poly("鉄",[f(.42,.68,k),f(.75,.68,k),f(.78,.92,k*1.15),f(.42,.92,k*1.15)])
     P.poly("鉄",[f(.42,.68,-.16),f(.42,.68,.16),f(.75,.68,.16),f(.75,.68,-.16)]); P.poly("鉄",[f(.75,.68,-.16),f(.75,.68,.16),f(.78,.92,.18),f(.78,.92,-.18)])
+SCOOTERS={"白":(.60,.59,.53),"青緑":(.10,.22,.22),"赤":(.30,.045,.03),"茶":(.20,.11,.06)}
+def scooter(P,x,y,a,key,z=.01):
+    """dotsくんの古い実用スクーター。長さ1.74m、幅0.73m。a=0 で前が +y。届いていなければ何も置かず False"""
+    import parts,omote
+    if getattr(P.M,"L",3)<3 or not parts.has("TOWN_スクーター"): return False
+    k=omote.rnd(P,f"スクーター{key}"); N=parts.colors("TOWN_スクーター","TOWN_スクーター_塗装",SCOOTERS); parts.on(P,N[k.choice((0,0,1,1,2,3))],x,y,z,turn=a+k.uniform(-.06,.06)); return True
 def shopfront(P,x0,x1,y,d,r,shop):
     """店やビルの入口。y は表の壁、d は敷地の端"""
     x=x0+r.uniform(.5,1.5)

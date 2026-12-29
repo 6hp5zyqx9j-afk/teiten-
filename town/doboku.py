@@ -36,7 +36,7 @@ def tree(M,x,y,h,r,L,kind=None):
     else: import ki; ki.tree(kit.Put(M,x,y,r.uniform(0,6.28),city.ground(x,y)-.05),0,0,h,r,kind)
 # ---- 自然の地面と、道ぎわの土どめ
 def nature(M,tx,ty,L):
-    import kusa
+    import kusa,senro
     X=city.chizu(); k=f"{tx}_{ty}"; r=R("自然",k); S=random.Random(r.random())
     for kind,F in X["自然"].get(k,[]):
         m=KIND.get(kind,"地面")
@@ -49,7 +49,7 @@ def nature(M,tx,ty,L):
             elif kind=="奥":
                 for x,y in scatter(f,int(a/130+r.random()),r): tree(M,x,y,r.uniform(3,7),r,L)
                 if L>=3: [grass(M,x,y,S,r.choice((.9,1,1.5))) for x,y in scatter(f,int(a/2.2+r.random()),r)]
-            elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/1.1+r.random()),r) if city.rail().near(x,y)[2]>4.6]
+            elif L>=3 and kind=="線路": [grass(M,x,y,S,r.choice((.9,1.5))) for x,y in scatter(f,int(a/1.1+r.random()),r) if city.rail().near(x,y)[2]>4.6 and not senro.forecourt(x,y)]
             elif L>=3 and kind in("高架","池","すき間"): [grass(M,x,y,S,r.choice((.9,1))) for x,y in scatter(f,int(a/1.6+r.random()),r)]
     for x0,y0,x1,y1,a,b,c,d in X["土どめ"].get(k,[]): retain(M,(x0,y0),(x1,y1),a,b,c,d,r.choice(STONE[:2]))
 @functools.lru_cache(None)
