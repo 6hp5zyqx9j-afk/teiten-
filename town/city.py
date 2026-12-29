@@ -28,7 +28,7 @@ class Line:
     def swell(s):
         """道のまん中の高まり（水はけのため、まん中が少し高い）と、舗装のゆるい波。折れ目ごとの値で、両はしは 0。橋、階段、踏切の道は平ら"""
         if "sw" not in s.__dict__:
-            n=len(s.q); w=getattr(s,"w",0); r=R("舗装の波",getattr(s,"no",0)); c=0 if getattr(s,"kind","")!="道" or s.no in fumikiri() or w<2.5 else min(.055,.0125*w); a=[r.uniform(0,6.28),r.uniform(0,6.28)]
+            n=len(s.q); w=getattr(s,"w",0); r=R("舗装の波",getattr(s,"id",0)); c=0 if getattr(s,"kind","")!="道" or s.no in fumikiri() or w<2.5 else min(.055,.0125*w); a=[r.uniform(0,6.28),r.uniform(0,6.28)]
             s.sw=[0. if i in(0,n-1) else c*(1+.28*math.sin(s.d[i]*.19+a[0])+.18*math.sin(s.d[i]*.53+a[1])) for i in range(n)]
         return s.sw
     def top(s,q,o=0.):
@@ -52,11 +52,12 @@ class Line:
             q+=step
         if on is not None: out.append((on,s.L))
         return out
+def naf(q): p=q[len(q)//2]; return f"{p[0]:.0f}.{p[1]:.0f}"             # 道の名ふだ。番号は街を作り直すと変わるので、乱数は場所から取る。となりの街が増えても、同じ所は同じ形
 @functools.lru_cache(None)
 def roads():
     """道ぜんぶ。w 幅、walk 歩道の幅、kind（道、段、奥、高）、name、ends 両はしの交差点の番号"""
     out=[]
-    for i,e in enumerate(chizu()["道"]): out.append(Line(e["q"],e["z"],e["n"],no=i,w=e["w"],walk=e.get("walk",0),kind=e.get("kind","道"),name=e.get("name",""),era=e.get("era",""),spans=e.get("spans",[]),ends=[None,None]))
+    for i,e in enumerate(chizu()["道"]): out.append(Line(e["q"],e["z"],e["n"],no=i,id=naf(e["q"]),w=e["w"],walk=e.get("walk",0),kind=e.get("kind","道"),name=e.get("name",""),era=e.get("era",""),spans=e.get("spans",[]),ends=[None,None]))
     for j,n in enumerate(chizu()["交差点"]):
         for e,i in n["e"]: out[e].ends[i]=j
     return out

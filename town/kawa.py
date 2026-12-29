@@ -136,7 +136,7 @@ class Over(kit.Put):
     def p(s,x,y,z): q=s.q+y; return (*s.W.at(q,-x),s.W.h(q)+z)
 def cross(M,way,q0,w0,k0,L):
     """橋。桁、欄干、親柱。面と白線は道の側が描く"""
-    w=way.w; P=Over(M,way,q0); r=R("橋",way.no); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
+    w=way.w; P=Over(M,way,q0); r=R("橋",getattr(way,"id",way.no)); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
     P.box("護岸",-h-.42,h+.42,-b,b,-.62,-.02,bottom=True); n=max(2,round(w/1.9)); [P.box("側溝",x-.16,x+.16,-b,b,-1.02,-.62,bottom=True) for x in [(-h+.3)+(2*h-.6)*i/n for i in range(n+1)]]
     if way.kind=="人道橋": [michi.band(M,"歩道",way,0,way.L,-h,h,.0,None,3),michi.band(M,"側溝",way,0,way.L,h,0,-.3,0,3),michi.band(M,"側溝",way,0,way.L,-h,0,-.3,0,3)]
     if L<3: return

@@ -37,7 +37,7 @@ SWEPT={"店":.16,"ビル":.2,"沿道店":.2,"スーパー":.12,"大型店":.12,"
 def brink(M,way,a,b):
     """道の端。際の草、吹きだまりの落ち葉、側溝の継ぎ目の小さな草。群れになる所と、何も無い所がある"""
     import kusa
-    r=R("道の端",way.no); w=way.w/2; big=way.walk>0; e=w-way.walk; N=_beside().get(way.no,())
+    r=R("道の端",way.id); w=way.w/2; big=way.walk>0; e=w-way.walk; N=_beside().get(way.no,())
     for s in(-1,1):
         f=[r.uniform(0,6.283) for _ in range(3)]; near=lambda q:next((SWEPT.get(u,.9) for c,t,h,u in N if t==s and abs(c-q)<h),1.); thick=lambda q:max(0,.42+.38*math.sin(q*.31+f[0]+1.2*math.sin(q*.13+f[1]))+.30*math.sin(q*1.07+f[2]))
         def lay(n,q,o,z,size,flip=1):
@@ -125,7 +125,7 @@ def road(M,way,L):
     if way.kind=="段": return steps(M,way,L)
     surface(M,way)
     if L<2: return
-    w=way.w; e=w/2-way.walk; big=way.walk>0; r=R("道ばた",way.no); a,b=0,way.L; E=[rule(way,i) if way.ends[i] is not None else (0,0,False,False) for i in(0,1)]; pad=lambda t: 3.4 if t[1]>=6 and w>=6 else 1.0 if t[0]>1 else 0; A,B=a+pad(E[0]),b-pad(E[1]); hi=way.kind=="高"
+    w=way.w; e=w/2-way.walk; big=way.walk>0; r=R("道ばた",way.id); a,b=0,way.L; E=[rule(way,i) if way.ends[i] is not None else (0,0,False,False) for i in(0,1)]; pad=lambda t: 3.4 if t[1]>=6 and w>=6 else 1.0 if t[0]>1 else 0; A,B=a+pad(E[0]),b-pad(E[1]); hi=way.kind=="高"
     for s in(-1,1):
         band(M,"側溝",way,a,b,s*(e-.42),s*e,.009,rim=None if big else .42)
         if big: band(M,"歩道",way,a,b,s*e,s*w/2,.13,rim=way.walk); band(M,"側溝",way,a,b,s*e,0,0,.13); band(M,"側溝",way,a,b,s*e,s*(e+.16),.134); band(M,"側溝",way,a,b,s*w/2,0,-.03,.13); [M.quad("側溝",[(*way.at(z,s*e),way.h(z)),(*way.at(z,s*w/2),way.h(z)),(*way.at(z,s*w/2),way.h(z)+.13),(*way.at(z,s*e),way.h(z)+.13)]) for z in(a,b)]
@@ -197,7 +197,7 @@ def steps(M,way,L):
     for i in range(1,n+1):
         q=way.L*i/n; z=way.h(q)
         if abs(z-lv)>=H and q-T[-1][0]>=.235: k=min(.21,max(H,abs(z-lv)*.96)); lv+=k if z>lv else -k; T.append((q,lv))      # 急な所は、けあげを21cmまで高くして追いつく
-    T.append((way.L,way.z[-1])); r=R("手すり",way.no); under=lambda q,o:min(city.ground(*way.at(q,o)),city.ground(*way.at(q,o*1.35)))-.35; S=[]
+    T.append((way.L,way.z[-1])); r=R("手すり",way.id); under=lambda q,o:min(city.ground(*way.at(q,o)),city.ground(*way.at(q,o*1.35)))-.35; S=[]
     for (a,z),(b,y) in zip(T,T[1:]):
         t=z; flat=b-a>3; h0,h1=(t,way.h(b)) if flat and abs(way.h(b)-t)>.1 else (t,t); A,B,C,D=way.at(a,-w),way.at(b,-w),way.at(b,w),way.at(a,w); m="歩道" if flat else "段石"
         M.quad(m,[(*A,h0),(*B,h1),(*C,h1),(*D,h0)]); lo,hi=min(h1,y),max(h1,y)
@@ -235,7 +235,7 @@ def walk(M,way,a,b,r,hi=False):
     """大通りの歩道。防護柵、街路樹、街灯"""
     w,wk=way.w,way.walk
     for s in(-1,1):
-        o=s*(w/2-wk+.32); q=a+3; n=0; tree=w>=14 and not hi; k=R("並木",way.name or way.no).randrange(3)
+        o=s*(w/2-wk+.32); q=a+3; n=0; tree=w>=14 and not hi; k=R("並木",way.name or way.id).randrange(3)
         while q<b-3:
             if n%6==3 and tree: T=Way(M,way,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,k)
             elif (n%6!=0 or not tree) and q+2<b-3:
