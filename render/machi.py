@@ -60,7 +60,10 @@ def rest(l,m,c):
         return G
     xs=sorted({x0-e,x0,x1,x1+e,*(x0+.45*i for i in range(int((x1-x0)/.45)+1)),*(p.x for p in Q if x0<p.x<x1)}); S=strip(0,True,y1,xs,"草地",7)
     strip(0,False,y0,xs,"土",1); lo,hi=min(p.y for p in Q),max(p.y for p in Q); ys=lambda far:sorted({y0,y1,*(lo+.001+(hi-lo-.002)*i/30 for i in range(31)),*(p.y for p in Q if lo<p.y<hi)})
-    strip(1,True,x1,ys(1),"土",1); strip(1,False,x0,[y for y in ys(0) if y<=y1+.1],"土",1)
+    H=strip(1,True,x1,ys(1),"土",1); H+=strip(1,False,x0,[y for y in ys(0) if y<=max(y1+.1,*(p.y for p in Q if p.x<x0))],"土",1)
+    K=[h[0] for h in H if (m@h[0]).y>y1-.1]; X=lambda k:[p for p in K if ((m@p).x>0)==k]
+    for g in(X(1),X(0),S[0][:-1],S[-1][:-1]):          # 土手と両わきの土は高さがちがう。合わせ目から空がのぞかないよう、下へ垂らす
+        for p,q in zip(g,g[1:]): M.quad("土",[tuple(p),tuple(q),tuple(q-Vector((0,0,1.2))),tuple(p-Vector((0,0,1.2)))]); n+=1
     for g in S:
         for p in g[1:-2]:
             for _ in range(3): q=p+Vector((R.uniform(-.25,.25),R.uniform(-.25,.25),0)); R.random()<.8 and doboku.grass_(M,q.x,q.y,q.z-.03,R)
