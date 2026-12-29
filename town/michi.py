@@ -16,14 +16,39 @@ def stops(way,a,b,step=12):
     k=[a]+[d for d in way.d if a+.05<d<b-.05]+[b]; out=[]
     for u,v in zip(k,k[1:]): n=max(1,math.ceil((v-u)/step)); out+=[u+(v-u)*i/n for i in range(n)]
     return out+[b]
-def band(M,m,way,a,b,o0,o1,z,z1=None,step=12):
-    """道に沿う帯。z1 を書くと、o0 の所に立つ面（縁石の横など）"""
+def band(M,m,way,a,b,o0,o1,z,z1=None,step=12,rim=None):
+    """道に沿う帯。z1 を書くと、o0 の所に立つ面（縁石の横など）。rim は、o1 の側が塀ぎわの帯のはば（際の泥。hosou.grime）"""
     if b-a<.005: return
     K=stops(way,a,b,step)
     for s,e in zip(K,K[1:]):
         A,B=way.at(s,o0),way.at(e,o0); u,v=way.h(s),way.h(e)
         if z1 is not None: M.quad(m,[(*A,u+z),(*B,v+z),(*B,v+z1),(*A,u+z1)]); continue
         C,D=way.at(e,o1),way.at(s,o1); P=[(*A,u+z),(*B,v+z),(*C,v+z),(*D,u+z)]; M.quad(m,P if o1>o0 else P[::-1])
+        if rim: M.uv.setdefault(m,{})[len(M.f[m])-1]=[(rim,1),(rim,1),(0,1),(0,1)][::1 if o1>o0 else -1]
+@__import__("functools").lru_cache(None)
+def _beside():
+    """道の番号 → 面している敷地の [(道のり, 右左, 半分のはば, 使い道)]"""
+    G={}
+    for l in city.chizu()["敷地"]:
+        if "r" in l and l.get("e") is not None: q,o,_=city.roads()[l["e"]].near(*l["r"][:2]); G.setdefault(l["e"],[]).append((q,1 if o>0 else -1,l["r"][3]/2,l["use"]))
+    return G
+SWEPT={"店":.16,"ビル":.2,"沿道店":.2,"スーパー":.12,"大型店":.12,"診療所":.25,"コンビニ":.12,"駅前広場":.12,"マンション":.45,"アパート":.8,"家":.75,"梨くんのアパート":.9,"駐車場":1.25,"空き地":1.6,"すき間":1.5}      # 掃く人のいる所ほど、草も葉も少ない
+def brink(M,way,a,b):
+    """道の端。際の草、吹きだまりの落ち葉、側溝の継ぎ目の小さな草。群れになる所と、何も無い所がある"""
+    import kusa
+    r=R("道の端",way.no); w=way.w/2; big=way.walk>0; e=w-way.walk; N=_beside().get(way.no,())
+    for s in(-1,1):
+        f=[r.uniform(0,6.283) for _ in range(3)]; near=lambda q:next((SWEPT.get(u,.9) for c,t,h,u in N if t==s and abs(c-q)<h),1.); thick=lambda q:max(0,.42+.38*math.sin(q*.31+f[0]+1.2*math.sin(q*.13+f[1]))+.30*math.sin(q*1.07+f[2]))
+        def lay(n,q,o,z,size,flip=1):
+            t=kusa.put(Way(M,way,q,o),n,0,0,r,z,size)
+            if t: d=.3; t.rotation_euler=(0,-math.atan2(way.h(min(way.L,q+d))-way.h(max(0,q-d)),min(way.L,q+d)-max(0,q-d))*s*flip,way.ang(q)+(0 if s*flip>0 else math.pi))      # +y を塀の方へ。写真では、遠い物は間引かれて None になる
+        q=a+r.uniform(.3,1)
+        while q<b-.35:
+            k=near(q)*thick(q)*(.55 if big else 1)
+            if r.random()<k*.80: lay("際の草",q,s*(w-.006),.13 if big else .009,r.uniform(.55,1.2))
+            if r.random()<k*.34: lay("吹きだまり",q+r.uniform(-.2,.2),s*(w-.004),.132 if big else .011,r.uniform(.8,1.15))
+            if r.random()<k*.16: lay("際の草",q,s*(e-.42),.004,r.uniform(.28,.5),-1)      # 舗装とふたの境目
+            q+=r.uniform(.55,.95)
 def bar(P,m,a,b,t,n=4):
     """2点をつなぐ細い棒"""
     d=[b[i]-a[i] for i in range(3)]; l=math.sqrt(sum(k*k for k in d)) or 1; d=[k/l for k in d]; u=(-d[1],d[0],0) if abs(d[2])<.95 else (1,0,0); k=math.sqrt(sum(i*i for i in u)); u=[i/k for i in u]; v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]]
@@ -56,6 +81,7 @@ def pole(M,p):
         for i in range(6): drum(P,"黄" if i%2 else "鉄",0,0,.172,.171,.35+i*.2,.55+i*.2,10,False)
     if r.random()<.5: P.box(r.choice(("看板_白","看板_緑","看板_青","看板_黄")),-.19,.19,s*-.2-.012,s*-.2+.012,1.9,2.9)    # 巻き看板
     if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("街灯",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29,bottom=True); LAMPS.append((*P.p(0,s*-1.25,5.16),0))       # 街灯
+    import kusa; k=R("根もと",p[0],p[1]); k.random()<.72 and kusa.put(P,"柱の草",0,0,k,.009,k.uniform(.95,1.1))
     if r.random()<.7: bar(P,"鉄",(-.13,s*.05,0),(-.13,s*.05,6),.025)                          # 引き下げの管
 def ends(p): P=post(None,p); return [P.p(0,y,z) for z,Y in arms(p[5]) for y in Y]
 def poles(M,L):
@@ -98,8 +124,8 @@ def road(M,way,L):
     if L<2: return
     w=way.w; e=w/2-way.walk; big=way.walk>0; r=R("道ばた",way.no); a,b=0,way.L; E=[rule(way,i) if way.ends[i] is not None else (0,0,False,False) for i in(0,1)]; pad=lambda t: 3.4 if t[1]>=6 and w>=6 else 1.0 if t[0]>1 else 0; A,B=a+pad(E[0]),b-pad(E[1]); hi=way.kind=="高"
     for s in(-1,1):
-        band(M,"側溝",way,a,b,s*(e-.42),s*e,.009)
-        if big: band(M,"歩道",way,a,b,s*e,s*w/2,.13); band(M,"側溝",way,a,b,s*e,0,0,.13); band(M,"側溝",way,a,b,s*e,s*(e+.16),.134); band(M,"側溝",way,a,b,s*w/2,0,-.03,.13); [M.quad("側溝",[(*way.at(z,s*e),way.h(z)),(*way.at(z,s*w/2),way.h(z)),(*way.at(z,s*w/2),way.h(z)+.13),(*way.at(z,s*e),way.h(z)+.13)]) for z in(a,b)]
+        band(M,"側溝",way,a,b,s*(e-.42),s*e,.009,rim=None if big else .42)
+        if big: band(M,"歩道",way,a,b,s*e,s*w/2,.13,rim=way.walk); band(M,"側溝",way,a,b,s*e,0,0,.13); band(M,"側溝",way,a,b,s*e,s*(e+.16),.134); band(M,"側溝",way,a,b,s*w/2,0,-.03,.13); [M.quad("側溝",[(*way.at(z,s*e),way.h(z)),(*way.at(z,s*w/2),way.h(z)),(*way.at(z,s*w/2),way.h(z)+.13),(*way.at(z,s*e),way.h(z)+.13)]) for z in(a,b)]
         if (big or w>=5 or r.random()<.55) and B-A>1: k=.62 if w<5 else .95; band(M,"線",way,A,B,s*(e-k),s*(e-k+.14),.012)
     if e>=3.6 and B-A>8:                                                                  # 中央の線
         q=A+3
@@ -116,6 +142,7 @@ def road(M,way,L):
         for _ in range(int((b-a)/26+r.random())):                                         # マンホール
             q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); P=Lay(M,way,q,o); P.poly("鉄ぶた",[(.31*math.cos(i*.4488),.31*math.sin(i*.4488),.0135) for i in range(14)])
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
+    if not hi and b-a>1: brink(M,way,a,b)
     if big and b-a>14: walk(M,way,a,b,r,hi)
     elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
     for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
@@ -264,7 +291,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
     """店やビルの入口。y は表の壁、d は敷地の端"""
     x=x0+r.uniform(.5,1.5)
     if r.random()<(.5 if shop else .35): vending(P,x+.2,y+.4,r); x+=2
-    if r.random()<.45: [bike(P,x+.4+i*.62,y+.55,1.57+r.uniform(-.12,.12),r) for i in range(r.randint(1,4)) if x+i*.62<x1-1.2]
+    if r.random()<.45: [bike(P,*((x+.4+i*.62,y+.95,1.57+r.uniform(-.12,.12)) if d-y>1.25 else (x+.9+i*1.9,y+.36,r.uniform(-.05,.05))),r) for i in range(r.randint(1,4)) if (x+i*.62<x1-1.2 if d-y>1.25 else x+i*1.9<x1-1.9)]
     elif r.random()<.5: pots(P,max(x,x1-r.uniform(1.5,4)),x1-.4,y+.22,r)
     if shop and r.random()<.5: u=r.uniform(x0+1,x1-1); m=r.choice(("看板_白","看板_黄","看板_緑","看板_赤")); P.poly(m,[(u-.28,y+.85,.05),(u+.28,y+.85,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)][::-1]); P.poly("鉄",[(u-.28,y+.45,.05),(u+.28,y+.45,.05),(u+.28,y+.7,.95),(u-.28,y+.7,.95)])      # 立て看板
     if shop and r.random()<.35:                                                          # 日よけ
@@ -272,7 +299,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
     if r.random()<.6: pots(P,x0+2.1,min(x1-.3,x0+2.1+r.uniform(.6,3)),y+.24,r)
-    if r.random()<.45: bike(P,min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1),r)
+    if r.random()<.45: u=(min(x1-1,x0+r.uniform(2.8,4.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
     P.box("変圧器",x0+.1,x0+.34,y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),x0+1.6,x0+1.95,y,y+.16,1.15,1.42)
 def drop(M,P,x,y,z,ps):
     """いちばん近い電柱から建物へ引く線"""

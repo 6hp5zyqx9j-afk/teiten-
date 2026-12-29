@@ -13,7 +13,10 @@ SLOPED={"池","梨園","畑","公園","墓地","公園:塚山公園","農地"}  
 s=pickle.load(open(OUT+"/machi.pkl","rb")); K=s.K; A=s.A; G=K.G; E=[e for e in K.E if e.kind!="高"]; HI=[e for e in K.E if e.kind=="高"]
 for i,e in enumerate(E): e.no=i
 NK=list(K.poly); NP=[K.poly[n][1] for n in NK]; NZ=np.array([K.nz[n] for n in NK]); SP=[e.strip.buffer(0) for e in E]; SP=[max(polys(p),key=lambda q:q.area) if p.geom_type!="Polygon" else p for p in SP]
-flat=[l for l in s.lots if l.use not in SLOPED]; slop=[l for l in s.lots if l.use in SLOPED]; FP=[l.poly for l in flat]; FZ=np.array([l.z for l in flat])
+flat=[l for l in s.lots if l.use not in SLOPED]; slop=[l for l in s.lots if l.use in SLOPED]
+for l in flat:                                                            # 駅前の段の所
+    if l.use not in("広場","すき間") and l.poly.intersects(shapely.Polygon(S.EKIMAE)): q=l.poly.difference(shapely.Polygon(S.EKIMAE)); l.poly=max(getattr(q,"geoms",[q]),key=lambda g:g.area)
+FP=[l.poly for l in flat]; FZ=np.array([l.z for l in flat])
 TN,TE,TF=STRtree(NP),STRtree(SP),STRtree(FP)
 def edge_z(i,P):
     """道の面の高さ。P は点の列"""

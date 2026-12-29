@@ -85,6 +85,10 @@ def retain(M,p,q,a0,b0,a1,b1,m):
 def pad(M,l,L,m="地面"):
     """敷地の地面と、まわりの擁壁"""
     z=l["z"]; P=l["p"]; M.quad(m,[(x,y,z-.012) for x,y in P]); r=R("擁壁",l["s"]); s=r.choice(("擁壁","擁壁","間知","間知","石垣" if l.get("y",1990)<1985 else "間知")); H=l.get("h",[])
+    t=.004*(1 if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(P,P[1:]+P[:1]))>0 else -1)
+    for (a,b),(c,e) in zip(P,P[1:]+P[:1]):                                                # 敷地のふちの立ち上がり。無いと、道との数cmの段から下の空が見える。4mm内がわなので、擁壁のある所では裏に隠れる
+        n=math.hypot(c-a,e-b)
+        if n>.01: i,j=-(e-b)/n*t,(c-a)/n*t; M.quad("側溝",[(a+i,b+j,z-.42),(c+i,e+j,z-.42),(c+i,e+j,z-.012),(a+i,b+j,z-.012)])
     for x0,y0,x1,y1,a,b,k in H:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
         if L>=2 and d>.5:                                                                 # 擁壁の上のふち

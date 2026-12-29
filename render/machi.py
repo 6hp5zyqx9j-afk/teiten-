@@ -35,6 +35,8 @@ def night(on,minute=None):
     t=1290 if minute is None else minute; K=((0,.10),(120,.05),(270,.04),(330,.14),(400,.34),(480,.2),(1000,.3),(1110,.58),(1260,.62),(1350,.44),(1440,.10)); part=next(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]) for a,b in zip(K,K[1:]) if t<=b[0])
     for v,w in NODES: v.outputs[0].default_value=(part if w else 1) if on else 0
     for o in NIGHT: o.hide_render=o.hide_viewport=not on
+    m=bpy.data.materials.get("街｜店の灯")                                       # 町の小さな店は、朝9時から夜8時まで。コンビニは夜通し
+    if m: next(n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Emission Strength"].default_value=5 if (not on if minute is None else 540<=minute<1200) else 0
 BOX=(-5.92,7.90,-7.15,5.35)                                                  # モデルが受け持つ四角（x0,x1,y0,y1）。その外はぜんぶ街
 def rest(l,m,c):
     """街の敷地は四角ではない。モデルの四角からはみ出した所を、うちの裏の草の土手と、両わきの土で埋める"""
@@ -158,7 +160,7 @@ def outdoor(c):
                 o.data.update()
         done.append((k.name,[round(cx,1),round(cy,1)],"→",round(cy+SHIFT,1),"地面",round(g,3)))
     print("done 外の小物:",len(done),done,"そのまま:",left,flush=True)
-DRY={"川","池","青緑","硝子","灯","店の灯","街灯","灯具"}; SKY=[""]          # 濡れも積もりもさせない材質
+DRY={"川","池","青緑","硝子","灯","店の灯","店の灯_夜通し","街灯","灯具"}; SKY=[""]          # 濡れも積もりもさせない材質
 def bare():
     """今の土地のために作られた、外の水たまりや雪（WEATHER_ のうち、敷地の外か地面の物）を隠す。窓のしずく、ベランダ、外廊下の濡れと雪は残す"""
     n=0
