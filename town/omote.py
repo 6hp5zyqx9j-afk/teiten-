@@ -37,7 +37,9 @@ def tower(P,x0,x1,y0,y1,z0,z1,r):
     """縦長の看板"""
     m=r.choice(("看板_白","看板_赤","看板_青","看板_緑","看板_黄")); s=r.choice(TATE); P.box(m,x0,x1,y0,y1,z0,z1,bottom=True); h=min((x1-x0)*.8,(z1-z0-.3)/(len(s)*1.12)); text(P,r.choice(INK[m]),s,(x0+x1)/2+h*.43,(z0+z1)/2+len(s)*h*1.12/2,h,y1+.004,down=True)
 GOODS=("看板_赤","看板_青","看板_緑","看板_黄","看板_白","壁_クリーム","素焼き","壁_茶","車_銀","橙")
-def item(P,m,a,b,c,d,z,t): P.front(m,a,b,z,t,d); P.poly(m,[(a,c,t),(b,c,t),(b,d,t),(a,d,t)])      # 表と上だけの箱
+def item(P,m,a,b,c,d,z,t):
+    """棚の箱。底のほかの5面と、大きい物には札"""
+    P.box(m,a,b,c,d,z,t); (P.front("看板_白",a+(b-a)*.15,b-(b-a)*.15,z+(t-z)*.55,z+(t-z)*.82,d+.002),P.front("鉄",a+(b-a)*.2,a+(b-a)*.6,z+(t-z)*.25,z+(t-z)*.32,d+.002)) if t-z>.15 and b-a>.13 else 0
 def unit(P,a,b,y,d,r):
     """1軒の店。a〜b が間口、y が表、d が奥行き。中身に合う看板の言葉を返す"""
     z0,z1=.14,2.56; k=r.random()*(0 if getattr(P,"shut",0) else 1); a+=.1; b-=.1

@@ -131,10 +131,10 @@ def mise(P,x0,x1,y0,y1,z,r):
         [P.front("硝子",u+.04,v-.04,.18,2.2,y1-.065,g) for g in(1,-1)]; [P.box("サッシ",*q,y1-.085,y1-.045,*e,bottom=True) for q,e in(((u,u+.04),(.125,2.2)),((v-.04,v),(.125,2.2)),((u,v),(2.15,2.2)),((u,v),(.125,.18)))]; P.front("看板_緑",(u+v)/2-.12,(u+v)/2+.12,1.28,1.42,y1-.040)
 def konbini(P,l,w,d,r,L,name="ナシノストア"):
     """コンビニ。平屋で、前は駐車場。屋号は架空"""
-    if d<13 or w<9: return biru(P,l,w,d,r,L,2,True)
-    W,D=min(w-1.6,20),min(d*.55,12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); (shell(P,"壁_白",-W/2,W/2,y0,y1-.02,h) if L>=3 else P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上")); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
+    if d<10.4 or w<8.9: return biru(P,l,w,d,r,L,2,True)
+    W,D=min(w-1.6,20),min(max(d*.55,6.9),12); y0=-d/2+1; y1=y0+D; h=3.9; ground(P,"道_古い",-w/2+.1,w/2-.1,-d/2+.1,d/2,.008); (shell(P,"壁_白",-W/2,W/2,y0,y1-.02,h) if L>=3 else P.box("壁_白",-W/2,W/2,y0,y1-.02,0,h,"屋上")); m,i=r.choice((("看板_緑","看板_白"),("看板_青","看板_白"),("看板_黄","看板_赤")))
     ak=lambda c: c.replace("看板_","看板灯_"); P.box(ak(m),-W/2-.1,W/2+.1,y1-.05,y1+.35,2.9,3.95,bottom=True); P.front("看板灯_白",-W/2-.1,W/2+.1,3.3,3.42,y1+.36); omote.text(P,ak(i),name,omote.width(name,.5)/2,3.72,.5,y1+.37) if L>=2 else 0
-    if L>=3: mise(P,-W/2+.25,W/2-.25,max(y0+.3,y1-9),y1-.02,2.75,R("コンビニ",l["s"])); michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
+    if L>=3: [P.box("壁_白",u,v,y1-.3,y1+.03,0,2.95) for u,v in((-W/2,-W/2+.25),(W/2-.25,W/2))]; P.box("側溝",-W/2,W/2,y1-.25,y1+.06,0,.1); mise(P,-W/2+.25,W/2-.25,max(y0+.3,y1-9),y1-.02,2.75,R("コンビニ",l["s"])); michi.vending(P,W/2-1,y1+.45,r); [michi.drum(P,"側溝",-W/2+1+.6*k,y1+.7,.2,.2,0,.8,10) for k in range(3)]
     else: P.front("店の窓",-W/2+.4,W/2-.4,.3,2.7,y1+.01)
     cars(P,-w/2+.6,w/2-3,y1+1.6,min(d/2-.3,y1+7.2),r,L,.4) if d/2-y1>7 else 0; pole_sign(P,w/2-2,d/2-1.3,r,"ナシノ" if name=="ナシノストア" else name[:5],6.5,1.5,m)
 def waki(P,W,y0,y1,h,r,L,m="壁_灰"):
