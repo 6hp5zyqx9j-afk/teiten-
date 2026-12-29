@@ -99,6 +99,7 @@ def corridor(P,x0,x1,y0,wl,nb,floors,r):
             if r.random()<.55: P.box("変圧器",b-.38,b-.05,y0-.2,y0,z+1.15,z+1.75,bottom=True)               # 給湯器
             P.box("灯具",a+1.36,a+1.48,y0-.1,y0,z+1.95,z+2.12,bottom=True)
             if r.random()<.16: tube=r.choice(("看板_赤","箱_青","側溝")); P.box(tube,a+1.7,a+2.0,y0-.35,y0-.05,z,z+.42)
+    if getattr(P,"apt",0): P.box("側溝",x0,x1,Y,y0+.02,-.05,.2); [P.box("側溝",*sorted((x,x+.32*o)),Y,y0,-.05,.1) for x,o in((x0,-1),(x1,1))]      # 1階の廊下のたたきと、両はしの踏段（地面から10cmずつ上がる）
     z=.2+FH*floors; P.box("壁_灰",x0,x1,Y,y0,z-.14,z,bottom=True)
     for i in range(0,nb+1,2 if nb>3 else 1): x=min(x1-.16,x0+s*i); P.box("壁_灰",x,x+.16,Y,Y+.12,0,z)     # 柱
 def tank(P,x,y,z,r):
