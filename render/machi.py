@@ -150,6 +150,53 @@ def outdoor(c):
                 o.data.update()
         done.append((k.name,[round(cx,1),round(cy,1)],"→",round(cy+SHIFT,1),"地面",round(g,3)))
     print("done 外の小物:",len(done),done,"そのまま:",left,flush=True)
+DRY={"川","池","青緑","硝子","灯","店の灯","街灯","灯具"}; SKY=[""]          # 濡れも積もりもさせない材質
+def bare():
+    """今の土地のために作られた、外の水たまりや雪（WEATHER_ のうち、敷地の外か地面の物）を隠す。窓のしずく、ベランダ、外廊下の濡れと雪は残す"""
+    n=0
+    for c in bpy.data.collections:
+        if not c.name.startswith("WEATHER_"): continue
+        for o in c.all_objects:
+            if o.type not in("MESH","CURVE"): continue
+            P=[world(o)@Vector(v) for v in o.bound_box]; lo,hi=[[f(p[i] for p in P) for i in range(3)] for f in(min,max)]; x,y=(lo[0]+hi[0])/2,(lo[1]+hi[1])/2; inside=BOX[0]<=lo[0] and hi[0]<=BOX[1] and BOX[2]<=lo[1] and hi[1]<=BOX[3]
+            if hi[2]<-1 and not inside: o.hide_render=o.hide_viewport=True; n+=1
+    return n
+def sky(show):
+    """雨と台風の日は街を濡らし、雪の日はうっすら積もらせる。上を向いた面だけ。晴れの日は材質を元の形に戻すので、重くならない"""
+    if not basho.new() or not NODES: return
+    k=next((n[8:] for n in show if n.startswith("WEATHER_") and n[8:] in("雨","台風","雪")),""); k="雨" if k=="台風" else k
+    if k==SKY[0]: return
+    import hosou
+    road=set(hosou.PAVE)|set(hosou.PAINT)
+    for m in bpy.data.materials:
+        n=m.name.split("｜")[-1]
+        if not m.name.startswith("街｜") or n in DRY: continue
+        t=m.node_tree; b=next((x for x in t.nodes if x.type=="BSDF_PRINCIPLED"),None)
+        if b is None: continue
+        C,R=b.inputs["Base Color"],b.inputs["Roughness"]
+        for x in [x for x in t.nodes if x.label=="天気"]:                    # 前の天気を外して、元のつなぎに戻す
+            if x.name.startswith("元"): (t.links.new(x.inputs[0].links[0].from_socket,C if "色" in x.name else R) if x.inputs[0].is_linked else None)
+        for x in [x for x in t.nodes if x.label=="天気"]: t.nodes.remove(x)
+        if not k: continue
+        def N(kind,**a):
+            x=t.nodes.new(kind); x.label="天気"
+            for i,v in a.items(): setattr(x,i,v)
+            return x
+        def src(i,name):
+            x=N("NodeReroute"); x.name="元の"+name
+            if i.is_linked: t.links.new(i.links[0].from_socket,x.inputs[0]); return x.outputs[0]
+            return i.default_value[:] if name=="色" else i.default_value
+        def put(o,i): t.links.new(o,i) if hasattr(o,"links") else setattr(i,"default_value",o)
+        def ramp(o,a,e,c0=0,c1=1): r=N("ShaderNodeMapRange",interpolation_type="SMOOTHSTEP"); [setattr(r.inputs[i],"default_value",w) for i,w in((1,a),(2,e),(3,c0),(4,c1))]; t.links.new(o,r.inputs[0]); return r.outputs[0]
+        def mul(a,c): x=N("ShaderNodeMath",operation="MULTIPLY"); put(a,x.inputs[0]); put(c,x.inputs[1]); return x.outputs[0]
+        def mix(f,a,c,color): x=N("ShaderNodeMix",data_type="RGBA" if color else "FLOAT"); i=[q for q in x.inputs if q.enabled]; put(f,i[0]); put(a,i[1]); put(c,i[2]); return next(q for q in x.outputs if q.enabled)
+        g=N("ShaderNodeNewGeometry"); z=N("ShaderNodeSeparateXYZ"); t.links.new(g.outputs["Normal"],z.inputs[0]); q=N("ShaderNodeTexNoise"); q.inputs["Scale"].default_value=.9 if k=="雨" else 3.4 if n in road else 1.7; q.inputs["Detail"].default_value=5; t.links.new(g.outputs["Position"],q.inputs["Vector"]); c0,r0=src(C,"色"),src(R,"つや")
+        if k=="雨":                                                          # 濡れると暗くなり、平らな所には薄い水がたまって空を映す
+            wet=ramp(z.outputs[2],-.2,.6,.35,1); c=mix(mul(wet,.46),c0,(0,0,0,1),True); flat=ramp(z.outputs[2],.90,.985); pool=mul(flat,ramp(q.outputs[0],.50,.60)); r=mix(pool,mix(wet,r0,.42 if n in road else .52,False),.09,False)
+        else:                                                                # 1cm ほどの雪。車道は溶けて黒く濡れ、屋根と土には残る
+            a,e=(.52,.74) if n in road else (.24,.44); f=mul(ramp(z.outputs[2],.42,.72),ramp(q.outputs[0],a,e)); wet=ramp(z.outputs[2],.3,.9,0,.42 if n in road else .2); c=mix(f,mix(wet,c0,(0,0,0,1),True),(.76,.79,.84,1),True); r=mix(f,r0,.8,False)
+        t.links.new(c,C); t.links.new(r,R)
+    SKY[0]=k
 def build(reach=3):
     """reach: 屋根だけのますの広さ（1ます250m）"""
     if not basho.new(): return
@@ -165,9 +212,9 @@ def build(reach=3):
     for q in sorted((a,b) for a in range(k[0]-reach,k[0]+reach+1) for b in range(k[1]-reach,k[1]+reach+1) if -8<=a<8 and -8<=b<8): me=B.solid(B.tile(*q,level(q)),f"街_{q[0]}_{q[1]}"); c0.objects.link(D.objects.new(me.name,me)); n+=sum(p.loop_total-2 for p in me.polygons)
     B.tile=tile; back(); c=D.collections["TOWN"]; m=frame(); rest(L,m,c)
     for o in c.objects: o.matrix_basis=m@o.matrix_basis
-    c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0; outdoor(c)
+    c.name="街"; lamps([m@Vector(q[:3]) for q in P],[q[3] for q in P]); w=train() if RAIL else 0; outdoor(c); h=bare()
     for q,k in LIT.items(): (x:=D.materials.get("街｜"+q)) and glow(x,k,3.1)
     for q,k in(("街灯",14),("灯具",5)): (x:=D.materials.get("街｜"+q)) and glow(x,k)
     for x in D.materials:                                                    # 街の窓や灯は数が多い。光を探す相手から外し、見えたときと、当たったときだけ光らせる。部屋の灯の分を取らない
         if x.name.startswith("街｜"): x.cycles.emission_sampling="NONE"
-    night(False); bpy.context.view_layer.update(); print("done 街:",n,"三角形",len(c.objects),"個 列車",w,round(time.time()-t0,1),"秒",flush=True)
+    night(False); bpy.context.view_layer.update(); print("done 街:",n,"三角形",len(c.objects),"個 列車",w,"今の土地の雨と雪を隠した",h,round(time.time()-t0,1),"秒",flush=True)
