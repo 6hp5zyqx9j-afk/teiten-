@@ -70,9 +70,10 @@ def shops(P,x0,x1,y0,y1,wl,H,nb,r):
     P.front(wl,x0,x1,0,.06,y1,1)
     while i<nb:
         n=min(nb-i,r.choice((1,2,2,3)) if nb>2 else nb); a,b=x0+s*i,x0+s*(i+n); [P.box(wl,q,q+.1,y1-.14,y1,0,2.56) for q in(a,b-.1)]; q=random.Random(r.random()); board(P,a,b,y1,q,unit(P,a,b,y1,d,q)); i+=n
-def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True):
+def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True,skip=0):
     """横の壁。縦にそろった小窓、雨どい、室外機と管、換気口、メーター"""
     for x,o in((x0,-1),(x1,1)):
+        if o==skip: continue                                                     # 外階段のある側
         H=z0+fh*floors; X=lambda k: x+k*o; bx=lambda m,k0,k1,a,b,z,t: P.box(m,min(X(k0),X(k1)),max(X(k0),X(k1)),a,b,z,t,bottom=True)
         for y in((y0+.25,y1-.2) if big else (y0+.12,)): bar(P,"雨どい",(X(.07),y,.05),(X(.07),y,H),.045,5); bx("雨どい",0,.13,y-.06,y+.06,1,1.03)
         cols=[]; y=y0+r.uniform(1.2,2.6)

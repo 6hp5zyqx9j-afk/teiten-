@@ -416,7 +416,7 @@ def lot(M,l,L,ps=()):
     if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); return
     fl=l.get("fl",2)
     if u=="家": e=ie_(P,l,w,d,r,L)
-    elif u=="アパート": Q=at(P,0,max(0,(d-16)/2)); Q.d=min(d,16); e=kit.block(Q,min(w,30),min(d,16),r,L,fl)
+    elif u=="アパート": Q=at(P,0,max(0,(d-16)/2)); Q.d=min(d,16); Q.apt=1; e=kit.block(Q,min(w,30),min(d,16),r,L,fl)
     elif u=="マンション": e=biru(P,l,w,d,r,L,fl,r.random()<.3)
     elif tenpo.is_(l): e=tenpo.build(P,l,L)
     elif u in("店","ビル","診療所"): e=biru(P,l,w,d,r,L,fl,u!="診療所") if u!="店" or r.random()<.72 or w<5 else kit.house(P,min(w,15),d,r,L)

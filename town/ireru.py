@@ -4,12 +4,14 @@
    h["家"] h["扉"] h["硝子"]   面 [(材質, [(x,y,z)…], 足もとの標高)]。街の座標
    置いた物（自転車、植木鉢、木など）は share.put がいつもどおり街の物として並べる"""
 import math,random
-import city,kit,ie,omote
+import city,kit,ie,omote,biru
 from city import R
 TH=.12                                                                      # 外の壁の厚み
 class Rec(kit.Put):
     """面を、敷地の座標のまま覚えておく"""
-    def __init__(s,*a): kit.Put.__init__(s,*a); s.F=[]; s.M=type("m",(),{"L":3})()
+    def __init__(s,*a):
+        kit.Put.__init__(s,*a); s.F=[]; s.M=type("m",(),{"L":3})()
+        s.M.quad=lambda m,P,base=None: s.F.append((m,[((x-s.x)*s.c+(y-s.y)*s.s,(y-s.y)*s.c-(x-s.x)*s.s,z-s.z) for x,y,z in P]))      # 別の向きで置いた物も、敷地の座標に直す
     def poly(s,m,P): s.F.append((m,[tuple(q) for q in P]))
 def span(P,i): return min(q[i] for q in P),max(q[i] for q in P)
 def openings(F,x0,x1,y0,y1,z0,fh,doors=("玄関戸",),glass=("窓","すりガラス")):
@@ -77,6 +79,39 @@ def house(l):
     reveal(P,H,x0,x1,y0,y1); return pack(P,l,record(P,l,"家",x0,x1,y0,y1,[.45+2.85*f for f in range(n)],H),keep+P.F,leaf,glass)
 def pack(P,l,J,keep,leaf,glass):
     T=lambda F:[(m,[kit.Put.p(P,*p) for p in q],l["z"]) for m,q in F]; return dict(J=J,家=T(keep),扉=T(leaf),硝子=T(glass))
+def rooms(l):
+    """アパートの1棟。部屋ごとの間取りのもとを J["部屋"] に入れて返す。玄関は裏の外廊下、窓は表。2階へは横の外階段（J["階段"] がある棟だけ）"""
+    import shisetsu
+    X,Y,a,w,d=l["r"]; fl=l.get("fl",2)
+    if l["use"]!="アパート" or w<4.6 or d<6: return None
+    B=kit.Put(None,X,Y,a,l["z"]); cx,cy=B.p(0,max(0,(d-16)/2),0)[:2]; d=min(d,16); P=Rec(None,cx,cy,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.apt=1; got={}; f0,k0,s0=biru.front,biru.corridor,biru.kaidan
+    def fr(P,x0,x1,y,wl,H,nb,floors,shop,bal): got.update(x0=x0,x1=x1,y1=y,wl=wl,H=H,nb=nb); return f0(P,x0,x1,y,wl,H,nb,floors,shop,bal)
+    def co(P,x0,x1,y0,*k): got["y0"]=y0; return k0(P,x0,x1,y0,*k)
+    def ka(P,*k): got["st"]=k[5]; return s0(P,*k)
+    biru.front,biru.corridor,biru.kaidan=fr,co,ka
+    try: kit.block(P,min(w,30),d,R(l["s"]),3,fl)
+    finally: biru.front,biru.corridor,biru.kaidan=f0,k0,s0
+    x0,x1,y0,y1,wl,H,nb=(got[i] for i in("x0","x1","y0","y1","wl","H","nb")); s=(x1-x0)/nb; keep=[];leaf={};gl=[]; n=lambda v,u:abs(v-u)<1e-6; O=[]
+    for f in range(fl):
+        for i in range(nb): u=x0+s*i; z=.2+3.05*f; O.append((f,i,"B",u+.4,u+1.25,z+.02,z+2.05,"door")); (O.append((f,i,"B",u+1.6,min(u+s-.45,u+2.6),z+1.1,z+1.85,"window")) if s>2.7 else 0); O.append((f,i,"F",u+.5,u+s-.7,z+.13,z+2.1,"window"))
+    for m,q in P.F:
+        A=[span(q,k) for k in range(3)]
+        if m==wl and n(A[1][0],y0) and n(A[1][1],y0) and n(A[0][0],x0) and n(A[0][1],x1) and n(A[2][0],0) and n(A[2][1],H): continue                        # 裏の壁
+        if m.startswith("カーテン"): continue
+        if A[1][1]-A[1][0]<.05 and A[0][1]-A[0][0]>.2 and y0-.05<A[1][0]<y0+.001:
+            h=next((o for o in O if o[2]=="B" and A[0][0]>o[3]-.07 and A[0][1]<o[4]+.07 and A[2][0]>o[5]-.07 and A[2][1]<o[6]+.07),None)
+            if h and h[7]=="door": leaf.setdefault(h[:2],[]).append((m,q)); continue
+            if h: (gl.append((m,q)) if m=="すりガラス" else keep.append((m,q)) if m!="サッシ" or A[0][1]-A[0][0]<.9 else 0); continue
+        if m=="窓" and A[1][1]>y1-.25: gl.append((m,q)); continue
+        keep.append((m,q))
+    P.F=[]; HB=[(o[0],o[2],*o[3:]) for o in O if o[2]=="B"]; holed(P,wl,"B",y0,x0,x1,0,H,HB); reveal(P,HB,x0,x1,y0,y1,wl); U=[]
+    for f in range(fl):
+        for i in range(nb):
+            u=x0+s*i; T=.18; W,D=s-.16,y1-y0-T-.12; ox,oy,oz=kit.Put.p(P,u+.08,y0+.12,.2+3.05*f); c,q=P.c,P.s
+            op=[dict(f=0,side="F" if o[2]=="B" else "B",u0=round(o[3]-u-.08,3),u1=round(o[4]-u-.08,3),z0=round(o[5]-.2-3.05*f,3),z1=round(o[6]-.2-3.05*f,3),kind=o[7]) for o in O if o[:2]==(f,i)]
+            U.append(dict(id=f"部屋_{round(X)}_{round(Y)}_{f+1}0{i+1}",kind="部屋",no=f"{f+1}0{i+1}",W=round(W,3),D=round(D,3),floors=[.10],ceil=[2.4],open=op,matrix=[[c,-q,0,ox],[q,c,0,oy],[0,0,1,oz],[0,0,0,1]],year=l.get("y"),s=l["s"],floor=f,hinge=dict(door_u=[.32,1.17])))
+    J=dict(id=f"アパート_{round(X)}_{round(Y)}",kind="アパート",s=l["s"],部屋=U,階段=got.get("st",0),floors=[.2+3.05*f for f in range(fl)],corridor=[y0-1.2,y0],x=[x0,x1],y=[y0,y1],here=[[P.c,-P.s,0,cx],[P.s,P.c,0,cy],[0,0,1,l["z"]],[0,0,0,1]])
+    h=pack(P,l,J,P.F+keep,[],gl); h["扉"]=[pack(P,l,None,[],leaf.get((u["floor"],int(u["no"][1:])-1),[]),[])["扉"] for u in U]; return h
 def shell(l):
     """敷地1つ。入れる形にできなければ None"""
     import tenpo

@@ -116,10 +116,10 @@ def top(P,x0,x1,y0,y1,H,floors,r):
         for a,b in(((x0,y1),(x1,y1)),((x0,y0),(x0,y1)),((x1,y0),(x1,y1))):
             for z in(.35,.75): bar(P,"柵",(*a,H+.93+z),(*b,H+.93+z),.018,4)
             n=max(2,round(math.dist(a,b)/1.8)); [bar(P,"柵",(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,H+.9),(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,H+1.7),.018,4) for i in range(n+1)]
-def ashi(P,x0,x1,y0,y1,wl,nb,floors,r):
+def ashi(P,x0,x1,y0,y1,wl,nb,floors,r,st=0):
     """アパートの、歩く人の目の高さ。横の壁の腰のタイルと階の帯、集合ポスト、壁の建物の名、水道のふた、入口の案内板"""
     import shisetsu
-    s=(x1-x0)/nb; t=r.choice(("タイル_茶","タイル_灰","壁_灰","基礎")); band=r.random()<.6; sg=r.choice((-1,1))
+    s=(x1-x0)/nb; t=r.choice(("タイル_茶","タイル_灰","壁_灰","基礎")); band=r.random()<.6; sg=-st or r.choice((-1,1))
     for x,o in((x0,-1),(x1,1)):
         if t!=wl: P.box(t,*sorted((x,x+.022*o)),y0,y1,0,1.02,bottom=True); P.box("側溝",*sorted((x,x+.035*o)),y0,y1,1.02,1.05,bottom=True)
         if band: [P.box("壁_灰",*sorted((x,x+.03*o)),y0,y1,.2+FH*f-.09,.2+FH*f+.03,bottom=True) for f in range(1,floors+1)]
@@ -130,3 +130,14 @@ def ashi(P,x0,x1,y0,y1,wl,nb,floors,r):
     for i in range(k):                                                                  # 集合ポスト
         a=u+w*(i%c); b=1.62-.17*(i//c); P.box(m,a+.008,a+w-.008,y1+.03,y1+.26,b-.162,b-.008,bottom=True); P.front("鉄",a+.04,a+w-.04,b-.05,b-.03,y1+.262); P.front("看板_白",a+.05,a+.13,b-.125,b-.085,y1+.262); (P.poly("看板_白",[(a+.06,y1+.262,b-.045),(a+w-.07,y1+.262,b-.045),(a+w-.06,y1+.33,b-.02),(a+.07,y1+.33,b-.02)][::-1]) if r.random()<.25 else 0)
     [P.box("鉄_灰",x0+s*i+s*.5-.2,x0+s*i+s*.5+.2,y1+.75,y1+.98,-.02,.022) for i in range(nb)]; P.box("側溝",x0,x1,y1,y1+.55,-.05,.05)             # 量水器のふた、犬走り
+def kaidan(P,x0,x1,y0,y1,d,s,r):
+    """アパートの横の外階段（鉄の段、15段、けあげ20cm）。表から上がり、裏の2階の廊下に着く。s は建物のどちら側か"""
+    X=x1 if s>0 else x0; a,b=sorted((X+s*.12,X+s*1.02)); H=.2+FH; n=15; t=.245; k=H/n; ya=y0+n*t+.02; m=r.choice(("鉄","壁_薄緑","看板_青","鼻_茶","鉄_灰")); D=1.2; g="鉄_灰"
+    for i in range(n-1): y=ya-t*(i+1); z=k*(i+1); P.box(g,a+.03,b-.03,y,y+t+.02,z-.035,z,bottom=True); P.box(m,a+.03,b-.03,y+t-.01,y+t+.022,z-.035,z+.003,bottom=True)
+    for x in(a,b): q=[(x,ya,-.02),(x,ya,.16),(x,ya-t*n,H+.02),(x,ya-t*n,H-.22)]; [P.poly(m,[(u+e,v,z) for u,v,z in q][::o]) for e in(-.015,.015) for o in(1,-1)]; P.poly(m,[(x-.015,ya,.16),(x+.015,ya,.16),(x+.015,ya-t*n,H+.02),(x-.015,ya-t*n,H+.02)]); P.poly(m,[(x-.015,ya,.16),(x+.015,ya,.16),(x+.015,ya-t*n,H+.02),(x-.015,ya-t*n,H+.02)][::-1])
+    P.box("壁_灰",*sorted((X,X+s*1.05)),y0-D,y0+.02,H-.14,H,bottom=True); o=X+s*1.0                                   # 上の踊り場
+    for x in(a,b):                                                                  # 手すり
+        [bar(P,m,(x,ya,z),(x,ya-t*n,H+z),.018,6) for z in(.55,.95)]; [bar(P,m,(x,ya-t*i,k*i),(x,ya-t*i,k*i+.95),.014,4) for i in range(0,n+1,3)]
+    for p,q in(((o,y0+.02),(o,y0-D+.04)),((o,y0-D+.04),(X,y0-D+.04))): [bar(P,m,(*p,H+z),(*q,H+z),.018,6) for z in(.35,.7,1.08)]; [bar(P,m,(p[0]+(q[0]-p[0])*i/6,p[1]+(q[1]-p[1])*i/6,H),(p[0]+(q[0]-p[0])*i/6,p[1]+(q[1]-p[1])*i/6,H+1.08),.012,4) for i in range(7)]
+    e=x0 if s>0 else x1; [bar(P,m,(e,y0,H+z),(e,y0-D+.04,H+z),.018,6) for z in(.35,.7,1.08)]                              # 廊下の反対のはし
+    [bar(P,m,(o,y,0),(o,y,H-.14),.045,8) for y in(y0-D+.1,y0)]; P.box("側溝",*sorted((X+s*.02,X+s*1.2)),ya-.35,ya+.6,-.05,.03); P.box("灯具",*sorted((X,X+s*.1)),y0+.3,y0+.42,H+2.0,H+2.16,bottom=True)
