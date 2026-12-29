@@ -36,7 +36,7 @@ def rail(m,z0,z1):
     s.mul(M(hand,lean,.6),(.62,.55,.48)); s.rough(M(hand,lean),.34)                                               # もたれる所は、手ずれで黒く光る
     near=g.m("MAXIMUM",M(g.ramp(low,.17,.0),s.add(M(some,.65),.35)),M(g.ramp(g.m("ABSOLUTE",top),.075,.0),some))   # 水のたまる付け根
     q=s.sub(s.add(s.add(M(s.mid,.62),M(s.fine,.38)),M(near,.34)),.07); halo=g.ramp(q,.56,.66); chip=g.ramp(q,.625,.650); core=g.ramp(q,.655,.690)
-    s.mul(M(halo,.6),(.95,.66,.44)); s.mix(M(chip,.75),(.25,.20,.165)); s.mix(M(core,.92),(.155,.060,.026)); s.mix(M(core,g.ramp(s.fine,.50,.64),.7),(.27,.115,.045)); s.rough(core,.92)
+    s.mul(M(halo,.6),(.92,.70,.52)); s.mix(M(chip,.75),(.25,.20,.165)); s.mix(M(core,.92),(.130,.054,.026)); s.mix(M(core,g.ramp(s.fine,.50,.64),.7),(.195,.085,.038)); s.rough(core,.92)
     run=g.noise(g.vec(M(s.x,60),M(s.y,60),M(s.z,1.7)),1,3,.1); s.mix(M(s.wall,g.ramp(run,.52,.66),g.ramp(top,.55,.03),g.ramp(top,-.01,.01),some,.55),(.22,.095,.045))   # 上の付け根からたれるさび水
     return s.end()
 def unit(m,lo,hi,body):
