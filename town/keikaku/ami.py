@@ -22,6 +22,7 @@ def snap_ends(L):
         for k in(0,-1):
             e=Point(p[k][:2])
             if max(abs(e.x),abs(e.y))>S.HALF+40: continue
+            if k==0 and "止" in r[4]: continue
             c=[(LineString(q[:,:2]).distance(e),j) for j,(_,q) in enumerate(L) if j!=i]; d,j=min(c)
             if d>34: continue
             q=L[j][1]; l=LineString(q[:,:2]); s=l.project(e); D=np.r_[0,np.cumsum(np.hypot(*np.diff(q[:,:2],axis=0).T))]; m=int(np.argmin(abs(D-s)))
@@ -95,7 +96,7 @@ class Ami:
         if any(Polygon(q).area>150 for q in P.interiors): return [s.divide(q,depth+1) for q in s.open(P)]
         if P.interiors: P=Polygon(P.exterior)
         c=P.representative_point(); M=machi(c.x,c.y); K=S.KATA[M[5]]; W,Lm,wl,ws,grid,jit,_,dead=K; r=rnd("割る",round(c.x),round(c.y)); st=[(k,q) for k,q in s.sites if q.intersection(P).area>.45*q.area]
-        keep=unary_union([q.buffer(-3) for _,q in st]) if st else None
+        big=any(q.area>420 for _,q in st); keep=unary_union([q.buffer(-3 if q.area>420 else 1) for _,q in st]) if st else None
         o=shapely.oriented_envelope(P); X=np.array(o.exterior.coords)[:4]; e0,e1=X[1]-X[0],X[2]-X[1]; l0,l1=np.hypot(*e0),np.hypot(*e1)
         if grid is None:
             ax=math.atan2(*(e0 if l0>=l1 else e1)[::-1]); Lu,Lv=max(l0,l1),min(l0,l1)
@@ -103,11 +104,11 @@ class Ami:
             if g>.07 and M[5] in("丘の町","台","崖下","梨畑の町","小開発") : ax=math.atan2(gx,-gy); q=np.array(P.exterior.coords); u=q@[math.cos(ax),math.sin(ax)]; v=q@[-math.sin(ax),math.cos(ax)]; Lu,Lv=np.ptp(u),np.ptp(v)
         else: ax=math.radians(grid); q=np.array(P.exterior.coords); Lu,Lv=np.ptp(q@[math.cos(ax),math.sin(ax)]),np.ptp(q@[-math.sin(ax),math.cos(ax)])
         fv,fu=Lv/W,Lu/Lm; best=None; fb=None
-        if P.area>W*Lm*.55 or min(fv,fu)>.5 or st:
+        if P.area>W*Lm*.55 or min(fv,fu)>.5 or big:
             tries=[]
             if fv>1.42: tries.append(("長",fv))
             if fu>1.38: tries.append(("短",fu))
-            if st and not tries and P.area>1.5*sum(q.area for _,q in st): tries=[("長",1.9),("短",1.9)]
+            if big and not tries and P.area>1.5*sum(q.area for _,q in st): tries=[("長",1.9),("短",1.9)]
             tries.sort(key=lambda t:-t[1])
             if M[5]=="耕地" and 1.7<fv<2.4 and fu>.7 and r.random()<.3: tries=[("縦",fu*3)]      # ところどころ、向きを変えて割った区画
             for kind,f in tries:
@@ -117,7 +118,7 @@ class Ami:
                 else:
                     mm=(cc.min()+cc.max())/2-base; j=n//2; q0=mm if n%2==0 else mm+(r.choice((-1,1)))*ext/n/2; pos=[q0+r.uniform(-.09,.09)*ext/n*(i>0)+[0,.12,-.12,.24,-.24,.33,-.33][i]*ext/n for i in range(7)]
                 if keep is not None:
-                    q=np.vstack([np.array(k.exterior.coords) for _,k in st])@[-math.sin(A),math.cos(A)]-base; pos=[q.max()+5,q.min()-5]+list(pos)
+                    q=np.vstack([np.array(k.exterior.coords) for _,k in st])@[-math.sin(A),math.cos(A)]-base; pos=([q.max()+5,q.min()-5] if big else [])+list(pos)
                 for i,p in enumerate(pos):
                     l=s.cuts(P,A,p,r,jit if i%2==0 else jit*.5); g=[k for k in segs(l.intersection(P)) if k.length>14]
                     for k in sorted(g,key=lambda k:-k.length)[:3]:                 # 1本ずつ試す。くびれた形でも割れる
@@ -142,7 +143,7 @@ class Ami:
         if fb and P.area>2.6*W*Lm and depth<26:                            # 急で道にできない。形だけ割って、平らな所を先へ進める
             s.virtual.append(np.array(fb[1].coords)); [s.divide(q,depth+1) for q in fb[2]]; return
         # 行き止まりの道
-        if not st and dead and r.random()<dead and P.area>1500 and Lv>30 and len(P.exterior.coords)<40:
+        if not big and dead and r.random()<dead and P.area>1500 and Lv>30 and len(P.exterior.coords)<40:
             A=ax+math.pi/2; l=s.cuts(P,A,r.uniform(-.1,.1)*Lu,r,1); g=segs(l.intersection(P))
             if len(g)==1 and g[0].length>30:
                 k=np.array(g[0].coords); a,b=(0,1) if r.random()<.5 else (1,0); on=s.near(Point(k[a])) 

@@ -48,7 +48,18 @@ class Machi:
             if not c: continue
             j=min(c,key=lambda j:(L[j].distance(m)>.05,-src[j][2])); E.append(Edge(g.coords,*src[j][1:]))
         for r,p in A.kouka: E.append(Edge(p,r[0],r[1],r[2],"高"))
-        s.E=E; s.merge(); s.short(); s.merge(); return s
+        s.E=E; s.merge(); s.short(); s.merge(); s.mageru(); return s
+    def mageru(s):
+        """道をゆるく曲げる。交差点も同じだけ動くので、つながりは変わらない。広い道、線路、階段の道、アパートの前は動かさない"""
+        A=s.A; still=unary_union([LineString(e.p) for e in s.E if e.w>=7 or e.kind in("段","高")]); r_=A.rail; W=unary_union([A.river,A.brook,A.kpoly]); f=np.zeros(C.EE.shape); amp=np.zeros(C.EE.shape); ln=np.zeros(C.EE.shape)
+        for i,m in enumerate(S.MACHI[::-1]): k=(C.EE>=m[1])&(C.EE<m[2])&(C.NN>=m[3])&(C.NN<m[4]); a,l=S.MAGARI.get(m[5],(0,30)); amp[k]=a; ln[k]=l
+        amp=gaussian_filter(amp,5); ramp=lambda g,a,b: C.ss((C.dist(g)-a)/b); ka=next(q for q in S.SITES if q[0]=="梨くんのアパート"); amp*=ramp(still,3,30)*ramp(r_,10,26)*ramp(W,4,20)*C.ss((np.hypot(C.EE-ka[2],C.NN-ka[3])-24)/34)
+        def u(seed): return sum(np.exp(-((ln-l)/7)**2)*C.noise(seed+i,l) for i,l in enumerate((21,30,48)))/np.maximum(sum(np.exp(-((ln-l)/7)**2) for l in(21,30,48)),1e-6)
+        dx,dy=np.clip(u(71),-2,2)*amp,np.clip(u(81),-2,2)*amp
+        for e in s.E:
+            if e.kind=="高": continue
+            p=dense(e.p) if e.w<7 and e.kind!="段" else e.p; e.p=np.c_[p[:,0]+C.at(dx,p[:,0],p[:,1]),p[:,1]+C.at(dy,p[:,0],p[:,1])]
+        A.virtual=[(lambda q:np.c_[q[:,0]+C.at(dx,q[:,0],q[:,1]),q[:,1]+C.at(dy,q[:,0],q[:,1])])(np.asarray(v,float)[:,:2]) for v in A.virtual]
     def nodes(s):
         N={}
         for e in s.E: e.a,e.b=key(e.p[0]),key(e.p[-1]); N.setdefault(e.a,[]).append((e,0)); N.setdefault(e.b,[]).append((e,1))
