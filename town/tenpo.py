@@ -45,7 +45,7 @@ def make(l,L=3):
     P.box("側溝",du-.1,du+dw+.1,y1-.02,y1+.32,0,Z0-.01); a_,b_=x0+.12,x1-.12; P.box(bg,a_,b_,y1,y1+.16,2.42,3.04,bottom=True); [P.box(fr if fr=="木" else "サッシ",a_-.02,b_+.02,y1,y1+.18,z,z+.03,bottom=True) for z in(2.40,3.03)]
     if L>2:
         t=min(.44,(b_-a_-.5-(len(sub)*.26+.4 if sub else 0))/(len(word)*.98)); W=omote.width(word,t); W+=.35+omote.width(sub,.26) if sub else 0; c=(a_+b_)/2+W/2; omote.text(P,ink,word,c,2.73+t/2,t,y1+.164,bold=.13); omote.text(P,ink,sub,c-omote.width(word,t)-.35,2.73+.10,.26,y1+.164) if sub else 0
-        for u in(a_+(b_-a_)*.2,a_+(b_-a_)*.8): bar(P,"鉄",(u,y1+.16,3.08),(u,y1+.55,3.22),.012,4); P.box("灯具",u-.09,u+.09,y1+.48,y1+.62,3.12,3.2,bottom=True)                # 看板を照らす灯り
+        for u in(a_+(b_-a_)*.2,a_+(b_-a_)*.8): bar(P,"鉄",(u,y1+.16,3.08),(u,y1+.55,3.22),.012,4); P.box("灯具",u-.36,u+.36,y1+.48,y1+.60,3.14,3.2,bottom=True); P.poly("店の灯",[(u-.34,y1+.49,3.136),(u+.34,y1+.49,3.136),(u+.34,y1+.59,3.136),(u-.34,y1+.59,3.136)][::-1])                # 看板を照らす灯り
     if tent:
         ey,ez=y1+.78,2.06; N=max(6,round((b_-a_)/.32))
         for i in range(N):

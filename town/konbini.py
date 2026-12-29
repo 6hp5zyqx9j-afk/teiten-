@@ -83,8 +83,9 @@ def naka(P,x0,x1,y0,y1,z,r,da,db,F):
         y+=2.1; j+=1
     ya,yb=y0+2,y1-1.4; P.box("壁_クリーム",x1-2.6,x1-1.9,ya,yb,F,F+.93,"壁_白"); P.box("看板_緑",x1-2.612,x1-2.6,ya,yb,F+.62,F+.74,bottom=True)       # レジの台。お客は x の小さい側
     q=[ya+(yb-ya)*t for t in((.32,.72) if yb-ya>3 else (.5,))]; [S("レジ",regi,x1-2.2,v,math.pi/2,.93) for v in q]; S("揚げ物",ageru,x1-2.3,ya+(yb-ya)*(.52 if len(q)>1 else .85),math.pi/2,.93); [S("たばこの棚",tabako,x1-.02,v,math.pi/2) for v in([ya+1.05,ya+3.1] if yb-ya>4 else [(ya+yb)/2])]
-    x=x0+.75
-    while x+.66<da-(db-da)/2+.3: share.put(P,"雑誌の台",tenpo.rack,x,y1-.42,F,math.pi); x+=1.28
-    S("かご",kago,da-.32,y1-.75,math.pi/2) if da-.6>x-.62 else 0; u=db+.75
+    x=da-(db-da)/2-.4; j=0
+    while x-.66>x0+.1:                                                       # 入口の側から、雑誌の台が4つ、その先はアイスの箱
+        (share.put(P,"雑誌の台",tenpo.rack,x,y1-.42,F,math.pi) if j<4 else share.put(P,"アイスの箱",tenpo.ice,x,y1-.45,F,math.pi)); x-=1.28; j+=1
+    S("かご",kago,da-.32,y1-.75,math.pi/2) ; u=db+.75
     for nme,f in(("現金の機械",genkin),("複写機",fukusha)):
         if u+.35<x1-1.2: S(nme,f,u,y1-.45,math.pi); u+=.85
