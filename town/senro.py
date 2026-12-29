@@ -207,7 +207,7 @@ def platform(M,q,L):
         P.poly("屋根_灰",[(x0-1.2,c-.15,z1+2.4),(x0-1.2,d+.15,z1+2.4),(x0-9.6,d+.15,h+2.55),(x0-9.6,c-.15,h+2.55)]); P.poly("屋根_灰",[(x0-1.2,c-.15,z1+2.38),(x0-1.2,d+.15,z1+2.38),(x0-9.6,d+.15,h+2.53),(x0-9.6,c-.15,h+2.53)][::-1])
     s=SOUTH(); T="TOWN_駅舎"                                                                                                                 # 駅舎。dotsくんの形
     Q=On(M,q,s*(b+2.1)); turn=0 if s>0 else math.pi
-    if parts.has(T): parts.on(Q,T,0,0,turn=turn)
+    if parts.has(T): parts.on(Q,T,0,0,turn=turn); E=Flip(Q,s); E.box("側溝",-1.035,1.035,-2.12,-1.975,1.03,1.1015,bottom=True)              # 駅舎の7段とホームのすき間（10cm）をふさぐ敷板
     else: E=Flip(Q,s); E.box("基礎",-5.4,5.4,-2,2,0,.4); E.box("壁_白",-5.3,5.3,-2,2,.4,3.2); kit.hip(E,"屋根_茶",-5.3,5.3,-2,2,3.2,1.3,.6); E.front("玄関戸",-1.2,1.2,.1,2.4,2.02)
     y0,y1=sorted((s*b,s*(b+11))); P.box("歩道",-28,28,*sorted((s*(b+.05),s*(b+11.4))),-.1,.035); [michi.drum(P,"側溝",x,s*(b+10.6),.09,.09,0,.8,8) for x in range(-26,27,3) if abs(x)>3]; [michi.bike(P,x+.6*i,s*(b+1.4),1.57,R("駅の自転車",i,x)) for x in(-24,10) for i in range(16)] if L>=3 else 0                                                                         # 駅舎の前の敷石
     if L>=2: kaidan(Flip(On(M,q),s),b)
