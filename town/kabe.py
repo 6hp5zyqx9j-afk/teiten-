@@ -28,5 +28,5 @@ def hari(t,b,name,g,up,mul):
 def nuri(t,b,g,mul):
     """塗り壁。吹き付けの粒と、窓の角などから走る細いひび"""
     from hosou import Net
-    M=Net(t); d=M.cell(.42,"DISTANCE_TO_EDGE",M.bend(1.3,.9)).outputs[0]; c=M.m("MULTIPLY",M.ramp(d,.0004,.0016,1,0),M.ramp(M.noise(.33,3).outputs[0],.52,.60)); mul(M.ramp(c,0,1,1,.62))
+    M=Net(t); d=M.cell(.42,"DISTANCE_TO_EDGE",M.bend(3.1,.16)).outputs[0]; c=M.m("MULTIPLY",M.ramp(d,.0003,.0012,1,0),M.ramp(M.noise(.33,3).outputs[0],.56,.66)); mul(M.ramp(c,0,1,1,.68))
     h=M.noise(170,3,.7).outputs[0]; q=t.nodes.new("ShaderNodeBump"); q.inputs["Strength"].default_value=.55; q.inputs["Distance"].default_value=.003; t.links.new(h,q.inputs["Height"]); t.links.new(q.outputs[0],b.inputs["Normal"])

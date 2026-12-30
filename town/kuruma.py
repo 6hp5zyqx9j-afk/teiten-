@@ -141,7 +141,7 @@ def fuda(P,n,x,y,a,r):
             u=(-.105,-.045,.035,.095)[i]; h,w,b=.078,.042,.010; z=-.062
             for e in SEG[k]: W(t,*dict(a=(u,u+w,z+h-b,z+h),b=(u+w-b,u+w,z+h/2,z+h),c=(u+w-b,u+w,z,z+h/2),d=(u,u+w,z,z+b),e=(u,u+b,z,z+h/2),f=(u,u+b,z+h/2,z+h),g=(u,u+w,z+h/2-b/2,z+h/2+b/2))[e],.002)
         W(t,.008,.024,-.028,-.018,.002)
-def put(P,n,c,x,y,a,r): share.put(P,f"車{n}{c}",lambda Q:make(Q,n,c),x,y,0,a,maru=36); fuda(P,n,x,y,a,r)
+def put(P,n,c,x,y,a,r): N=f"車{n}{c}"; share.MARU[N]=36; share.put(P,N,lambda Q:make(Q,n,c),x,y,0,a); fuda(P,n,x,y,a,r)
 KURA=(("軽",16),("軽ハイト",24),("小型",20),("ミニバン",16),("セダン",9),("SUV",10),("箱バン",5)); IRO={"車_白":("車_白","車_白","車_真珠"),"車_銀":("車_銀","車_銀","車_灰"),"車_黒":("車_黒","車_黒","車_紺"),"車_青":("車_青","車_水色","車_紺","車_緑"),"車_赤":("車_赤","車_えんじ","車_ベージュ")}
 def erabu(r,m):
     n=r.choices([k for k,_ in KURA],[w for _,w in KURA])[0]; c=r.choice(IRO[m]); return n,("車_白" if n=="箱バン" and r.random()<.7 else c)

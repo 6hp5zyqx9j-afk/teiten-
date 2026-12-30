@@ -50,7 +50,7 @@ def unit(P,a,b,y,d,r):
         P.front(r.choice(("シャッター","シャッター","シャッター_緑")),a,b,.06,z1-.18,y-.07); P.box("壁_灰",a,b,y-.09,y+.02,z1-.2,z1+.02,bottom=True); n=max(1,round((b-a)/2.6)); [P.box("サッシ",a+(b-a)*i/n-.03,a+(b-a)*i/n+.03,y-.09,y-.03,.02,z1-.2) for i in range(1,n)]
         if r.random()<.5: u=r.uniform(a+.4,b-.7); P.front("看板_白",u,u+.3,1.3,1.72,y-.062)
         return r.choice(YOKO)
-    Y=y-d; wl=r.choice(("壁_白","壁_クリーム","壁_クリーム","壁_薄緑")); P.poly("店の床",[(a,Y,z0),(b,Y,z0),(b,y,z0),(a,y,z0)]); P.poly("壁_白",[(a,y,z1),(b,y,z1),(b,Y,z1),(a,Y,z1)]); P.front(wl,a,b,z0,z1,Y); P.side(wl,Y,y,z0,z1,a); P.side(wl,Y,y,z0,z1,b,-1)
+    Y=y-d; wl=r.choice(("内_白","内_クリーム","内_クリーム","内_薄緑")); P.poly("店の床",[(a,Y,z0),(b,Y,z0),(b,y,z0),(a,y,z0)]); P.poly("内_白",[(a,y,z1),(b,y,z1),(b,Y,z1),(a,Y,z1)]); P.front(wl,a,b,z0,z1,Y); P.side(wl,Y,y,z0,z1,a); P.side(wl,Y,y,z0,z1,b,-1)
     for i in range(max(1,int((b-a)/1.9))): u=a+.7+i*1.9; (P.poly("店の灯",[(u,y-.5,z1-.03),(u+.16,y-.5,z1-.03),(u+.16,Y+.4,z1-.03),(u,Y+.4,z1-.03)]) if u+.3<b else 0)
     if k<.76:                                                                             # 棚に品物
         for z in(.55,1.05,1.55,2.0):
