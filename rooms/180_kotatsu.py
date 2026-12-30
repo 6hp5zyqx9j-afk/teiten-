@@ -92,4 +92,8 @@ def improve():
     for h in C.all_objects:
         if h.type!="CURVE" or h.name.split(".")[0]!="布団の玉縁": continue
         d=h.data.copy(); d.name=NAME+"｜玉縁"; d.splines.clear(); s=d.splines.new("POLY"); s.points.add(len(line)-1); J=np.array(h.matrix_world.inverted()); L=line@J[:3,:3].T+J[:3,3]; s.points.foreach_set("co",np.c_[L,np.ones(len(L))].astype(np.float32).ravel()); s.use_cyclic_u=True; d.bevel_depth=min(d.bevel_depth or .004,.0045); h.data=d; t+=1
-    lo,hi=P.min(0),P.max(0); return f"掛け布団 1（柄 {ok}）、玉縁 {t}、範囲 {np.round(lo,3).tolist()}〜{np.round(hi,3).tolist()}"
+    n=0                                                                                                                      # 前の布団のすき間から赤い光を漏らしていた灯。すそが畳に着いたので、布団の中へ入れる
+    for h in bpy.data.objects:
+        if h.type=="LIGHT" and h.name.split(".")[0]=="裾の透過":
+            w=h.matrix_world.copy(); w.translation.x=c[0]+(w.translation.x-c[0])*.55; w.translation.y=c[1]+(w.translation.y-c[1])*.55; h.matrix_world=w; n+=1
+    lo,hi=P.min(0),P.max(0); return f"掛け布団 1（柄 {ok}）、玉縁 {t}、中へ入れた灯 {n}、範囲 {np.round(lo,3).tolist()}〜{np.round(hi,3).tolist()}"
