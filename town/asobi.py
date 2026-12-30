@@ -1,5 +1,5 @@
 """遊ぶ所と、駅前の大きな店の外の形。映画館「ナシノ座」（昭和29年。いまは週末だけ）と、駅前のビルの1階のゲームセンター（昭和54年から）。
-   中は、硝子ごしに見える手前だけ。客席や、動くゲーム機は後の段階。信用金庫とパチンコ店も、ここ（作る場所と年のわけは keikaku/sekkei.py の ASOBI）"""
+   中は、硝子ごしに見える手前だけ。映画館の客席は eiga_naka.py。動くゲーム機は後の段階。信用金庫とパチンコ店も、ここ（作る場所と年のわけは keikaku/sekkei.py の ASOBI）"""
 import math,random
 import kit,omote,michi,share
 from michi import bar,drum
@@ -58,12 +58,15 @@ def eigakan(P,l,w,d,r,L):
     for u,v in((x0-.12,a),(b,x1+.12)): P.box(wl,u,v,b0,f,1.0,Z); P.box(T,u,v,b0-.01,f+.02,0,1.0)
     for x,o in((a,1),(b,-1)): P.side(wl,k,f,1.0,Z,x,o); P.side(T,k,f,0,1.0,x+.02*o,o)
     P.box("側溝",a,b,k-.02,f+.55,0,.12); P.box("歩道",a+.6,b-.6,f+.55,f+.9,0,.06); P.poly("内_白",[(a,k,Z-.01),(b,k,Z-.01),(b,f,Z-.01),(a,f,Z-.01)][::-1])
-    P.poly("店の床",[(a,back,.13),(b,back,.13),(b,k,.13),(a,k,.13)]); P.front("内_クリーム",a,b,.13,Z,back); P.side("内_クリーム",back,k,.13,Z,a,1); P.side("内_クリーム",back,k,.13,Z,b,-1); P.poly("内_白",[(a,back,2.9),(b,back,2.9),(b,k,2.9),(a,k,2.9)][::-1])
-    P.poly("灯",[(c-.6,back+1.2,2.885),(c+.6,back+1.2,2.885),(c+.6,back+1.5,2.885),(c-.6,back+1.5,2.885)][::-1]); P.box("木",a+.1,a+1.6,back+.5,back+1.05,.13,1.12); P.front("硝子",a+.2,a+1.5,.35,.95,back+1.06); P.box("看板_赤",b-1.7,b-.25,back+.1,back+.55,.13,.55); P.box("看板_赤",b-1.7,b-.25,back+.02,back+.12,.55,1.0)
-    for u in(c-.75,c+.75): P.box("鼻_茶",u-.62,u+.62,back,back+.04,.13,2.3); [P.front("鉄",u+s*.31-.27,u+s*.31+.27,.2,2.22,back+.05) for s in(-1,1)]; P.box("看板灯_緑",u-.2,u+.2,back,back+.08,2.42,2.6,bottom=True)      # 客席への重い扉
+    P.poly("店の床",[(a,back,.13),(b,back,.13),(b,k,.13),(a,k,.13)]); DH=sorted((c+q*.75+o*.62) for q in(-1,1) for o in(-1,1)); [P.front("内_クリーム",u,v,.13,2.3,back) for u,v in((a,DH[0]),(DH[1],DH[2]),(DH[3],b))]; P.front("内_クリーム",a,b,2.3,Z,back); P.side("内_クリーム",back,k,.13,Z,a,1); P.side("内_クリーム",back,k,.13,Z,b,-1); P.poly("内_白",[(a,back,2.9),(b,back,2.9),(b,k,2.9),(a,k,2.9)][::-1])
+    P.poly("店の灯",[(c-.6,back+1.2,2.885),(c+.6,back+1.2,2.885),(c+.6,back+1.5,2.885),(c-.6,back+1.5,2.885)][::-1]); P.box("木",a+.1,a+1.6,back+.5,back+1.05,.13,1.12); P.front("硝子",a+.2,a+1.5,.35,.95,back+1.06); P.box("看板_赤",b-1.7,b-.25,back+.1,back+.55,.13,.55); P.box("看板_赤",b-1.7,b-.25,back+.02,back+.12,.55,1.0)
+    import eiga_naka; eiga_naka.tobira(P,back,c,Z); eiga_naka.naka(P,x0,x1,y0,back,c,L)      # 客席
     poster(P,b-.95,1.35,back,random.Random(11)); N=4; g=(b-a)/N
     for i in range(N):                                                       # 硝子の扉4枚
-        u,v=a+g*i,a+g*(i+1); [P.box("木",*s,k-.05,k+.02,.12,2.5,bottom=True) for s in((u,u+.09),(v-.09,v))]; P.box("木",u,v,k-.05,k+.02,.12,.42); P.box("木",u,v,k-.05,k+.02,2.18,2.28,bottom=True); P.front("硝子",u+.09,v-.09,.42,2.18,k-.015); P.front("硝子",u+.09,v-.09,2.28,2.5,k-.015); s=v-.17 if i%2==0 else u+.17; P.box("車_銀",s-.02,s+.02,k+.02,k+.06,.95,1.45)
+        u,v=a+g*i,a+g*(i+1)
+        if i==1:                                                             # 掃除と支度の日。1枚だけ、中へあけてある
+            [P.box("木",u,v,k-.05,k+.02,*q,bottom=True) for q in((2.18,2.28),)]; P.front("硝子",u+.09,v-.09,2.28,2.5,k-.015); [P.box("木",u,u+.07,*q,.14,2.18,bottom=True) for q in((k-.14,k-.05),(k-g,k-g+.09))]; [P.box("木",u,u+.07,k-g,k-.05,*q,bottom=True) for q in((.14,.42),(2.09,2.18))]; [P.side("硝子",k-g+.09,k-.14,.42,2.09,u+.035,o) for o in(1,)]; P.box("車_銀",u+.07,u+.11,k-g+.14,k-g+.18,.95,1.45); continue
+        [P.box("木",*s,k-.05,k+.02,.12,2.5,bottom=True) for s in((u,u+.09),(v-.09,v))]; P.box("木",u,v,k-.05,k+.02,.12,.42); P.box("木",u,v,k-.05,k+.02,2.18,2.28,bottom=True); P.front("硝子",u+.09,v-.09,.42,2.18,k-.015); P.front("硝子",u+.09,v-.09,2.28,2.5,k-.015); s=v-.17 if i%2==0 else u+.17; P.box("車_銀",s-.02,s+.02,k+.02,k+.06,.95,1.45)
     P.box(wl,a,b,k-.05,k+.02,2.5,Z,bottom=True)
     t=b+1.25; P.box("鉄",t-.62,t+.62,f+.015,f+.03,1.02,1.95,bottom=True); P.front("カーテン_白",t-.55,t+.55,1.1,1.88,f+.032); P.front("硝子",t-.55,t+.55,1.1,1.88,f+.05); waku(P,"木",t-.55,t+.55,1.1,1.88,f+.02,.06,.06); P.box("側溝",t-.72,t+.72,f,f+.28,1.0,1.06,bottom=True)      # 切符の窓。週末までは幕が下りている
     P.box("看板_白",t-.6,t+.6,f+.02,f+.05,2.1,2.8,bottom=True); [P.front("鉄",t+.5-r.uniform(.5,.95),t+.5,2.72-.15*i,2.77-.15*i,f+.054) for i in range(4)]

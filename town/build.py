@@ -20,6 +20,7 @@ def mat(n):
     if n=="灯": b.inputs["Emission Color"].default_value=(1,.98,.93,1); b.inputs["Emission Strength"].default_value=.22      # 自販機の明かり
     if n=="硝子":      # 正面は中が見え、斜めからは空が映る。裏から見ても同じ（板1枚なので）
         o=next(x for x in t.nodes if x.type=="OUTPUT_MATERIAL"); a=t.nodes.new("ShaderNodeBsdfTransparent"); a.inputs[0].default_value=(.86,.89,.88,1); q=t.nodes.new("ShaderNodeBsdfGlossy"); q.inputs["Roughness"].default_value=.03; f=t.nodes.new("ShaderNodeFresnel"); f.inputs[0].default_value=1.45; g=t.nodes.new("ShaderNodeNewGeometry"); u=t.nodes.new("ShaderNodeMapRange"); u.inputs[3].default_value=1.45; u.inputs[4].default_value=1/1.45; t.links.new(g.outputs["Backfacing"],u.inputs[0]); t.links.new(u.outputs[0],f.inputs[0]); x=t.nodes.new("ShaderNodeMixShader"); t.links.new(f.outputs[0],x.inputs[0]); t.links.new(a.outputs[0],x.inputs[1]); t.links.new(q.outputs[0],x.inputs[2]); t.links.new(x.outputs[0],o.inputs[0]); return m
+    if n=="スクリーン": b.inputs["Emission Color"].default_value=(1,.97,.90,1); b.inputs["Emission Strength"].default_value=.2      # 映画館。うすく照らされた幕
     if n.startswith("看板灯_"): b.inputs["Emission Color"].default_value=(*c,1); b.inputs["Emission Strength"].default_value=.55      # 中に灯りの入った、夜通しの看板
     if n.startswith("店の灯"): b.inputs["Emission Color"].default_value=(1,.95,.84,1); b.inputs["Emission Strength"].default_value=5
     if n=="幹": ki.bark(t,b,n,c); return m
