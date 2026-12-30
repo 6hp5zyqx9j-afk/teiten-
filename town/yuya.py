@@ -17,7 +17,7 @@ def wall(P,ax,at,a,b,z0,z1,holes,A,B,t=.06,waku="木"):
         for p,q in(((u,s-.004),(v,s-.004)),((v,s),(v,e)),((v,e),(u,e)),((u,e),(u,s))): f=[g(p[0],-t,p[1]),g(q[0],-t,q[1]),g(q[0],t,q[1]),g(p[0],t,p[1])]; P.poly(waku,f if ax=="y" else f[::-1])      # 穴の内がわを向く面だけ（裏表を重ねると黒くなる）
 def sash(P,ax,at,a,b,z0,z1,m="すりガラス",n=2,fr="木"):
     """はめ殺しか、閉じた窓"""
-    B=lambda u,v,s,e,k=.03: P.box(fr,*((u,v,at-k,at+k) if ax=="y" else (at-k,at+k,u,v)),s,e,bottom=True); [B(a,b,s,s+.05) for s in(z0,z1-.05)]; [B(u-.025,u+.025,z0,z1) for u in[a+.025+(b-a-.05)*i/n for i in range(n+1)]]
+    B=lambda u,v,s,e,k=.03: P.box(fr,*((u,v,at-k,at+k) if ax=="y" else (at-k,at+k,u,v)),s,e,bottom=True); U=[a+.025+(b-a-.05)*i/n for i in range(n+1)]; [B(u-.025,u+.025,z0,z1) for u in U]; [B(u+.025,v-.025,s,s+.05) for u,v in zip(U,U[1:]) for s in(z0,z1-.05)]
     for g in((1,) if m=="硝子" else (1,-1)): (P.front if ax=="y" else P.side)(m,a,b,z0,z1,at+.004*g,g)
 def cloth(P,x0,x1,y,z,h,m,ch,ink,r,n=3,ax="y"):
     """のれん。ax="y" は表向き"""
