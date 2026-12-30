@@ -1,6 +1,6 @@
 """敷地の足もと。塀や家の壁ぎわ、敷地のふち、塀の外の細い帯に、草、苔のような低い草、リュウノヒゲ、小石を置く。
    人の通る所（門から玄関、車）と、打ったコンクリートのまん中には生えない。手入れの良い家と、しない家がある"""
-import math,random,kit,kusa,niwaki,doboku
+import math,random,kit,kusa,niwaki,doboku,share,roji
 G=.12                                                                         # 場所を調べる升目の大きさ
 def fusagi(M,n0,z,x0,y0,nx,ny):
     """建てた面から、ふさがっている升を作る。高さ6cm〜50cmに何かある所"""
@@ -26,7 +26,7 @@ def oku(M,P,l,m,n0):
     B=fusagi(M,n0,z,x0,y0,nx,ny); ok=lambda x,y: 0<=(i:=int((x-x0)/G))<nx and 0<=(j:=int((y-y0)/G))<ny and not B[j*nx+i]
     def tikai(x,y,R):                                                         # R 以内に、壁か塀があるか
         i,j,k=int((x-x0)/G),int((y-y0)/G),int(R/G)+1; return any(1 in B[max(0,(j+b)*nx+max(0,i-k)):max(0,(j+b)*nx+min(nx,i+k+1))] for b in range(-k,k+1) if 0<=j+b<ny)
-    T=1.5 if l.get("st")=="空き家" else r.choice((.25,.5,.8,1.,1.2))*(.6 if l.get("y",1990)>2005 else 1.); ne={"土":1.,"地面":.8,"砕石":.7,"土間":.45,"道_古い":.4}.get(m,.6); ryu=r.random()<.28; gx=getattr(P,"gx",None); d2=l["r"][4]/2
+    T=1.5 if l.get("st")=="空き家" else r.choice((.2,.3,.5)) if l["use"] in("店","ビル","商店","診療所") else r.choice((.25,.5,.8,1.,1.2))*(.6 if l.get("y",1990)>2005 else 1.); ne={"土":1.,"地面":.8,"砕石":.7,"土間":.45,"道_古い":.4}.get(m,.6); ryu=r.random()<.28; gx=getattr(P,"gx",None); d2=l["r"][4]/2
     F=(getattr(P,"saka",None) or {}); ana=[(u-.15,v+.15,w-.15) for u,v,w in F.get("ana",())]; car=F.get("car"); ana+=[(car["x"][0]-.1,car["x"][1]+.1,car["y"]-car["dep"])] if car else []
     def michi(x,y):                                                           # 門から玄関と、車の所
         a,b=(x-P.x)*P.c+(y-P.y)*P.s,(y-P.y)*P.c-(x-P.x)*P.s
@@ -51,6 +51,8 @@ def oku(M,P,l,m,n0):
             while t<e:
                 x,y=a[0]+ux*t-uy*.46*o,a[1]+uy*t+ux*.46*o; t+=ma*r.uniform(.8,1.2)
                 if not ok(x,y) or tikai(x,y,.30) or michi(x,y) or not doboku.inside(Q,x,y): continue
+                if m in("土間","道_古い"):                                     # 打った面には植えられないので、鉢とプランター
+                    k=f"路地のプランター{r.randrange(6)}" if ki_<.5 else f"路地の鉢{r.randrange(6)}"; share.put(W,k,roji.MONO[k][0],x,y,0,math.atan2(uy,ux)+r.gauss(0,.05)); t+=.15 if ki_<.5 else .45; continue
                 if ki_<.55: niwaki.put(W,"サツキ",x,y,r,size*r.uniform(.8,1.15))
                 elif ki_<.72: kusa.put(W,"低い木",x,y,r,0,size*r.uniform(.5,.8))
                 else: [kusa.put(W,"敷き草" if r.random()<.5 else "茎の草",x+r.gauss(0,.12),y+r.gauss(0,.12),r,0,r.uniform(.5,.8)) for _ in range(3)]
