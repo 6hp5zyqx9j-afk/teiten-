@@ -74,7 +74,7 @@ def house(l):
     for h in H:
         if h[8]=="玄関": P.box("段石",h[2]-.06,h[3]+.06,R1[3]-TH,R1[3]+.055,.0,h[4]-.002)                # 敷居の下と、外の段までのすき間をふさぐ石
         R=[*D["R"][h[0]]]; reveal(P,[h],*R)
-    J=record(P,l,"家",*R1,[YUKA+2.85*f for f in range(D["n"])],[h[:7] for h in H]); [o.update(name=h[8],room=h[9]) for o,h in zip(J["open"],H)]; J["間取り"]=naka(D); return pack(P,l,J,keep+P.F,leaf,glass)
+    J=record(P,l,"家",*R1,[YUKA+2.85*f for f in range(D["n"])],[h[:7] for h in H]); [o.update(name=h[8],room=h[9]) for o,h in zip(J["open"],H)]; J["間取り"]=naka(D); D["hh"]>.5 and J["hinge"].update(how="引き違い",leaves=(lambda t,c:[[t[0],c],[c,t[1]]])([round(R1[1]-TH-D["gx"]-D["hh"],3),round(R1[1]-TH-D["gx"]+D["hh"],3)],round(R1[1]-TH-D["gx"],3))[::-1]); return pack(P,l,J,keep+P.F,leaf,glass)
 YUKA=.45
 def naka(D):
     """中を作るための数。敷地の座標（m、J["here"] で街へ）。z は敷地の地面から"""

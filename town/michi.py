@@ -121,6 +121,20 @@ def surface(M,way,m="道"):
             if m=="道": M.uv.setdefault(m,{})[len(M.f[m])-1]=[(o1,k),(o1,k),(o0,k),(o0,k)]      # わだちの場所
     for o in(w,-w): band(M,"側溝",way,0,way.L,o,0,-.35,0)
     for d,t in((0,-1),(way.L,1)): a=way.ang(d); c_,s_=math.cos(a)*t*.08,math.sin(a)*t*.08; (x,y),(u,v)=way.at(d,w),way.at(d,-w); h=way.h(d)-.008; Q=[(x-c_,y-s_,h),(x+c_,y+s_,h),(u+c_,v+s_,h),(u-c_,v-s_,h)]; M.quad("道",Q if t<0 else Q[::-1])      # 交差点との1cmほどの合わせ目から、下の空が見えないように
+def futa(M,way,q,o,r):
+    """道のまん中の丸い鉄のふた。まわりを切って詰めたモルタル、枠、すき間、すべり止めの模様。まれに、黄色の枠の消火栓"""
+    k=16; f=lambda a,b,h:(*way.at(q+a,o+b),way.top(q+a,o+b)+h); ring=lambda m,r0,r1,h:[M.quad(m,[f(r1*math.cos(t),r1*math.sin(t),h),f(r1*math.cos(u),r1*math.sin(u),h),f(r0*math.cos(u),r0*math.sin(u),h),f(r0*math.cos(t),r0*math.sin(t),h)]) for t,u in((6.28319*i/k,6.28319*(i+1)/k) for i in range(k))]
+    kind=r.random(); ring("道_継ぎ" if kind<.6 else "側溝",.335,.415,.0068); ring("鉄",.302,.338,.0092); ring("電線",.29,.303,.0074); M.quad("鉄ぶた",[f(.292*math.cos(6.28319*i/k),.292*math.sin(6.28319*i/k),.0084) for i in range(k)])
+    a=r.uniform(0,3.14); c_,s_=math.cos(a),math.sin(a); g=lambda u,v:f(u*c_-v*s_,u*s_+v*c_,.0112)
+    if kind<.45:                                                                          # 升目のでっぱり
+        for i in range(-4,5):
+            for j in range(-4,5):
+                u,v=i*.058,j*.058
+                if math.hypot(abs(u)+.02,abs(v)+.02)<.275: M.quad("鉄",[g(u-.019,v-.019),g(u+.019,v-.019),g(u+.019,v+.019),g(u-.019,v+.019)])
+    else:                                                                                 # 輪と放射の模様
+        for r0,n in((.055,6),(.125,12),(.195,18),(.258,24)):
+            for i in range(n): t=6.28319*(i+.5*(n%4==0))/n; e=1.9/n; M.quad("鉄",[g(x*math.cos(w),x*math.sin(w)) for x,w in((r0-.02,t-e*.55),(r0+.02,t-e*.55),(r0+.02,t+e*.55),(r0-.02,t+e*.55))][::1])
+    if kind>.93: [M.quad("黄",[f(a0,b0,.0098),f(a1,b0,.0098),f(a1,b1,.0098),f(a0,b1,.0098)]) for a0,a1,b0,b1 in((-.62,.62,.46,.54),(-.62,.62,-.54,-.46),(-.62,-.54,-.46,.46),(.54,.62,-.46,.46))]
 def road(M,way,L):
     """1本の道。端は交差点の手前まで"""
     if way.kind=="段": return steps(M,way,L)
@@ -144,7 +158,7 @@ def road(M,way,L):
         for i in range(int((b-a)/16+r.random())):                                         # 掘り返した跡
             q=r.uniform(a,b-3); l=min(b-q,r.uniform(1.5,11)); o=r.uniform(-e+.6,e-1.6); band(M,r.choice(("道_継ぎ","道_継ぎ","道_古い")),way,q,q+l,o,o+r.uniform(.6,1.3),.0052+.0003*(i%12))      # 重なっても黒く抜けないように、高さを変える
         for _ in range(int((b-a)/26+r.random())):                                         # マンホール
-            q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); M.quad("鉄ぶた",[(*way.at(q+.31*math.cos(i*.4488),o+.31*math.sin(i*.4488)),way.top(q+.31*math.cos(i*.4488),o+.31*math.sin(i*.4488))+.0135) for i in range(14)])
+            q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); futa(M,way,q,o,r)
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
     if not hi and b-a>1: brink(M,way,a,b)
     if big and b-a>14: walk(M,way,a,b,r,hi)
@@ -302,10 +316,10 @@ def shopfront(P,x0,x1,y,d,r,shop):
         m=r.choice(("看板_赤","看板_緑","看板_青","壁_茶")); P.poly(m,[(x0+.3,y+.05,2.60),(x1-.3,y+.05,2.60),(x1-.3,y+1.05,2.24),(x0+.3,y+1.05,2.24)][::-1]); P.front(m,x0+.3,x1-.3,2.06,2.24,y+1.05)
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
-    g=getattr(P,"gx",x0+1.0); a,b=(g+1.1,x1-.3) if x1-g>=g-x0 else (x0+.3,g-1.0); e=r.uniform(.6,3)                      # 玄関の横の、広い方
+    g=getattr(P,"gx",x0+1.0); hh=getattr(P,"hh",.45); a,b=(g+hh+.65,x1-.3) if x1-g>=g-x0 else (x0+.3,g-hh-.55); e=r.uniform(.6,3)                      # 玄関の横の、広い方
     if r.random()<.6 and b-a>.5: pots(P,a,min(b,a+e),y+.24,r)
     if r.random()<.45 and b-a>1.4: u=(min(b-.7,a+r.uniform(.8,2.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
-    P.box("変圧器",*((x0+.1,x0+.34) if g-x0>1 else (x1-.34,x1-.1)),y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),g+.6,g+.95,y,y+.16,1.15,1.42)
+    P.box("変圧器",*((x0+.1,x0+.34) if g-x0>1 else (x1-.34,x1-.1)),y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),g+hh+.15,g+hh+.5,y,y+.16,1.15,1.42)
 def drop(M,P,x,y,z,ps):
     """いちばん近い電柱から建物へ引く線"""
     b=P.p(x,y,z); near=sorted(ps,key=lambda q:(q[0]-b[0])**2+(q[1]-b[1])**2)[:1]

@@ -12,7 +12,7 @@ YAMA=[(-2.75,-.42,1200),(-4.75,-.12,900),(-6.35,.72,800),(-7.75,1.72,700),(-9.9,
 # 駅: 名（候補）, 梨野駅からの道のりのめやす（km。都の側が +）, 開いた年, なぜそこか
 EKI=[("渡瀬",5.75,1926,"渡し場の村と、南の田の町の口"),("藪下",7.9,1927,"台地のすその村。野菜を都へ出した"),("多々良台",10.6,1931,"撮影所と、あとからの住宅地"),("諏訪前",12.7,1926,"古い街道の社の前"),("西久保",14.7,1926,"昭和の初めに家でうまった、都の外がわ"),("御蔵",16.7,1926,"都の外堀の、蔵の町"),("汐見",None,1927,"終点。本線の大きな駅のとなり"),
  ("湧井",-4.1,1926,"わき水と酒蔵の町"),("岡上",-6.6,1952,"丘の住宅地のために、あとから足した駅"),("遊園地前",-9.2,1928,"丘の遊園地。私鉄が自分で開いた"),("下小山田",-12.6,1926,"谷の田の村"),("車返",-16.2,1926,"坂がきつく、昔は荷車が引き返した所"),("織部",-20.0,1926,"糸をつむいだ村"),("青瀬",-25.6,1926,"川が山から出る口の、材木と織物の市"),("雲切山口",None,1926,"終点。お参りの人の町")]
-KOUBAI,EKI_KOUBAI=.025,.005; YAMA_KOUBAI=.033; TATE=3000.       # 坂の限り（1000分の25、駅は5、山のすそは33）、坂の変わり目の丸み（半径m）
+KOUBAI,EKI_KOUBAI=.025,.005; YAMA_KOUBAI=.033; TATE=3000.; NARASHI=110.       # 坂の限り（1000分の25、駅は5、山のすそは33）、坂の変わり目の丸み（半径m）
 def machi():
     """梨野の線路を E,N,z で。都の側（南の端）から山の側（西の端）へ"""
     import city; r=city.rail(); return np.array([(-x,-y,z) for (x,y),z in zip(r.q,r.z)])[::-1]
@@ -54,7 +54,7 @@ def michi():
     d=np.diff(M[:,:2],axis=0); h=np.unwrap(np.arctan2(d[:,1],d[:,0])); l=np.hypot(*d.T); c=np.r_[0,np.diff(h)/((l[1:]+l[:-1])/2),0]; c=np.convolve(np.pad(c,5,"edge"),np.ones(11)/11,"valid")
     f=lambda P,z:np.c_[P[:,:3],np.full(len(P),np.nan)]; return np.vstack([f(A[:-1],0),np.c_[M[:,:2],c,M[:,2]],f(B[1:],0)])
 def tate(P):
-    """縦の設計: 地面にいちばん近く、坂の限りと丸みを守り、駅は平ら、川と街道と本線はまたぐ高さ。線形計画で解く。戻り: z, 地面の高さ, 駅の道のり, またぐ物"""
+    """縦の設計: 地面に近く、坂の変わりが少なく、坂の限りと丸みを守り、駅は平ら、川と街道と本線はまたぐ高さ。線形計画で解く。戻り: z, 地面の高さ, 駅の道のり, またぐ物"""
     import takasa as T,chihou as C; from scipy.ndimage import map_coordinates; from scipy.optimize import linprog; from scipy.sparse import lil_matrix; from shapely.geometry import LineString
     d=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; H,_,_=T.load(); g=map_coordinates(H,[(P[:,1]/1000-C.N0)/C.D,(P[:,0]/1000-C.E0)/C.D],order=1); inn=~np.isnan(P[:,3]); g[inn]=P[inn,3]
     line=LineString(P[:,:2]); X=[]
@@ -90,13 +90,15 @@ def tate(P):
     for i in range(1,n-1):
         if I[i-1] and I[i+1]: continue
         a,c=K[i]-K[i-1],K[i+1]-K[i]; q=(a+c)/2/TATE; le({i+1:1/c,i:-1/c-1/a,i-1:1/a},q); le({i+1:-1/c,i:1/c+1/a,i-1:-1/a},q)
-    A=lil_matrix((len(ro),2*n))
+    for i in range(1,n-1):                                                                 # 坂の変わりを減らす（地面の小さなでこぼこには付き合わない）
+        a,c=K[i]-K[i-1],K[i+1]-K[i]; q={i+1:50/c,i:-50/c-50/a,i-1:50/a}; le({**q,2*n+i:-1},0); le({**{k:-v for k,v in q.items()},2*n+i:-1},0)
+    A=lil_matrix((len(ro),3*n))
     for r,c in enumerate(ro):
         for k,v in c.items(): A[r,k]=v
-    lim=[(zi[i],zi[i]) if I[i] else (None,None) for i in range(n)]+[(0,None)]*n; Z=P[inn,3]; D=d[inn]
+    lim=[(zi[i],zi[i]) if I[i] else (None,None) for i in range(n)]+[(0,None)]*2*n; Z=P[inn,3]; D=d[inn]
     for i,j,u in((int(np.where(I)[0][0])-1,0,8),(int(np.where(I)[0][-1])+1,-1,-9)):            # 梨野の端のすぐ外は、中と同じ傾きで出る
         v=Z[j]+(Z[u]-Z[j])/(D[u]-D[j])*(K[i]-D[j]); lim[i]=(v,v)
-    o=linprog(np.r_[np.zeros(n),np.ones(n)],A_ub=A.tocsr(),b_ub=b,bounds=lim,method="highs"); assert o.status==0,o.message
+    o=linprog(np.r_[np.zeros(n),np.ones(n),np.full(n,NARASHI)],A_ub=A.tocsr(),b_ub=b,bounds=lim,method="highs"); assert o.status==0,o.message
     z=P[:,3].copy()
     for u,v in((0,a_),(b_,d[-1])):                                                             # 折れ線を、前後25mの平均でならす（坂の変わり目が、なめらかな弧になる）。両はしの高さは動かない
         t=np.arange(-30,v-u+31); e0,e1=np.interp([u,v],K,o.x[:n]); w=np.where(t<0,2*e0-np.interp(u-t,K,o.x[:n]),np.where(t>v-u,2*e1-np.interp(2*v-(u+t),K,o.x[:n]),np.interp(u+t,K,o.x[:n])))

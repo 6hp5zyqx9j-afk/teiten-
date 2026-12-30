@@ -46,7 +46,8 @@ def ichi(z,a,b,era,gk,n,r,ikidai):
     else: re=a
     if roka:
         q1=3
-        if rem>=3 and a-re>=1: z.add(0,"廊下",0,re,2,3); osi=(re,seki or a)         # 廊下の先は、南の部屋の押し入れ
+        if seki: z.add(0,"廊下",0,seki,2,3); osi=None                          # 台所が北の角にある家は、廊下を台所と居間の口までのばす（和室を通らせない）
+        elif rem>=3 and a-re>=1: z.add(0,"廊下",0,re,2,3); osi=(re,seki or a)         # 廊下の先は、南の部屋の押し入れ
         elif rem>=1.5: z.add(0,"廊下",0,re,2,3); osi=None
         else: z.add(0,"廊下",0,a,2,3); osi=None
     else: osi=None
@@ -56,7 +57,7 @@ def ichi(z,a,b,era,gk,n,r,ikidai):
     q1=b-1 if engawa else b; W=a-s0
     if engawa: z.add(0,"縁側",s0,a,q1,b)
     kit=not seki
-    if W<6: L=[("居間台所" if kit else "居間",s0,a)]
+    if W<6 or (not roka and gk=="S" and seki): L=[("居間台所" if kit else "居間",s0,a)]
     elif W<8.5: k=round((W*.5)*2)/2; L=[("和室" if old else "居間",s0,s0+k),("台所" if old else "食堂",s0+k,a)] if kit else [("和室",s0,s0+k),("居間",s0+k,a)]; L=[("居間台所",s0,a)] if era>=1996 and kit and W<8 else L
     else:
         d=3.; m=round((W-d)/2*2)/2 if W>=9 else 0
@@ -75,7 +76,7 @@ def ichi(z,a,b,era,gk,n,r,ikidai):
     for x in S:
         if x["n"]=="和室" and not(osi and x is t) and x["r"][1]-x["r"][0]>=4: i=0 if x["r"][0]>s0+.1 or r.random()<.5 else 1; u=x["r"][0] if i==0 else x["r"][1]-1; oshi(z,x,(u,u+1,qs,min(q1,qs+2)) if roka else (u,u+1,q1-2,q1))      # 和室の押し入れ
     return qs
-def oshi(z,x,c,n="押し入れ"): x["ana"].append(list(c)); z.add(x["f"],n,*c,of=x["n"])
+def oshi(z,x,c,n="押し入れ"): x["ana"].append(list(c)); z.add(x["f"],n,*c,oya=z.rooms.index(x))
 def ni(z,a,b,a2,b2,era,r):
     """2階。階段は1階と同じ所。南に寝る部屋、北に小さな部屋と便所"""
     s0,s1=z.stair[:2]; roka=b2>=6; q=3 if roka or b2>=5.5 else 2; k=1 if a2<5.5 else 2 if a2<9 or r.random()<.35 else 3; ref=[v for x in z.rooms if x["f"]==0 and x["r"][2]>=2 for v in x["r"][:2]]; C=[0]+wake(a2,k,2.5,ref)+[a2]; S=list(zip(C,C[1:])); N=[]
@@ -107,7 +108,35 @@ def ni(z,a,b,a2,b2,era,r):
             c_=[max(u,hole[0]),min(v,hole[1]),2,3]
         x=z.add(1,("和室" if era<1985 and i==0 else "寝室" if i==0 else "洋室"),u,v,q,b2)
         if c_: x["ana"].append(c_); continue
-        if v-u>=3.5 and b2-q>=3 and not any(y["n"]=="押し入れ" and y["f"]==1 and min(v,y["r"][1])-max(u,y["r"][0])>=1.4 for y in z.rooms): e=u if i else v-1; oshi(z,x,(e,e+1,q,q+2) if k>1 or r.random()<.5 else (e,e+1,b2-2,b2))
+def osame(z,a,b,a2,b2,era):
+    """寝る部屋に、押し入れかクローゼットを付ける。部屋の出入口（廊下に接する1ます）と南の窓をつぶさず、となりの部屋との境か、つきあたりの壁ぎわに"""
+    for y in z.rooms:                                                       # 廊下のあまりの押し入れは、いちばん広く接する南の部屋の物に
+        if y.get("of")=="南":
+            C=[(w-u,-i) for i,x in enumerate(z.rooms) if x["f"]==y["f"] and x["r"][2]>=2 and x["n"] in("寝室","洋室","和室") for _,_,u,w in sakai(kakera(y),kakera(x))]
+            if C: y["oya"]=-max(C)[1]
+    for f in(0,1):
+        Rm=[x for x in z.rooms if x["f"]==f]; A,B=(a,b) if f==0 else (a2,b2)
+        for x in Rm:
+            if x["n"] not in("寝室","洋室","和室") or (f==0 and x["n"]=="和室" and not any(y["n"] in("居間","居間台所") for y in Rm)): continue
+            K=kakera(x); mine=lambda y: y.get("oya")==z.rooms.index(x) if "oya" in y else y.get("of")==x["n"] or (y.get("of")=="南" and x["r"][2]>=2)
+            if any(y["n"] in("押し入れ","物入れ") and mine(y) and any(w-u>=1.4 for _,_,u,w in sakai(kakera(y),K)) for y in Rm): continue
+            area=sum((k[1]-k[0])*(k[3]-k[2]) for k in K); O=[]; deru=[y for y in Rm if y["n"] in ROKA] or [y for y in Rm if y["n"] in("居間","居間台所","食堂","台所")]; fure=lambda K_: max((w-u for y in deru for _,_,u,w in sakai(K_,kakera(y))),default=0); had=fure(K)
+            for w,d in((3,1),(2,1),(1.5,1),(1,1),(2,.5),(1.5,.5)):
+                if area-w*d<(9 if w*d>=3 else 7.4 if w*d>=2 else 5.6 if w*d>=1 else 5): continue
+                for k in K:
+                    for ww,dd,tate in((w,d,0),(d,w,1)):                                          # tate: 戸が p の向きの壁に付く
+                        if k[1]-k[0]<ww-.01 or k[3]-k[2]<dd-.01: continue
+                        for p0 in{k[0],k[1]-ww}:
+                            for q0 in{k[2],k[3]-dd}:
+                                c=[p0,p0+ww,q0,q0+dd]; x["ana"].append(c); K2=kakera(x); x["ana"].pop()
+                                if not K2 or (had>=.95 and fure(K2)<.95): continue
+                                mae=[t for t in sakai([c],K2) if t[0]==(0 if tate else 1)]                  # 戸の前が、部屋に開いているか
+                                if not mae or mae[0][3]-mae[0][2]<max(ww,dd)-.01: continue
+                                m=mae[0]; front=.5
+                                if min(max(q[1] for q in K2)-min(q[0] for q in K2),max(q[3] for q in K2)-min(q[2] for q in K2))<2: continue
+                                cost=-w*d*2+(4 if q0+dd>=B-.01 and not tate else 2.5*(dd if tate else 1) if q0+dd>=B-.01 else 0)+(1 if p0<.01 or p0+ww>A-.01 else 0)-(.6 if any(y is not x and y["n"] in("寝室","洋室","和室","居間") and any(t[3]-t[2]>=1 for t in sakai([c],kakera(y))) for y in Rm) else 0)
+                                O.append((cost,p0,q0,c))
+            if O: c=min(O)[3]; x["ana"].append(c); z.add(f,"押し入れ" if x["n"]=="和室" or era<1985 else "物入れ",*c,oya=z.rooms.index(x))
 def make(am,bm,c,s,era,r,kagami=False):
     """am×bm ます（.5 きざみ）の家。c,s は敷地の向き"""
     S,S2=minami(c,s); W=S
@@ -124,6 +153,7 @@ def make(am,bm,c,s,era,r,kagami=False):
         if a2<a and b2<b and abs((a-a2)-(b-b2))>.01: b2=b-(a-a2) if b-(a-a2)>=5 and a-a2<=2 else b            # 2方の下の屋根は、同じ幅で角を合わせる
         if a2*b2<25: a2,b2=(a,b2) if a>=6 else (a,b)
         ni(z,a,b,a2,b2,era,r)
+    osame(z,a,b,a2,b2,era)
     # ---- (p,q) → 家のます (x 左から, y 奥から)
     X=(lambda p:am-p) if (W=="F" and m) or (W=="B" and not m) else (lambda p:p)
     f={"F":lambda p,q:(X(p),q),"B":lambda p,q:(X(p),bm-q),"R":lambda p,q:(q,bm-p),"L":lambda p,q:(am-q,bm-p)}[W]
@@ -177,7 +207,10 @@ def to(D,r):
         for x,y,e in pair(("玄関","廊下"),ROKA):
             if id(y) not in link[id(x)]: door(x,y,e,"開口",1.8 if x["n"]!="玄関" else 1.65)
         for x,y,e in pair(("縁側",),OMO): door(x,y,e,"障子" if y["n"]=="和室" else "硝子戸",2.6 if e[3]-e[2]>=3.4 else 1.65)
+        for x,y,e in pair(("押し入れ","物入れ"),OMO):
+            if "oya" in x and D["rooms"][x["oya"]] is y and not link[id(x)]: door(x,y,e,"ふすま" if y["n"]=="和室" or old else "折れ戸",2.6 if e[3]-e[2]>=3 else 1.72)
         for x,y,e in pair(("押し入れ",),OMO):
+            if "oya" in x: continue
             if not link[id(x)] and (x.get("of") in(y["n"],"南") or x.get("of") is None): door(x,y,e,"ふすま" if y["n"]=="和室" or old else "折れ戸",1.72)
         for x,y,e in pair(("居間",),("食堂","台所")): door(x,y,e,"引き戸2" if old else "開口",1.65 if old else 1.9)
         for x,y,e in pair(("和室",),("居間","居間台所","和室","食堂")):
@@ -190,7 +223,7 @@ def to(D,r):
             if y["n"]=="便所" and y.get("under"): k="開き戸"
             door(x,y,e,k,w,.5 if r.random()<.5 else (e[3]-e[2])*G-.5)
         for x,y,e in pair(("物入れ",),("台所","食堂","居間台所","洗面","廊下","ホール","居間","洋室","寝室","納戸","風呂","玄関")):
-            if not link[id(x)] and y["n"]!="風呂": door(x,y,e,"折れ戸",1.5)
+            if not link[id(x)] and y["n"]!="風呂" and "oya" not in x: door(x,y,e,"折れ戸",1.5)
         seen=set(); go=[id(x) for x in Rm if x["n"]==("玄関" if f==0 else "廊下")][:1] or [id(x) for x in Rm if x["n"]=="ホール"][:1] or [id(Rm[0])]; go0=go[:]
         def spread():
             seen.update(go0); q=list(seen)
@@ -280,7 +313,7 @@ def mado(D,r,clear):
         for fc in(kita,*"LRB"):
             i,v=F[fc](D["R"][1]); j=0 if fc in "FB" else 2
             if abs(k[i]-v)<.01 and fc!=S: c_=(k[j]+k[j+1])/2*G; out.append(dict(f=1,face=fc,u0=c_-.3,u1=c_+.3,z0=YUKA+2.15 if abs(v-F[fc](R1)[1])<.01 else D["gz"](fc)+.18,z1=YUKA+3.15 if abs(v-F[fc](R1)[1])<.01 else D["gz"](fc)+1.0,k="すり",room="階段")); break
-    out.insert(0,dict(f=0,face="F",u0=D["gx"]*G-.45,u1=D["gx"]*G+.45,z0=YUKA,z1=YUKA+2.05,k="玄関",room="玄関"))
+    out.insert(0,dict(f=0,face="F",u0=D["gx"]*G-D["hh"],u1=D["gx"]*G+D["hh"],z0=YUKA,z1=YUKA+2.05,k="玄関",room="玄関",hiki=D["hh"]>.5))
     return out
 HIKUI=YUKA+TEN+.18; KOUBAI=.36                                                                  # 下の屋根の傾き
 def hiku(x0,y1,am,bm,c,s,era,key,clear,kagami=False):
@@ -289,6 +322,7 @@ def hiku(x0,y1,am,bm,c,s,era,key,clear,kagami=False):
     def gz(fc):
         """下の屋根が、2階の壁に当たる高さ"""
         a,b=R1,D["R"][1]; d=dict(F=a[3]-b[3],B=b[2]-a[2],L=b[0]-a[0],R=a[1]-b[1])[fc]*G; return HIKUI+KOUBAI*d
+    g=next(x["r"] for x in D["rooms"] if x["n"]=="玄関"); h=min(.82,min(D["gx"]-g[0],g[1]-D["gx"])*G-.10); D["hh"]=round(h,3) if h>=.62 and RND("玄関の戸",key).random()<(1 if era<1978 else .75 if era<1986 else .2 if era<1994 else .04) else .45      # 昭和の家の玄関は、2枚の引き戸。hh は戸の幅の半分
     D["gz"]=gz; D["mado"]=mado(D,r,clear); D["doors"]=to(D,r); D["walls"]=kabe(D); q=lambda R:[X0+R[0]*G,X0+R[1]*G,Y0+R[2]*G,Y0+R[3]*G]
     for x in D["rooms"]: x["r"]=q(x["r"]); x["ana"]=[q(a) for a in x["ana"]]; x.get("L") and x.update(L=q(x["L"]))
     if D["stair"]: t=D["stair"]; D["stair"]=dict(r=q(t["r"]),up=(X0+t["up"][0]*G,Y0+t["up"][1]*G),dn=(X0+t["dn"][0]*G,Y0+t["dn"][1]*G))

@@ -1,7 +1,6 @@
-"""門の前に、本当に道があるかを確かめ、無い家の直しの表 setudo.json を作る。soroe.py --new と kakidasu.py のあとに走らせる。使い方: python town/keikaku/setudo.py（約40秒。bpy が要る）"""
+"""門の前に、本当に道があるかを確かめ、無い家の直しの表 setudo.json を作る。soroe.py --new と kakidasu.py のあとに走らせる。使い方: python town/keikaku/setudo.py（約80秒。bpy が要る）"""
 import sys,os,json,time,multiprocessing as mp; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H,"..")); F=os.path.join(H,"setudo.json")
-if __name__=="__main__": json.dump({},open(F,"w"))
-import numpy as np,city,kit,saka
+import numpy as np,city,kit,saka; city.nashi().clear()                       # 前の直しは使わず、はじめから確かめる（書くのは、全部終わってから）
 from shapely.geometry import Polygon,LineString,Point
 from shapely import STRtree
 C=city.chizu(); R=city.roads(); G=[]

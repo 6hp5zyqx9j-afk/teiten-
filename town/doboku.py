@@ -130,14 +130,24 @@ def pad(M,l,L,m="地面"):
             if n<.01: continue
             u,v=E.get((round(a,2),round(b,2)),(None,None)); w=low((a,b),(c,e)); u,v=(min(w,z-.04)-.10,)*2 if u is None or n<1.2 else (min(u,z)-.08,min(v,z)-.08); s_=1 if t>0 else -1; i,j=(e-b)/n*s_,-(c-a)/n*s_; k,h_=.16,(c-a)/n*.1; g_=(e-b)/n*.1
             Q=[(a-h_+i*k,b-g_+j*k,u),(c+h_+i*k,e+g_+j*k,v),(c+h_-i*.05,e+g_-j*.05,v),(a-h_-i*.05,b-g_-j*.05,u)]; M.quad("土",Q if s_>0 else Q[::-1])
+    ENDS=[(round(q[i],1),round(q[i+1],1)) for q in H for i in(0,2)]
+    if L>=2: kado(M,z,H)
     for x0,y0,x1,y1,a,b,k in [(q[0]+(q[2]-q[0])*u,q[1]+(q[3]-q[1])*u,q[0]+(q[2]-q[0])*v,q[1]+(q[3]-q[1])*v,q[4]+(q[5]-q[4])*u,q[4]+(q[5]-q[4])*v,q[6]) for q in H for u,v in(saka.cut(l,q[:2],q[2:4],True) if L>=2 else [(0,1)])]:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
         if L>=2 and d>.5:                                                                 # 擁壁の上のふち
-            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
+            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); [M.quad("側溝",[(*g_,w_),(*h_,w_),(*h_,z+.06),(*g_,z+.06)]) for g_,h_,w_,e_ in((E,B,max(b,z-1.6)-.02,v),(A,F,max(a,z-1.6)-.02,u)) if ENDS.count((round(e_[0],1),round(e_[1],1)))<2]; M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
             if L>=3 and d>1.6 and n>1 and not saka.omote(l,u,v): P=kit.Put(M,x0,y0,math.atan2(dy,dx),z+.06); fence(P,0,n,.03)
         if L>=3 and d>1.1:                                                                # 水抜きの穴と、その下のしみ
             q=.9; n=math.dist(u,v)
             while q<n-.3: t=q/n; g=a+(b-a)*t; P=kit.Put(M,x0+(x1-x0)*t,y0+(y1-y0)*t,math.atan2(y1-y0,x1-x0),g); [(P.poly("電線",[(.04*math.cos(.785*i),-.012,w+.04*math.sin(.785*i)) for i in range(8)]),r.random()<.4 and P.poly("苔",[(-.018,-.008,w*.35),(.012,-.008,w*.3),(.026,-.008,w-.03),(-.026,-.008,w-.03)])) for w in([.45,1.6] if z-g>2.4 else [.45]) if w<z-g-.2]; q+=2.1
+def kado(M,z,H):
+    """擁壁のふちが、外へ折れる角で開くすき間をうめる留め"""
+    for q in H:
+        for p in H:
+            if p is q or math.dist(q[2:4],p[:2])>.02 or min(z-q[5],z-p[4])<.5: continue
+            d,e=((k[2]-k[0],k[3]-k[1]) for k in(q,p)); d,e=((v[0]/math.hypot(*v),v[1]/math.hypot(*v)) for v in(d,e) if math.hypot(*v)>.02) if min(math.hypot(*d),math.hypot(*e))>.02 else ((1,0),(1,0)); o,n=(d[1],-d[0]),(e[1],-e[0]); c=d[0]*e[0]+d[1]*e[1]
+            if n[0]*d[0]+n[1]*d[1]<.02 or c<-.8: continue
+            V=q[2:4]; g=lambda v,k=.05:(V[0]+v[0]*k,V[1]+v[1]*k); A,B,X=g(o),g(n),g((o[0]+n[0],o[1]+n[1]),.05/(1+c)); f=lambda P,h:[(*t,h) for t in P]; M.quad("側溝",f([V,A,X,B],z+.06)); M.quad("側溝",f([V,B,X,A],z-.08)); [M.quad("側溝",[(*u,z-.08),(*w,z-.08),(*w,z+.06),(*u,z+.06)]) for u,w in((A,X),(X,B))]
 def fence(P,a,b,y,h=1.1):
     """落ちないための、低い柵"""
     import michi; n=max(1,round((b-a)/2)); X=[a+(b-a)*i/n for i in range(n+1)]; [P.box("柵",x-.025,x+.025,y-.025,y+.025,-.05,h) for x in X]; [michi.bar(P,"柵",(a,y,z),(b,y,z),.018,4) for z in(h*.35,h*.68,h)]

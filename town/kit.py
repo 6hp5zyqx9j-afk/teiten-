@@ -69,14 +69,14 @@ def house(P,w,d,r,L):
     if not sou: ie.geya(P,rf,lw,R1,R2,madori.HIKUI,madori.KOUBAI,ri,L)                               # 2階より広い1階の、下の屋根
     if L>=2:
         for o in D["mado"]: ie.mado(madori.Men(P,o["face"],D["R"][o["f"]]),o,D["R"][o["f"]],L,ri)
-        P.box("壁_灰",gx-.7,gx+.9,y1,y1+.9,2.65,2.78); b=D["bal"]; F1=lambda fc:[(o["u0"],o["u1"]) for o in D["mado"] if o["f"]==0 and o["face"]==fc]
+        hh=P.hh=D["hh"]; P.box("壁_灰",gx-hh-.25,gx+hh+.45,y1,y1+.9,2.65,2.78); b=D["bal"]; F1=lambda fc:[(o["u0"],o["u1"]) for o in D["mado"] if o["f"]==0 and o["face"]==fc]
         ac=next((u for fc,e0,e1 in(("B",x0,x1),("R",y0,y1),("L",y0,y1)) for u in(e1-1.35,e0+.45,(e0+e1)/2-.4) if dict(B=y0+d/2,R=w/2-x1,L=x0+w/2)[fc]>.55 and all(u+.95<a or u-.1>c for a,c in F1(fc)) for P.shitsu in((fc,),)),None)      # 室外機は、窓も戸も無い所へ
         if ac is not None: ie.soto(madori.Men(P,P.shitsu[0],R1),ac,ac+.8,.12,.45,0,1,2.2,fine)
         if b: B=madori.Men(P,b["face"],R2); u,v,e=b["u0"],b["u1"],b["dep"]; B.box(wl,u,v,0,e,2.95,3.05); B.box(wl,u,v,e-.07,e,3.05,4.1); ie.balcony(B,u,v,0,e,3.05,ri) if fine else 0
         k=r.random() if n>1 else 0
     if L>=3:
         fumi=k_["dep"] if k_ and k_.get("mono") and not k_["hata"] else 0; P.fumi=fumi
-        ie.wall(P,x0,x1,y0,y1,n if sou else 1,ri); P.hr=k_["h"] if k_ and not k_.get("mono") else 0; ie.door(P,gx-.45,gx+.45,y1+.04,ri,d/2-fumi-y1+(.12 if not fumi else -.1))
+        ie.wall(P,x0,x1,y0,y1,n if sou else 1,ri); P.hr=k_["h"] if k_ and not k_.get("mono") else 0; ie.door(P,gx-hh,gx+hh,y1+.04,ri,d/2-fumi-y1+(.12 if not fumi else -.1))
         if getattr(P,"g",None): r=omote.rnd(P,"庭先")                                  # 並びの家も、塀の中の暮らしは家ごとにちがう
         wa=r.choice(("塀_ブロック","塀_ブロック","塀_白","生垣")); h=r.uniform(1.1,1.6); E=getattr(P,"era",1985); qs=omote.rnd(P,"囲い"); u=qs.random(); ake=E>=2000 and u<.62 and not(k_ and k_.get("mono")=="下り" and k_["h"]<-.5)      # 平成の終わりからは、表に塀の無い家が多い
         if E<1972 and u<.42: wa=qs.choice(("板壁","板壁","鉄板_灰","石垣"))                      # 古い家の板塀、トタン塀、大谷石
