@@ -10,7 +10,7 @@ RULES=[{"type":"prop","name":"PROP_土鍋_1","stages":[f"PROP_土鍋_{k}" for k 
        {"type":"prop","name":"PROP_土鍋の本体","season":"冬","cycle":[24,4],"start":"2026-12-30"},       # 起こした鍋は2と3で同じ。1は伏せた鍋、2と3はふただけ
        {"type":"prop","name":"PROP_土鍋のふきん","season":"冬","cycle":[24,6],"start":"2026-12-28"}]
 TRY=[("2027-01-21","c4_empty_day",240,""),("2027-01-23","c4_empty_day",240,""),("2027-01-25","c2_empty_lit",410,"")]
-CX,CY,TOP=.492,-2.435,1.5141; CLOTH=.0052                                   # 置く中心、天板の高さ、たたんだふきんの厚み
+CX,CY,TOP=.492,-2.448,1.5141; CLOTH=.0052                                   # 置く中心、天板の高さ、たたんだふきんの厚み
 RIM=.088; H=.078                                                         # 鍋の口の半径と高さ
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
@@ -99,7 +99,7 @@ def cloth():
                 u,w=(i/n-.5)*W,(j/m-.5)*D; e=min(i,n-i)/n*W; h=min(j,m-j)/m*D; q=min(e,h); lift=.0022*math.sin(19*u+ph[0]+lay)*math.sin(23*w+ph[1])*(1-step(.012,.036,q))
                 x=u*(1-.012*math.sin(26*w+ph[2]+lay))+dx; y=w*(1-.014*math.sin(24*u+ph[3]))+dy; x,y=x-tw*y,y+tw*x
                 z=.0002+.0013*(lay+1)-.0010*(1-step(0,.004,q))+max(0,lift)*(.35+.3*lay)
-                v.append((x,y,z)); k=lerp((.50,.48,.42),(.40,.345,.25),.30+.25*N(u,w,.1*lay,22)); k=tuple(.72*a for a in k)                    # 日なたで白く飛ばない濃さ
+                v.append((x,y,z)); k=lerp((.50,.48,.42),(.40,.345,.25),.30+.25*N(u,w,.1*lay,22)); k=tuple(1.05*a for a in k)                   # 天板の色にまぎれない明るさ
                 k=lerp(k,(.30,.23,.14),.45*(1-step(.012,.026,math.hypot(u-.066,w+.052)+.003*N(u,w,0,120)))); c.append(k)
         org=[((i/n-.5)*W,(j/m-.5)*D,1) for i in range(n+1) for j in range(m+1)]; out.append(("ふきん",v,[(i*(m+1)+j,(i+1)*(m+1)+j,(i+1)*(m+1)+j+1,i*(m+1)+j+1) for i in range(n) for j in range(m)],c,org))
     return out
