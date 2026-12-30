@@ -68,11 +68,14 @@ def wire(M,a,b,sag,t=.011,n=7):
     for p,q in zip(P,P[1:]): bar(W,"電線",p,q,t,3)
 # ---- 電柱。並びは chizu の「電柱」。p は (x,y,標高,道の向き,右左,道の幅)
 def arms(w): return ARMS[1:] if w<4.3 else ARMS
+def taka(p):
+    """線路をまたぐ線の、両わきの電柱に足す高さ"""
+    import kasen; return kasen.takai().get((p[0],p[1]),0)
 def post(M,p): return kit.Put(M,p[0],p[1],p[3],p[2])
 def pole(M,p,no=0):
-    r=R("柱",p[0],p[1]); P=post(M,p); s=1 if p[4]>0 else -1; A=arms(p[5]); h=A[0][0]+.65
+    r=R("柱",p[0],p[1]); P=post(M,p); s=1 if p[4]>0 else -1; A=arms(p[5]); up=taka(p); h=A[0][0]+.65+up
     drum(P,"電柱",0,0,.165,.105,-.4,h,10)
-    for z,a in((8.55,1.0),(7.75,.9))[-len(A)+3:]:
+    for z,a in((8.55+up,1.0),(7.75+up,.9))[-len(A)+3:]:
         P.box("鉄",-.045,.045,-a,a,z-.13,z-.05)
         for y in((-.75,0,.75) if a==1 else (-.75,.75)): drum(P,"碍子",0,y,.045,.03,z-.05,z+.02,6)
     if r.random()<.55: drum(P,"変圧器",.0,s*.42,.27,.27,6.75,7.5,12); P.box("鉄",-.04,.04,min(0,s*.4),max(0,s*.4),6.7,6.76)
@@ -85,7 +88,7 @@ def pole(M,p,no=0):
     if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("街灯",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29,bottom=True); LAMPS.append((*P.p(0,s*-1.25,5.16),0))       # 街灯
     import kusa; k=R("根もと",p[0],p[1]); k.random()<.72 and kusa.put(P,"柱の草",0,0,k,.009,k.uniform(.95,1.1))
     if r.random()<.7: bar(P,"鉄",(-.13,s*.05,0),(-.13,s*.05,6),.025)                          # 引き下げの管
-def ends(p): P=post(None,p); return [P.p(0,y,z) for z,Y in arms(p[5]) for y in Y]
+def ends(p): P=post(None,p); up=taka(p); return [P.p(0,y,z+up) for z,Y in arms(p[5]) for y in Y]
 def poles(M,L):
     """このますの電柱と、次の柱への電線。L は city.items の「電柱」"""
     for p,q,i in L:

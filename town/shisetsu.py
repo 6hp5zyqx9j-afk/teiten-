@@ -30,7 +30,7 @@ def fence(M,l,L,r,kind="網",gate=5.,h=1.3,front=True):
 def gate(P,y,w=5.,m="塀_ブロック",h=1.7):
     for s in(-1,1): P.box(m,s*w/2-.3,s*w/2+.3,y-.45,y+.05,0,h); P.box("側溝",s*w/2-.36,s*w/2+.36,y-.5,y+.1,h,h+.08,bottom=True)
 def gablebox(P,m,rf,x0,x1,y0,y1,h,k,e=.4): P.box(m,x0,x1,y0,y1,0,h); kit.gable(P,rf,m,x0,x1,y0,y1,h,k,e)
-def chimney(P,x,y,h,r0,r1,m="煉瓦",top="煉瓦",n=16):
+def chimney(P,x,y,h,r0,r1,m="煉瓦壁",top="煉瓦壁",n=16):
     k=max(4,round(h/3))
     for i in range(k): f=lambda j:r0+(r1-r0)*j/k; michi.drum(P,m if i<k-2 else top,x,y,f(i),f(i+1),h*i/k,h*(i+1)/k,n,i==k-1)
     for i in range(3,k,3): z=h*i/k; q=r0+(r1-r0)*i/k; michi.drum(P,"鉄",x,y,q+.03,q+.03,z-.05,z+.05,n,False)
@@ -325,12 +325,12 @@ def reien(M,l,L):
 def kanzume(P,l,w,d,r,L):
     """日之梨罐詰。煉瓦の、のこぎり屋根の棟が3つと、高い煙突。台地の梨を詰めてきた工場"""
     ground(P,"道_古い",-w/2+.6,w/2-.6,-d/2+.6,d/2-.4,.006); W=min(w*.27,38); y0=-d/2+6; D=min(d*.62,96)
-    for i in range(3): x=-w/2+6+i*(W+5); saw(P,"煉瓦",x,x+W,y0,y0+D,5.6,r,L,8); windows(P,x,x+W,y0,y0+D,1.6,2.2,3.1,L); [P.box("側溝",x-.1,x+W+.1,y0-.1,y0+D+.1,z,z+.18) for z in(.0,4.9)]; P.front("鉄",x+W/2-2,x+W/2+2,.05,3.6,y0+D+.12)
-    chimney(P,w/2-11,y0+12,36,1.9,1.15); P.box("煉瓦",w/2-20,w/2-5,y0+18,y0+30,0,7.5); kit.gable(P,"屋根_黒","煉瓦",w/2-20,w/2-5,y0+18,y0+30,7.5,3,.4); windows(P,w/2-20,w/2-5,y0+18,y0+30,2,3.5,3.4,L)                                                # 煙突と、かまの建物
+    for i in range(3): x=-w/2+6+i*(W+5); saw(P,"煉瓦壁",x,x+W,y0,y0+D,5.6,r,L,8); windows(P,x,x+W,y0,y0+D,1.6,2.2,3.1,L); [P.box("側溝",x-.1,x+W+.1,y0-.1,y0+D+.1,z,z+.18) for z in(.0,4.9)]; P.front("鉄",x+W/2-2,x+W/2+2,.05,3.6,y0+D+.12)
+    chimney(P,w/2-11,y0+12,36,1.9,1.15); P.box("煉瓦壁",w/2-20,w/2-5,y0+18,y0+30,0,7.5); kit.gable(P,"屋根_黒","煉瓦壁",w/2-20,w/2-5,y0+18,y0+30,7.5,3,.4); windows(P,w/2-20,w/2-5,y0+18,y0+30,2,3.5,3.4,L)                                                # 煙突と、かまの建物
     T=at(P,w/2-13,y0+44); [michi.bar(T,"鉄",(a*2.6,b*2.6,0),(a*1.8,b*1.8,13),.12,6) for a in(-1,1) for b in(-1,1)]; michi.drum(T,"鉄板_灰",0,0,2.7,2.7,13,17.5,18); michi.drum(T,"屋根_灰",0,0,2.9,.1,17.5,19,18)                                         # 水のタンク
     O=at(P,-w*.18,d/2-12); O.box("基礎",-13,13,-5,5,0,.6); O.box("壁_薄緑",-13,13,-5,5,.6,7.4); kit.hip(O,"屋根_茶",-13,13,-5,5,7.4,3,.8); [windows(O,-13,13,-5,5,z,1.7,2.2,L) for z in(1.5,4.9)]; O.box("壁_薄緑",-2.2,2.2,5,7,.6,4); O.front("玄関戸",-1.2,1.2,.6,3,7.03); kit.gable(O,"屋根_茶","壁_薄緑",-2.2,2.2,4.8,7.2,4,1.2,.4)      # 木造の事務所
     for i in range(26): x,y=w*.12+r.uniform(0,w*.3),d/2-20-r.uniform(0,18); [P.box("木",x-.6,x+.6,y-.4,y+.4,.32*k,.32*k+.3) for k in range(r.randint(1,5))]                 # 梨の木箱
-    gate(P,d/2-.5,8,"煉瓦",2.6); fence(P.M,l,L,r,"煉瓦",8.6,2.2); trees(P,L,[(x,d/2-3) for x in range(int(-w/2+4),int(w/2-4),9) if abs(x)>8],r,(7,11),1); cars(P,w*.12,w*.12+20,d/2-14,d/2-7,r,L,.5)
+    gate(P,d/2-.5,8,"煉瓦壁",2.6); fence(P.M,l,L,r,"煉瓦壁",8.6,2.2); trees(P,L,[(x,d/2-3) for x in range(int(-w/2+4),int(w/2-4),9) if abs(x)>8],r,(7,11),1); cars(P,w*.12,w*.12+20,d/2-14,d/2-7,r,L,.5)
 def depato(P,l,w,d,r,L):
     """閉まったデパート。屋上に、動かない観覧車だけが残る"""
     fl=8; W,D=min(w-2,46),min(d-2,36); h=.3+3.9*fl; P.box("タイル_灰",-W/2,W/2,-D/2,D/2,3.6,h,"屋上",bottom=True); n=int(W/4.2); depato_naka.naka(P,W,D,L,n)
