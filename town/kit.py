@@ -41,14 +41,15 @@ def glass(P,x0,x1,z0,z1,y,out,L,ri,box=True,lim=(0,0)):
 def tane(l): return R(l.get("g") or l["s"])                              # 家の形の乱数。同じ会社が同じ年に建てた並びの家（g）は、同じ形になる
 def age(P,wl,rf):
     """建った年ごとの、壁と屋根。古い家は板と土の壁に瓦、新しい家は白や灰の壁"""
-    y=getattr(P,"era",1985); q=omote.rnd(P,"時代")
+    y=getattr(P,"era",1985); q=omote.rnd(P,"時代"); wl=kabe.erabu(y,omote.rnd(P,"外壁")) or wl; hari=wl in kabe.C
     if y<1965: return q.choice(("板壁","板壁","壁_クリーム","壁_茶")),q.choice(("屋根_灰","屋根_灰","屋根_黒"))
-    if y>=2003: return q.choice(("壁_白","壁_白","壁_灰","壁_ベージュ","壁_茶")),q.choice(("屋根_黒","屋根_黒","屋根_灰","屋根_茶"))
+    if y>=2003: k=q.choice(("壁_白","壁_白","壁_灰","壁_ベージュ","壁_茶")); return wl if hari else k,q.choice(("屋根_黒","屋根_黒","屋根_灰","屋根_茶"))
     return wl,rf
 def split(P,wl):
     """1階だけ壁を張り分ける家。古い家は下が板で上が塗り壁、中ごろはタイル、新しい家は濃い色。違う材質を返す"""
     y=getattr(P,"era",1985); q=omote.rnd(P,"張り分け")
     if q.random()>.40: return wl
+    if wl in kabe.C: return kabe.shita(y,q,wl)                             # 張り物どうしの張り分け
     return "板壁" if y<1972 and wl!="板壁" else q.choice([m for m in(("タイル_茶","壁_茶","タイル_灰") if y<2003 else ("壁_茶","タイル_灰","壁_灰")) if m!=wl])
 def plan(f,w,d,r):
     """家の場所。f は saka.foot（gap 横にあける車庫のはば、mae 表にあける段の長さ）"""
@@ -159,4 +160,4 @@ def car(P,x,y,r):
 def lot(M,l,L,ps=()):
     """1つの敷地。使い道ごとの建て方は shisetsu.py"""
     shisetsu.lot(M,l,L,ps)
-import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma      # michi も kit を使うので、最後に読む
+import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma,kabe      # michi も kit を使うので、最後に読む
