@@ -194,6 +194,7 @@ def setup(j,day=None):
         b=next((n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"),None)
         if b: E=b.inputs["Emission Strength"]; m["e0"]=m.get("e0",E.default_value); E.default_value=m["e0"]*(.06 if L=="day" else .45)
     events.apply(day.get("iso"),j.get("minute"),L); bpy.context.view_layer.update()
+    S.render.image_settings.color_depth="16" if j["cam"]=="CAM03" and L in("lit","glow") else "8"   # 夜のベランダは、grade.py が暗い所を増感する
     cam=D.objects[j["cam"]]; S.camera=cam; IR.hide_render=L!="dark"; IR.location=cam.matrix_world@Vector((0,0,-.03))
     S["calendar_month"]=month; S.update_tag()
     if "隣の人" in show and "隣の人" in D.objects: o=D.objects["隣の人"]; o.location=j["apple"][:3]; o.rotation_euler=(0,0,j["apple"][3])

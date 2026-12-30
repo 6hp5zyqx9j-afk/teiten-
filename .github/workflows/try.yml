@@ -29,6 +29,7 @@ jobs:
           PY
           set -o pipefail; python render/shoot.py raw plan.json model 0/1 | grep -E "done |無い名前|足した|仕上げ|Error"; cat raw/report.json
           python -c "import cv2,glob; [print('明るさ',f[4:-4],[round(float(v)) for v in cv2.imread(f).reshape(-1,3).mean(0)[::-1]]) for f in sorted(glob.glob('raw/*/*.png'))]"
+          for d in raw/*/; do python render/grade.py "$d" "cam/$(basename "$d")"; done; mv cam raw/cam          # 監視カメラ風に仕上げた、ウィジェットに出る姿
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: try, path: raw, retention-days: 1 }
@@ -47,5 +48,6 @@ jobs:
           for i in 1 2 3 4 5; do
             rm -rf ./t; git clone -q --depth 1 -b goods-try "$URL" t; mkdir -p "t/try/$NAME"
             python -c "import glob,sys; from PIL import Image; [Image.open(f).convert('RGB').save('t/try/%s/%s.jpg'%(sys.argv[1],f.split('/')[-1][:-4]),quality=88) for f in glob.glob('raw/*/*.png')]" "$NAME"
+            mkdir -p "t/try/$NAME/cam"; cp raw/cam/*/w/*.jpg "t/try/$NAME/cam/"
             git -C t add -A; git -C t commit -qm "try $NAME" || exit 0; git -C t push -q "$URL" goods-try && exit 0; sleep 5
           done; exit 1
