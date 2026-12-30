@@ -78,10 +78,12 @@ def shops(P,x0,x1,y0,y1,wl,H,nb,r):
     P.front(wl,x0,x1,0,.06,y1,1)
     while i<nb:
         n=min(nb-i,r.choice((1,2,2,3)) if nb>2 else nb); a,b=x0+s*i,x0+s*(i+n); [P.box(wl,q,q+.1,y1-.14,y1,0,2.56) for q in(a,b-.1)]; q=random.Random(r.random()); board(P,a,b,y1,q,unit(P,a,b,y1,d,q)); i+=n
-def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True,skip=0):
+def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True,skip=0,D=None):
     """横の壁。縦にそろった小窓、雨どい、室外機と管、換気口、メーター"""
     for x,o in((x0,-1),(x1,1)):
         if o==skip: continue                                                     # 外階段のある側
+        if D: y0,y1=D["R"][0][2:]; floors=D["n"] if abs(D["R"][0][0 if o<0 else 1]-D["R"][-1][0 if o<0 else 1])<.01 else 1; W=[(m["u0"]-.14,m["u1"]+.14,m["z0"]-.14,m["z1"]+.14) for m in D["mado"] if m["face"]==("L" if o<0 else "R")]; y0,y1=D["R"][-1 if floors>1 else 0][2:]      # 間取りから出た窓をよける
+        aki=lambda a,b,z,t: not D or not any(a<q[1] and b>q[0] and z<q[3] and t>q[2] for q in W)
         H=z0+fh*floors; X=lambda k: x+k*o; bx=lambda m,k0,k1,a,b,z,t: P.box(m,min(X(k0),X(k1)),max(X(k0),X(k1)),a,b,z,t,bottom=True)
         for y in((y0+.25,y1-.2) if big else (y0+.12,)): bar(P,"雨どい",(X(.07),y,.05),(X(.07),y,H),.045,5); bx("雨どい",0,.13,y-.06,y+.06,1,1.03)
         if big: bx("側溝",0,.025,y0,y1,0,.32); [bx("壁_灰",0,.012,y0+.02,y1-.02,z0+fh*f-.03,z0+fh*f) for f in range(1,min(floors,6))]      # 足もとの立ち上がりと、階ごとの継ぎ目
@@ -95,11 +97,13 @@ def sides(P,x0,x1,y0,y1,floors,z0,fh,r,big=True,skip=0):
                 if w<.6 and f<2 and r.random()<.5: [bar(P,"サッシ",(X(.09),y+w*q/4,z-.04),(X(.09),y+w*q/4,z+h+.04),.010,3) for q in range(5)]
         for f in range(floors):
             z=z0+fh*f
-            for _ in range(r.randint(0,2) if big and f<4 else 1-big): q=r.uniform(y0+.6,y1-.6); bx("サッシ",0,.10,q-.09,q+.09,z+2.25,z+2.43)            # 換気口
+            for _ in range(r.randint(0,2) if big and f<4 else 1-big): q=r.uniform(y0+.6,y1-.6); aki(q-.09,q+.09,z+2.25,z+2.43) and bx("サッシ",0,.10,q-.09,q+.09,z+2.25,z+2.43)            # 換気口
             if r.random()<(.4 if big and f<5 else .25 if f<5 else .08):                                                   # 壁に掛けた室外機と、下りる管
-                q=r.uniform(y0+.7,y1-1.7); t=z+.35 if f else .08; bx("室外機",.08,.38,q,q+.8,t,t+.56); [bx("鉄",0,.4,q+e,q+e+.03,t-.04,t) for e in(.1,.67)]
+                q=r.uniform(y0+.7,y1-1.7); t=z+.35 if f else .08
+                if not aki(q-.05,q+1.0,t,z+2.4): continue
+                bx("室外機",.08,.38,q,q+.8,t,t+.56); [bx("鉄",0,.4,q+e,q+e+.03,t-.04,t) for e in(.1,.67)]
                 P.side("鉄",q+.08,q+.52,t+.06,t+.50,X(.385),o); bar(P,"室外機",(X(.05),q+.9,t+.3),(X(.05),q+.9,min(H-.3,z+2.35)),.035,4); bar(P,"室外機",(X(.05),q+.9,t+.3),(X(.2),q+.8,t+.2),.02,4)
-        q=r.uniform(y1-2.4,y1-1.0); bx("変圧器",0,.14,q,q+.26,1.35,1.75); bar(P,"変圧器",(X(.04),q+.13,1.75),(X(.04),q+.13,min(H,5.5)),.016,4); bx("変圧器",0,.2,q+.45,q+.7,.45,.72)
+        q=r.uniform(y1-2.4,y1-1.0); q=next((v for v in(q,y1-.9,y0+.3,(y0+y1)/2) if aki(v-.05,v+.75,.4,3.)),y1-.8); bx("変圧器",0,.14,q,q+.26,1.35,1.75); bar(P,"変圧器",(X(.04),q+.13,1.75),(X(.04),q+.13,min(H,5.5)),.016,4); bx("変圧器",0,.2,q+.45,q+.7,.45,.72)
 def curtain(P,x0,x1,z0,z1,y,out):
     """窓の内がわに見えるカーテンや障子。半分だけ閉まっていることが多い"""
     r=random.Random(f"{P.x:.1f}/{P.y:.1f}/{x0:.2f}/{z0:.2f}/{out}"); k=r.random()

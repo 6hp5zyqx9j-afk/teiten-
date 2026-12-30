@@ -61,25 +61,44 @@ def record(P,l,kind,x0,x1,y0,y1,floors,H,shop=None,ceil=2.45):
     for f,sd,u,v,z,t,k in H:
         u0,u1=(x1-TH-v,x1-TH-u) if sd in "FB" else (y1-TH-v,y1-TH-u); O.append(dict(f=f,side={"F":"F","B":"B","L":"R","R":"L"}[sd],u0=round(u0,3),u1=round(u1,3),z0=round(z,3),z1=round(t,3),kind=k))
     c,s=P.c,P.s; ox,oy,oz=kit.Put.p(P,x1-TH,y1-TH,0); X,Y=l["r"][:2]; d=next(o for o in O if o["kind"]=="door" and o["f"]==0)
-    J=dict(id=f"{kind}_{round(X)}_{round(Y)}",kind=kind,W=round(wi,3),D=round(di,3),floors=[round(f,3) for f in floors],ceil=ceil if isinstance(ceil,list) else [ceil]*len(floors),open=O,matrix=[[-c,s,0,ox],[-s,-c,0,oy],[0,0,1,oz],[0,0,0,1]],year=l.get("y"),state=l.get("st"),s=l["s"],lot=dict(z=l["z"],p=l["p"],r=l["r"]),hinge=dict(door_u=[d["u0"],d["u1"]]))
+    J=dict(id=f"{kind}_{round(X)}_{round(Y)}",kind=kind,W=round(wi,3),D=round(di,3),floors=[round(f,3) for f in floors],ceil=ceil if isinstance(ceil,list) else [ceil]*len(floors),open=O,matrix=[[-c,s,0,ox],[-s,-c,0,oy],[0,0,1,oz],[0,0,0,1]],year=l.get("y"),state=l.get("st"),s=l["s"],here=[[P.c,-P.s,0,X],[P.s,P.c,0,Y],[0,0,1,l["z"]],[0,0,0,1]],lot=dict(z=l["z"],p=l["p"],r=l["r"]),hinge=dict(door_u=[d["u0"],d["u1"]]))
     if shop: J["shop"]=shop
     return J
+PL=dict(F=3,B=2,L=0,R=1)
 def house(l):
-    """ふつうの家"""
-    X,Y,a,w,d=l["r"]; P=Rec(None,X,Y,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.open=1; P.l=l; P.g=l.get("g"); P.saka=saka.foot(l); kit.house(P,min(w,17),d,kit.tane(l),3)
-    W=[q for m,q in P.F if m=="基礎"][:4]; x0,x1=min(p[0] for q in W for p in q)+.03,max(p[0] for q in W for p in q)-.03; y0,y1=min(p[1] for q in W for p in q)+.03,max(p[1] for q in W for p in q)-.03
-    near=lambda v,u:abs(v-u)<1e-6; wall_=lambda A:near(A[1][0],A[1][1]) and near(A[1][0],y1) and near(A[0][0],x0) and near(A[0][1],x1) and A[2][1]-A[2][0]>2
-    BD=list(dict.fromkeys((m,round(A[2][0],4),round(A[2][1],4)) for m,q in P.F if m.startswith(("壁_","板壁","タイル_")) for A in([span(q,i) for i in range(3)],) if wall_(A))); top=max(b[2] for b in BD)      # 壁の材質と高さ。1階と2階で張り分けた家は2つ
-    n=round((top-.45)/2.85); H=openings(P.F,x0,x1,y0,y1,.45,2.85); F=[]
-    for m,q in P.F:
-        A=[span(q,i) for i in range(3)]
-        if any(m==b[0] and abs(A[2][0]-b[1])<1e-3 and abs(A[2][1]-b[2])<1e-3 for b in BD) and min(A[0][1]-A[0][0],A[1][1]-A[1][0])<.02: continue     # もとの壁
-        if near(*A[2]) and (A[0][1]-A[0][0])*(A[1][1]-A[1][0])>.5*(x1-x0)*(y1-y0) and top-.1>A[2][0]>.3: continue         # 家いっぱいの水平の面
-        F.append((m,q))
-    keep,leaf,glass=split(F,H,x0,x1,y0,y1); P.F=[]
-    for sd,at,lo,hi in(("F",y1,x0,x1),("B",y0,x0,x1),("L",x0,y0,y1),("R",x1,y0,y1)): [holed(P,m,sd,at,lo,hi,u,v,[o for o in H if o[1]==sd]) for m,u,v in BD]
-    [P.box("段石",u-.06,v+.06,y1-TH,y1+.055,.0,z-.002) for f,sd,u,v,z,t,k in H if k=="door" and sd=="F" and f==0]      # 敷居の下と、外の段までのすき間をふさぐ石
-    reveal(P,H,x0,x1,y0,y1); return pack(P,l,record(P,l,"家",x0,x1,y0,y1,[.45+2.85*f for f in range(n)],H),keep+P.F,leaf,glass)
+    """ふつうの家。間取り（madori.py）から、壁の穴、扉、窓を出す。J["間取り"] に、部屋、中の壁と戸、階段がある"""
+    X,Y,a,w,d=l["r"]; P=Rec(None,X,Y,a,l["z"]); P.era=l.get("y",1990); P.d=d; P.open=1; P.l=l; P.g=l.get("g"); P.saka=saka.foot(l); kit.house(P,min(w,17),d,kit.tane(l),3); D=P.D; R1=D["R"][0]
+    H=[[o["f"],o["face"],o["u0"],o["u1"],o["z0"],o["z1"],"door" if o["k"] in("玄関","勝手口") else "window",D["R"][o["f"]][PL[o["face"]]],o["k"],o["room"]] for o in D["mado"]]; F=P.F; keep,leaf,glass=split_(F,H); P.F=[]
+    for m,R,u,v in P.kabe:
+        for sd in "FBLR": at=R[PL[sd]]; holed(P,m,sd,at,*(R[:2] if sd in "FB" else R[2:]),u,v,[o for o in H if o[1]==sd and abs(o[7]-at)<.01])
+    for h in H:
+        if h[8]=="玄関": P.box("段石",h[2]-.06,h[3]+.06,R1[3]-TH,R1[3]+.055,.0,h[4]-.002)                # 敷居の下と、外の段までのすき間をふさぐ石
+        R=[*D["R"][h[0]]]; reveal(P,[h],*R)
+    J=record(P,l,"家",*R1,[YUKA+2.85*f for f in range(D["n"])],[h[:7] for h in H]); [o.update(name=h[8],room=h[9]) for o,h in zip(J["open"],H)]; J["間取り"]=naka(D); return pack(P,l,J,keep+P.F,leaf,glass)
+YUKA=.45
+def naka(D):
+    """中を作るための数。敷地の座標（m、J["here"] で街へ）。z は敷地の地面から"""
+    import madori; q=lambda R:[round(v,3) for v in R]
+    return dict(階=D["n"],床=[YUKA+2.85*f for f in range(D["n"])],天井=madori.TEN,外=[q(R) for R in D["R"]],部屋=[dict(階=x["f"],名=x["n"],四角=[q(k) for k in madori.kakera(x)],階段の下=bool(x.get("under"))) for x in D["rooms"]],
+        壁=[dict(階=f,向き="xy"[1-ax],at=round(at,3),u=[round(u,3),round(v,3)]) for f,ax,at,u,v in D["walls"]],戸=[dict(階=o["f"],向き="xy"[1-o["ax"]],at=round(o["at"],3),u=[round(o["u0"],3),round(o["u1"],3)],種類=o["k"],間=[o["a"],o["b"]]) for o in D["doors"]],
+        階段=D["stair"] and dict(四角=q(D["stair"]["r"]),上がり口=q(D["stair"]["up"]),下り口=q(D["stair"]["dn"])),南=D["S"])
+def split_(F,H):
+    """split と同じ。壁の場所が面ごとにちがう家の分（H の8つ目が、壁の場所）"""
+    keep=[];leaf=[];glass=[]
+    for m,q in F:
+        A=[span(q,i) for i in range(3)]; vert=min(A[0][1]-A[0][0],A[1][1]-A[1][0])<.02; h=None
+        for o in H:
+            i=0 if o[1] in "FB" else 1; k=1-i
+            if abs((A[k][0]+A[k][1])/2-o[7])<.16 and A[i][0]>o[2]-.09 and A[i][1]<o[3]+.09 and A[2][0]>o[4]-.09 and A[2][1]<o[5]+.09: h=o; break
+        if h:
+            big=(A[i][1]-A[i][0])>=(h[3]-h[2])*.98 and (A[2][1]-A[2][0])>=(h[5]-h[4])*.98 and vert
+            if h[6]=="door":
+                if m=="サッシ" and big: continue
+                (leaf if A[i][0]>h[2]-.01 and A[i][1]<h[3]+.01 and A[2][0]>=h[4]-.01 and A[2][1]<=h[5]+.01 else keep).append((m,q)); continue
+            if m=="サッシ" and big or m.startswith("カーテン"): continue
+            if m in("窓","すりガラス","硝子"): glass.append((m,q)); continue
+        keep.append((m,q))
+    return keep,leaf,glass
 def pack(P,l,J,keep,leaf,glass):
     T=lambda F:[(m,[kit.Put.p(P,*p) for p in q],l["z"]) for m,q in F]; return dict(J=J,家=T(keep),扉=T(leaf),硝子=T(glass))
 def rooms(l):
