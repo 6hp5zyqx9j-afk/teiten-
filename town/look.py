@@ -35,7 +35,7 @@ def bright(res):
 def shot(n,a,b,fov=60,res=(1152,648),ortho=None):
     k=bpy.data.cameras.new(n); k.clip_end=9000; k.clip_start=.05; o=bpy.data.objects.new(n,k); S.collection.objects.link(o); o.location=a; o.rotation_euler=(Vector(b)-Vector(a)).to_track_quat("-Z","Y").to_euler(); k.angle=math.radians(fov)
     if ortho: k.type="ORTHO"; k.ortho_scale=ortho; o.rotation_euler=(0,0,math.pi)
-    S.camera=o; res=tuple(int(v*ZOOM) for v in res); S.render.resolution_x,S.render.resolution_y=res; S.render.image_settings.file_format="JPEG"; S.view_settings.exposure=E0+(0 if ortho or n.endswith(("bird","_ue")) else bright(res)); S.render.filepath=f"{out}/{n}.jpg"; bpy.ops.render.render(write_still=True); S.view_settings.exposure=E0; print("撮影",n)
+    S.camera=o; res=tuple(int(v*ZOOM) for v in res); S.render.resolution_x,S.render.resolution_y=res; S.render.image_settings.file_format="JPEG"; S.view_settings.exposure=E0-(.6 if YORU else 0)+(0 if ortho or n.endswith(("bird","_ue")) else bright(res)); S.render.filepath=f"{out}/{n}.jpg"; bpy.ops.render.render(write_still=True); S.view_settings.exposure=E0; print("撮影",n)
 g=city.ground
 def eye(n,x,y,u,v,fov=66,h=1.55,k=None): shot(n,(x,y,g(x,y)+h),(u,v,g(u,v)+(h if k is None else k)),fov)
 def walk(tx,ty):
