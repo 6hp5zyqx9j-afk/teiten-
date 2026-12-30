@@ -1,7 +1,9 @@
 """梨野の設計図。ここだけが手で決めた物で、あとは全部ここから生まれる。
    座標は地図の座標（E=東、N=北、m。原点は約4km四方の真ん中）。高さは標高（m）。街の座標は x=-E, y=-N, z=標高
    決める順番: 1 妥当性（なぜそこにあるか） 2 梨野らしさ 3 細かさ。地形は、どの建物の都合でも曲げない。梨くんのアパートも、できた街の1軒として後から建てる"""
-HALF=2000
+import os
+HALF=2000; WAKU=(-HALF,-HALF,HALF,HALF)                            # 街の四角（西、南、東、北の端）
+MACHI_NA=os.environ.get("MACHI",""); JIMEN=None; TONARI=None; MASU=[(a,b) for a in range(-8,8) for b in range(-8,8)]      # となりの街の設計は ../machi/名前/sekkei.py。環境の MACHI で選ぶ
 # ---- 1. 地形
 # 梨野川が、長い時間をかけて台地をけずった。けずり残りが2段ある: 高い台地（標高29〜32m）、古い川原の中の段（12〜15m）、いまの低地（4〜8m）
 # 川は西南西から東へ流れ、低地は川下の東ほど広い。段の縁は、昔の川の曲がりがえぐった弓形がつながり、間に岬が残る
@@ -166,3 +168,17 @@ MISE=[("八百屋",-759.6,91.7,1956),("クリーニング",-741.8,102.0,1997),("
 SOUDEN=[[(-2230,-770),(-1650,-745),(-1150,-718),(-640,-700),(-330,-690),(-120,-600),(110,-500),(330,-385),(560,-250),(800,-205),(1020,-70),(1205,105)],[(1275,140),(1480,185),(1720,235),(1960,300),(2230,365)]]
 # バスの通り道（道の名）。停留所は約300mごと
 BASU=[("丘の町行き",["駅前通り","産業道路","梨ヶ丘通り","丘の環状","丘の西通り"]),("団地行き",["駅前通り","産業道路","団地通り"]),("川向こう行き",["南大通り","梨ヶ丘通り"]),("病院行き",["東の丘の坂","東の丘の道","城坂"])]
+# ---- となりの街（../HIROGERU.md）。上の値を、その街の設計で置きかえる
+def soto(x,y,m): return x<WAKU[0]-m or y<WAKU[1]-m or x>WAKU[2]+m or y>WAKU[3]+m
+UKE=(0,0,0,0)                                                    # となりの街の作りかけの街区まで入る深さ（西、南、東、北）
+def hako(m):
+    from shapely.geometry import box; return box(*(WAKU[i]-max(m,UKE[i]) for i in(0,1)),*(WAKU[i]+max(m,UKE[i]) for i in(2,3)))
+def ryoiki(m,men=False):
+    """街が受け持つ土地。端から m だけ外まで。となりの街がもう作った所は除く。men は、地面だけまだ無い所（となりの畑のはみ出し）を残す"""
+    g=hako(m)
+    return g.difference(TONARI["men" if men else "own"]) if TONARI else g
+def kizon():
+    """となりの街が作った道のうち、こちらの敷地が面してよい道"""
+    return TONARI["michi"] if TONARI else []
+MOTO=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","machi",MACHI_NA,"sekkei.py")
+if MACHI_NA: exec(compile(open(MOTO,encoding="utf8").read(),MOTO,"exec"),globals())

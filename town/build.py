@@ -73,7 +73,7 @@ def build(tiles=None,near=None,reach=1):
     col=bpy.data.collections.get("TOWN") or bpy.data.collections.new("TOWN")
     if col.name not in bpy.context.scene.collection.children: bpy.context.scene.collection.children.link(col)
     n=0
-    for tx,ty in tiles or [(a,b) for a in range(-N,N) for b in range(-N,N)]:
+    for tx,ty in tiles or city.masu():
         L=city.level(tx,ty)
         if near is not None and max(abs(tx-near[0]),abs(ty-near[1]))>reach: L=1
         me=solid(tile(tx,ty,L),f"街_{tx}_{ty}"); col.objects.link(bpy.data.objects.new(me.name,me)); n+=sum(p.loop_total-2 for p in me.polygons)

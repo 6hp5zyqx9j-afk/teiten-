@@ -16,7 +16,8 @@ def street(a):
     r=min((r for r in city.roads() if r.kind!="高"),key=lambda r:r.near(*v[:2])[2]); q=r.near(*v[:2])[0]; d=v[2] if len(v)>2 else 1; p=r.at(q,-d*r.w*.22); t=max(0,min(r.L,q+d*35)); t=t if abs(t-q)>8 else q+d*10; u=r.at(t); g=lambda a,q:r.h(q)-city.ground(*a); return [*p,*u,v[3] if len(v)>3 else 66,1.55+g(p,q),1.6+g(u,t)]
 E0=.45                                                                      # いつもの露出
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); EYE=[street(a) for a in sys.argv[2:] if "=" in a]; tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:] if "=" not in a]; REACH=int(os.environ.get("TOWN_REACH","3")); tl+=[k for k in dict.fromkeys(city.key(*e[:2]) for e in EYE) if k not in tl]; S=bpy.context.scene; t0=time.time(); parts.load()
-if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
+ARU=set(city.masu())
+if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if (a+i,b+j) in ARU}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
 else: n=B.build(near=(0,-1),reach=0)
 print("三角形",n,"秒",round(time.time()-t0,1))
 S.render.engine="CYCLES"; SMP=int(os.environ.get("TOWN_SAMPLES","24")); ZOOM=float(os.environ.get("TOWN_ZOOM","1")); S.cycles.samples=SMP; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=E0

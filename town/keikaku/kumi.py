@@ -53,7 +53,8 @@ class Machi:
         """道をゆるく曲げる。交差点も同じだけ動くので、つながりは変わらない。広い道、線路、階段の道、アパートの前は動かさない"""
         A=s.A; still=unary_union([LineString(e.p) for e in s.E if e.w>=7 or e.kind in("段","高")]); r_=A.rail; W=unary_union([A.river,A.brook,A.kpoly]); f=np.zeros(C.EE.shape); amp=np.zeros(C.EE.shape); ln=np.zeros(C.EE.shape)
         for i,m in enumerate(S.MACHI[::-1]): k=(C.EE>=m[1])&(C.EE<m[2])&(C.NN>=m[3])&(C.NN<m[4]); a,l=S.MAGARI.get(m[5],(0,30)); amp[k]=a; ln[k]=l
-        amp=gaussian_filter(amp,5); ramp=lambda g,a,b: C.ss((C.dist(g)-a)/b); ka=next(q for q in S.SITES if q[0]=="梨くんのアパート"); amp*=ramp(still,3,30)*ramp(r_,10,26)*ramp(W,4,20)*C.ss((np.hypot(C.EE-ka[2],C.NN-ka[3])-24)/34)
+        amp=gaussian_filter(amp,5); ramp=lambda g,a,b: C.ss((C.dist(g)-a)/b); ka=next((q for q in S.SITES if q[0]=="梨くんのアパート"),(0,0,1e6,1e6)); amp*=ramp(still,3,30)*ramp(r_,10,26)*ramp(W,4,20)*C.ss((np.hypot(C.EE-ka[2],C.NN-ka[3])-24)/34)
+        if S.TONARI: amp*=ramp(S.TONARI["own"],12,50)                       # となりの街とのつなぎ目は動かさない
         def u(seed): return sum(np.exp(-((ln-l)/7)**2)*C.noise(seed+i,l) for i,l in enumerate((21,30,48)))/np.maximum(sum(np.exp(-((ln-l)/7)**2) for l in(21,30,48)),1e-6)
         dx,dy=np.clip(u(71),-2,2)*amp,np.clip(u(81),-2,2)*amp
         for e in s.E:
@@ -103,6 +104,13 @@ class Machi:
             s.E=K
     # ---- 交差点
     def cross(s):
+        if S.TONARI:                                                         # となりの街の道に当たる端は、道のへりで止める
+            N=s.nodes(); own=S.TONARI["own"]; KU=[u["p"] for u in S.TONARI["kuchi"]]
+            for e in s.E:
+                l=LineString(e.p); o=l.intersection(own).length
+                if o<.05 or e.l<3: continue
+                g=l.difference(own); g=max(getattr(g,"geoms",[g]),key=lambda q:q.length); p=np.array(g.coords)
+                if len(p)>1 and all(np.hypot(*(p[k]-e.p[k]))<.01 or len(N[n])==1 for k,n in((0,e.a),(-1,e.b))): e.p=p
         for e in s.E: e.p=dense(e.p); e.ls=LineString(e.p); e.len=e.ls.length; e.t=[0.,0.]
         N=s.nodes(); s.N={}
         for it in range(2):
@@ -171,6 +179,19 @@ class Machi:
             if t=="踏切":
                 for i in e.i:
                     if np.hypot(*(xy[i]-c))<9: z0[i]=zr; W[i]=1e4
+        if S.TONARI:                                                         # となりの街の道の続き: 口の高さと傾きを受ける
+            for e in s.E:
+                for k in(0,-1):
+                    for u in S.TONARI["kuchi"]:
+                        if math.dist(e.q[k],u["p"])<.3:
+                            m=e.i[k]; z0[m]=u["z"]; W[m]=1e4; j=e.i[1 if k==0 else -2]
+                            if len(e.i)>2: z0[j]=u["z"]+u["g"]*(e.d[0] if k==0 else e.d[-1]); W[j]=1e3
+            for e in s.E:                                                    # となりの街の道のへりに当たる端は、その道の高さに
+                for k in(0,-1):
+                    if len(s.N[e.a if k==0 else e.b][0])>1 or W[e.i[k]]>1e3: continue
+                    c=e.q[k]
+                    for m in S.TONARI["michi"]+S.TONARI["uchi"]:
+                        if m.strip.distance(Point(c))<.8: d_=np.hypot(*(m.q-c).T); a=m.q[:-1]; v=m.q[1:]-a; t=np.clip(((c-a)*v).sum(1)/np.maximum((v*v).sum(1),1e-9),0,1); j=np.hypot(*(a+v*t[:,None]-c).T).argmin(); z0[e.i[k]]=m.z[j]+(m.z[j+1]-m.z[j])*t[j]; W[e.i[k]]=1e4; break
         s.z0=z0
         gmax=lambda e:.055 if e.w>=14 else .9 if e.kind=="段" else .10 if e.w>=5 else .125
         soft=np.ones(n); zz=z0.copy()
@@ -198,7 +219,7 @@ class Machi:
         for e in s.E:
             if e.kind=="高": continue
             for o in(-e.w/2,0,e.w/2): P.append(e.q+e.nrm*o); Z.append(e.z)
-        P=np.vstack(P); Z=np.concatenate(Z); d=Z-C.at(H,P[:,0],P[:,1]); fi=(P[:,1]-C.A[0])/C.STEP; fj=(P[:,0]-C.A[0])/C.STEP; ok=(fi>1)&(fi<n-2)&(fj>1)&(fj<n-2)
+        P=np.vstack(P); Z=np.concatenate(Z); d=Z-C.at(H,P[:,0],P[:,1]); fi=(P[:,1]-C.AN[0])/C.STEP; fj=(P[:,0]-C.AE[0])/C.STEP; ok=(fi>1)&(fi<n-2)&(fj>1)&(fj<H.shape[1]-2)
         i,j=np.floor(fi[ok]).astype(int),np.floor(fj[ok]).astype(int); a,b=fi[ok]-i,fj[ok]-j
         for u,v,w in((0,0,(1-a)*(1-b)),(1,0,a*(1-b)),(0,1,(1-a)*b),(1,1,a*b)): np.add.at(D,(i+u,j+v),d[ok]*w); np.add.at(K,(i+u,j+v),w)
         out=np.zeros(H.shape); left=np.ones(H.shape)

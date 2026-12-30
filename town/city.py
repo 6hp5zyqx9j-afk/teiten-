@@ -15,12 +15,39 @@ def chizu():
     for l in C["敷地"]:
         if N.get(l["s"])=="空き地" and l["use"]=="家": l["use"]="空き地"
         m=K.get(l["s"],{}); l["消"]=m.get("消"); l["前"]=m.get("前",[])           # 消えた年と、前にあった物（昔の梨野へ行けるように。中身はまだ空）
+    C["街"]=[dict(名="",masu=(-8,-8,7,7),道=0,交差点=0,敷地=0,電柱=0,点=0)]
+    for n in machi(): tsugu(C,n)
     return C
+def machi():
+    """つないだ、となりの街（machi/名前/）。先に作った順。machi/ima.json が今の一覧で、試す時は環境の TOWN_MACHI（コンマ区切り）"""
+    e=os.environ.get("TOWN_MACHI"); return [n for n in e.split(",") if n] if e is not None else json.load(open(os.path.join(HERE,"machi","ima.json"),encoding="utf8"))
+def tsugu(C,n):
+    """となりの街の表を、番号をずらして足す"""
+    D=json.load(gzip.open(os.path.join(HERE,"machi",n,"chizu.json.gz"),"rt",encoding="utf8")); o=len(C["道"]); S={s["名"]:s["道"] for s in C["街"]}; C["街"].append(dict(名=n,masu=tuple(D["masu"]),**{k:len(C[k]) for k in("道","交差点","敷地","電柱","点")}))
+    for q in D["交差点"]: q["e"]=[[e+o,i] for e,i in q["e"]]
+    for l in D["敷地"]: e=l["e"]; l["e"]=e+o if isinstance(e,int) else S[e.split(":")[0]]+int(e.split(":")[1]); l["消"]=None; l["前"]=[]
+    for k in("道","交差点","敷地","電柱","点","施設"): C[k]+=D[k]
+    for t in("自然","土どめ"):
+        for k,v in D[t].items(): C[t].setdefault(k,[]).extend(v)
+def masu():
+    """建てるますの一覧"""
+    O=[]
+    for a,b,c,d in(s["masu"] for s in chizu()["街"]): O+=[q for q in((x,y) for x in range(a,c+1) for y in range(b,d+1)) if q not in O]
+    return O
 @functools.lru_cache(None)
 def _z():
     import numpy as np; d=np.load(os.path.join(HERE,"takasa.npz")); return d["z"],float(d["o"][0]),float(d["o"][1])
+@functools.lru_cache(None)
+def _zt():
+    """となりの街の地面の表と、その範囲"""
+    import numpy as np; O=[]
+    for s in chizu()["街"][1:]: d=np.load(os.path.join(HERE,"machi",s["名"],"takasa.npz")); a,b,c,e=s["masu"]; O.append((a*T,b*T,(c+1)*T,(e+1)*T,d["z"],float(d["o"][0]),float(d["o"][2]),float(d["o"][1])))
+    return O
 def ground(x,y):
     """直したあとの地面の標高（道や敷地の面ではなく、土の面）"""
+    if max(abs(x),abs(y))>N*T:
+        for x0,y0,x1,y1,z,ox,oy,s in _zt():
+            if x0<=x<x1 and y0<=y<y1: i,j=(y-oy)/s,(x-ox)/s; a,b=int(i),int(j); u,v=i-a,j-b; return float((z[a,b]*(1-u)+z[a+1,b]*u)*(1-v)+(z[a,b+1]*(1-u)+z[a+1,b+1]*u)*v)/50
     z,o,s=_z(); i,j=(y-o)/s,(x-o)/s; n=z.shape[0]-2; a,b=max(0,min(n,int(i))),max(0,min(n,int(j))); u,v=max(0.,min(1.,i-a)),max(0.,min(1.,j-b)); return float((z[a,b]*(1-u)+z[a+1,b]*u)*(1-v)+(z[a,b+1]*(1-u)+z[a+1,b+1]*u)*v)/50
 class Line:
     """道や線路のすじ。q は進んだ道のり、o は左への横の距離"""
@@ -87,13 +114,15 @@ def key(x,y): return math.floor(x/T),math.floor(y/T)
 @functools.lru_cache(None)
 def index():
     """ますごとの、道、交差点、敷地、電柱の列、点"""
-    I={}; X=chizu(); add=lambda k,t,v: I.setdefault(tuple(max(-N,min(N-1,i)) for i in k),{}).setdefault(t,[]).append(v)
-    for r in roads(): add(key(*r.at(r.L/2)),"道",r)
-    for n in X["交差点"]: add(key(*n["c"]),"交差点",n)
-    for l in X["敷地"]: p=l["p"]; add(key(*(l["r"][:2] if "r" in l else [sum(q[i] for q in p)/len(p) for i in(0,1)])),"敷地",l)
-    for c in X["電柱"]:
-        for i,p in enumerate(c): add(key(*p[:2]),"電柱",(p,c[i+1] if i+1<len(c) else None,i))
-    for p in X["点"]: add(key(*p[1:3]),"点",p)
+    import bisect; I={}; X=chizu(); W=X["街"]
+    def add(k,t,v,no):
+        a,b,c,d=W[bisect.bisect_right([w[t] for w in W],no)-1]["masu"]; I.setdefault((max(a,min(c,k[0])),max(b,min(d,k[1]))),{}).setdefault(t,[]).append(v)      # 端から少しはみ出した物は、その街の端のますに入れる
+    for r in roads(): add(key(*r.at(r.L/2)),"道",r,r.no)
+    for j,n in enumerate(X["交差点"]): add(key(*n["c"]),"交差点",n,j)
+    for j,l in enumerate(X["敷地"]): p=l["p"]; add(key(*(l["r"][:2] if "r" in l else [sum(q[i] for q in p)/len(p) for i in(0,1)])),"敷地",l,j)
+    for j,c in enumerate(X["電柱"]):
+        for i,p in enumerate(c): add(key(*p[:2]),"電柱",(p,c[i+1] if i+1<len(c) else None,i),j)
+    for j,p in enumerate(X["点"]): add(key(*p[1:3]),"点",p,j)
     return I
 @functools.lru_cache(None)
 def fronts():
