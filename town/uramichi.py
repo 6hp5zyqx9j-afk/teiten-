@@ -8,15 +8,15 @@ KEEP=.50; _O={}
 def okiba():
     """裏路地に面する敷地の番号。裏に、店やビルが半分以上続いている所"""
     if not _O:
-        import city; from shapely.geometry import Point,Polygon
+        import city; from doboku import inside
         U=("店","ビル","商店","横丁","銀行"); S=[l for l in city.chizu()["敷地"] if l.get("r") and l["use"] in U+("アパート","マンション")]; G={}
-        for l in S: G.setdefault((int(l["r"][0]//40),int(l["r"][1]//40)),[]).append((l,Polygon([p[:2] for p in l["p"]])))
+        for l in S: G.setdefault((int(l["r"][0]//40),int(l["r"][1]//40)),[]).append((l,[tuple(p[:2]) for p in l["p"]]))
         _O[None]=0
         for l in S:
             if l["use"] not in("店","ビル") or l.get("name"): continue
             x,y,a,w,d=l["r"][:5]; bx,by=x+math.sin(a)*(d/2+1),y-math.cos(a)*(d/2+1); n=0; hira=1
             for i in range(7):
-                u=-w/2+.6+(w-1.2)*i/6; p=Point(bx+math.cos(a)*u,by+math.sin(a)*u); q=(int(p.x//40),int(p.y//40)); m=next((m for i_ in(-1,0,1) for j_ in(-1,0,1) for m,g in G.get((q[0]+i_,q[1]+j_),()) if m is not l and abs(m["z"]-l["z"])<.6 and g.contains(p)),None); n+=m is not None; hira&=m is not None and m["z"]-l["z"]>-.02
+                u=-w/2+.6+(w-1.2)*i/6; p=(bx+math.cos(a)*u,by+math.sin(a)*u); q=(int(p[0]//40),int(p[1]//40)); m=next((m for i_ in(-1,0,1) for j_ in(-1,0,1) for m,g in G.get((q[0]+i_,q[1]+j_),()) if m is not l and abs(m["z"]-l["z"])<.6 and inside(g,*p)),None); n+=m is not None; hira&=m is not None and m["z"]-l["z"]>-.02
             if n>=4: _O[l["s"]]=(n,hira)                                 # hira は、向かいの敷地が同じか高い所（低い方の地面を、間まで延ばす）
     return _O
 def on(P): l=getattr(P,"ura",None); return bool(l) and l["s"] in okiba()

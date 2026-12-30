@@ -82,8 +82,7 @@ MONO={**{f"路地の鉢{i}":(retsu(i),.72,.17) for i in range(6)},**{f"路地の
 IE=("鉢","鉢","鉢","棚","箱","プランター","プランター","猫よけ","ほうき","じょうろ","灯油","縁台","洗い場","自転車","瓦"); MISE=("ビール","ビール","ポリバケツ","鉢","自転車","ほうき","ビール","プランター"); SHUGO=("自転車","自転車","プランター","猫よけ","鉢","灯油")
 def tonari(way):
     """道の右左の、壁ぎわの線。[(道のりの初め, 終わり, 横, 敷地, 表か)]"""
-    from shapely.geometry import Point,Polygon
-    from shapely.prepared import prep
+    from doboku import inside
     w=way.w/2; O=[]; S={}
     for q in(0,way.L/2,way.L):
         x,y=way.at(q)[:2]
@@ -91,13 +90,13 @@ def tonari(way):
             for j in(-1,0,1):
                 for l in city.lots(int(x//250)+i,int(y//250)+j):
                     if l.get("r") and l["s"] not in S and math.hypot(l["r"][0]-x,l["r"][1]-y)<way.L/2+40: S[l["s"]]=l
-    G=[(l,Polygon([p[:2] for p in l["p"]])) for l in S.values() if len(l["p"])>2]; G=[(l,prep(g),g.bounds) for l,g in G if g.is_valid]
+    G=[(l,[tuple(p[:2]) for p in l["p"]]) for l in S.values() if len(l["p"])>2]; G=[(l,g,(min(p[0] for p in g),min(p[1] for p in g),max(p[0] for p in g),max(p[1] for p in g))) for l,g in G]
     for s in(-1,1):
         cur=None; n=int(way.L/.5)
         for i in range(n+1):
             q=way.L*i/max(1,n); hit=None
             for o in(.02,.15,.3,.45,.6,.8,1.):
-                x,y=way.at(q,s*(w+o)); hit=next((l for l,g,b in G if b[0]<=x<=b[2] and b[1]<=y<=b[3] and g.contains(Point(x,y))),None)
+                x,y=way.at(q,s*(w+o)); hit=next((l for l,g,b in G if b[0]<=x<=b[2] and b[1]<=y<=b[3] and inside(g,x,y)),None)
                 if hit: break
             k=(hit["s"],o) if hit else None
             if cur and (not k or cur[3]["s"]!=k[0]): O.append((cur[0],cur[1],s*(w+cur[2]),cur[3],cur[3].get("e")==way.no)); cur=None

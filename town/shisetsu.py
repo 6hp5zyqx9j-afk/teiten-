@@ -95,6 +95,8 @@ def koba(P,l,w,d,r,L):
     """町工場。古いのは、のこぎり屋根"""
     W,D=min(w-1.6,34),min(d-5,40); y1=d/2-4.2; y0=y1-D; m=r.choice(("鉄板_灰","鉄板_青","鉄板_緑","鉄板_灰")); h=r.uniform(4.6,6.2); ground(P,"道_古い",-w/2+.2,w/2-.2,-d/2+.2,d/2,.005)
     if W<4 or D<4: return biru(P,l,w,d,r,L,2,True)
+    if L>=3 and D>=7 and W<=34 and random.Random(l["s"]+"昼").random()<.6:                    # 昼まは口をあけて仕事をしている。中へ入れる（kouba.py）
+        import kouba; q,c,k=kouba.tateru(P,l,w,d,r,L,W,D,y0,y1,h); [michi.drum(P,r.choice(("看板_青","橙","鉄")),x,y1+.6,.29,.29,0,.88,12) for x in [-q*(W/2-2.6)+.65*i for i in range(r.randint(0,4))] if W>9]; kouba.omote_no_mono(P,q,c,k,W,y1,d,r); W>9 and kit.car(P,-q*(W/2-3.2),d/2-2.4,r); return akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,y0-.1,int(w*1.5),r)
     if l.get("y",1990)<1978 and D>10: saw(P,r.choice(("板壁","鉄板_灰","壁_灰")),-W/2,W/2,y0,y1,4.4,r,L,6.5)
     else: gablebox(P,m,r.choice(("屋根_灰","屋根_青","屋根_茶")),-W/2,W/2,y0,y1,h,W*.09 if W<D else D*.09,.3)
     k=min(4.4,W*.45); s=r.choice((-1,1)); c=s*(W/2-k/2-.7); P.front(r.choice(("シャッター","シャッター_緑","鉄")),c-k/2,c+k/2,.03,3.9,y1+.03) if r.random()<.7 else P.front("電線",c-k/2,c+k/2,.03,3.9,y1+.03); P.front("玄関戸",-s*(W/2-1.2)-.45,-s*(W/2-1.2)+.45,.05,2.1,y1+.03)
@@ -278,37 +280,25 @@ def grove(P,l,L,r,dens,keep,h=(8,14)):
         a_,b_=(u-x)*P.c+(v-y)*P.s,-(u-x)*P.s+(v-y)*P.c
         if doboku.rim(l["p"],u,v)>1.2 and not keep(a_,b_): trees(P,L,[(a_,b_)],r,h)
 def jinja(P,l,w,d,r,L):
+    if l.get("name")=="梨野神社": import jinja as J; return J.make(P,l,w,d,r,L)
     k=1.45 if min(w,d)>15 else 1.1; y=-d/2+5.4*k*.8; P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); yashiro(P,0,y,k); P.box("歩道",-1.3,1.3,y+4.8*k,d/2,0,.05); torii(P,d/2-1.6,1.25); [koma(P,x,d/2-3.4 if d>14 else d/2-1.2,1) for x in(-2.9,2.9)]; [toro(P,s*2.6,y+5.2*k+2.2*i) for s in(-1,1) for i in range(int(max(0,d/2-3.8-(y+5.2*k))/2.2)+1)] if L>=2 else 0
     if w>24: yashiro(P,w*.33,-d/2+3,.55,"屋根_黒"); torii(at(P,w*.33,0),-d/2+7,.6); Q=at(P,-w*.3,-d/2+4); Q.box("木",-1.3,1.3,-.9,.9,2.4,2.5); kit.gable(Q,"銅板","木",-1.4,1.4,-1,1,2.5,.7,.3); [Q.box("木",x-.07,x+.07,y_-.07,y_+.07,0,2.4) for x in(-1.2,1.2) for y_ in(-.8,.8)]; Q.box("側溝",-.9,.9,-.45,.45,0,.75); P.box("板壁",-w*.45,-w*.45+7,-d/2+1.2,-d/2+6,0,2.8); kit.hip(P,"屋根_灰",-w*.45,-w*.45+7,-d/2+1.2,-d/2+6,2.8,1.5,.5)
     grove(P,l,L,r,34,lambda a,b:abs(a)<5.4*k and b>-d/2-.5 or abs(a)<w/2-1 and abs(b)<d/2-1 and (abs(a-w*.33)<3 or abs(a+w*.33)<5.5))
 def hokora(P,l,w,d,r,L):
     P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); k=.62; yashiro(P,0,-d/2+2.6,k,"屋根_黒"); torii(P,d/2-1.2,.8); P.box("歩道",-.6,.6,-d/2+5.4,d/2,0,.04); grove(P,l,L,r,30,lambda a,b:abs(a)<2.7,(6,12))
 def tera(P,l,w,d,r,L):
-    """寺。本堂、山門、鐘つき堂、墓地、大いちょう"""
-    P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); a,b,y=8.4,7.2,-d/2+13; H=at(P,-w*.06,y); H.box("側溝",-a-1.2,a+1.2,-b-1.2,b+1.6,0,.5); H.box("木",-a-.9,a+.9,-b-.9,b+.9,1.0,1.15,bottom=True); H.box("壁_白",-a,a,-b,b,1.15,4.6); [H.box("木",u-.15,u+.15,v-.15,v+.15,.5,4.7) for u in [-a+2*a*i/6 for i in range(7)] for v in(-b,b,b+1.6)]; [H.front("木",u+.3,u+2.5,1.2,3.6,b+.03) for u in [-a+2*a*i/6 for i in range(6)]]; [H.box("木",-2,2,b+.9+.3*i,b+1.2+.3*i,0,1-.2*i) for i in range(5)]
-    n=7; X,Y=a+2.4,b+2.6; f=lambda t:(X-(X-3.6)*t**.9,Y-(Y-.05)*t,4.6+6.2*t**1.45)                      # 反った寄棟の大屋根
-    for i in range(n):
-        (x0,y0,z0),(x1,y1,z1)=f(i/n),f((i+1)/n)
-        for q in([(-x0,y0),(x0,y0),(x1,y1),(-x1,y1)],[(x0,-y0),(-x0,-y0),(-x1,-y1),(x1,-y1)],[(x0,y0),(x0,-y0),(x1,-y1),(x1,y1)],[(-x0,-y0),(-x0,y0),(-x1,y1),(-x1,-y1)]): H.poly("屋根_灰",[(*q[0],z0),(*q[1],z0),(*q[2],z1),(*q[3],z1)][::-1])
-    H.poly("木",[(-X,-Y,4.55),(X,-Y,4.55),(X,Y,4.55),(-X,Y,4.55)][::-1]); H.box("屋根_灰",-3.9,3.9,-.3,.3,10.7,11.3)
-    G=at(P,0,d/2-4); [G.box("木",x-.2,x+.2,v-.2,v+.2,0,3.6) for x in(-2.4,2.4) for v in(-1.4,1.4)]; kit.gable(G,"屋根_灰","木",-2.6,2.6,-1.3,1.3,3.6,1.3,.7); G.box("木",-2.4,2.4,-.1,.1,3,3.4,bottom=True); P.box("歩道",-1.5,1.5,y+b+3,d/2,0,.05)                                                                                      # 山門
-    if w>40:
-        K=at(P,w*.32,d/2-12); K.box("側溝",-2.3,2.3,-2.3,2.3,0,1.2); [K.box("木",x-.14,x+.14,v-.14,v+.14,1.2,4.4) for x in(-1.7,1.7) for v in(-1.7,1.7)]; kit.hip(K,"屋根_灰",-1.9,1.9,-1.9,1.9,4.4,2,1); michi.drum(K,"銅板",0,0,.5,.42,2.5,3.9,14)      # 鐘
-        graves(P,w*.2,w/2-2,-d/2+2,d/2-19,r,L)
-    fence(P.M,l,L,r,"塀_白",6,1.7); trees(P,L,[(-w*.33,d/2-10)],r,(12.5,13.4),1); trees(P,L,[(r.uniform(-w/2+2,-w*.3),r.uniform(-d/2+2,d/2-14)) for _ in range(9)]+[(r.uniform(-w*.2,w*.15),-d/2+2.2) for _ in range(6)],r,(5,10))
+    """寺。くわしくは tera.py"""
+    import tera as T; T.make(P,l,w,d,r,L)
 def graves(P,x0,x1,y0,y1,r,L):
     ground(P,"砕石",x0,x1,y0,y1,.012); y=y0+1
     while y+1<y1:
         x=x0+.9
         while x<x1-.8:
-            if L>=2 and r.random()<.9: k=r.randrange(4); share.put(P,f"墓{k}",lambda Q,k=k:grave(Q,R("墓",k)),x,y,0,0) if L>=3 else P.box("墓石",x-.15,x+.15,y-.15,y+.15,0,1.5)
+            if L>=2 and r.random()<.9: k=r.randrange(14); share.put(P,f"墓{k}",lambda Q,k=k:grave(Q,R("墓",k)),x,y,0,0) if L>=3 else P.box("墓石",x-.15,x+.15,y-.15,y+.15,0,1.5)
             x+=1.55
         y+=2.5
 def grave(P,r):
-    h=r.uniform(.6,.85); m="墓石"; P.box("側溝",-.65,.65,-.75,.75,0,.22); P.box(m,-.42,.42,-.45,.25,.22,.5); P.box(m,-.3,.3,-.38,.15,.5,.75); P.box(m,-.17,.17,-.27,.05,.75,.75+h); [michi.drum(P,"側溝",x,.35,.05,.05,.22,.42,6) for x in(-.25,.25)]
-    if r.random()<.6:
-        for x in(-.25,.25): michi.bush(P,x,.35,.42,.1,r,8,r.choice(("葉","葉_明","看板_黄")))
-    [P.box("木",-.4+.1*i,-.33+.1*i,-.62,-.6,.22,1.7+.1*(i%2)) for i in range(r.randint(0,4))]
+    import tera; tera.haka(P,r)
 def reien(M,l,L):
     """霊園。坂の上の、区切られた墓の列"""
     x,y,a,w,d=l["r"]; P=doboku.Slant(M,x,y,a); r=R("霊園",l["s"])
@@ -316,7 +306,7 @@ def reien(M,l,L):
         for j in range(int(d/2.8)):
             u,v=-w/2+1+1.7*i,-d/2+1.4+2.8*j; q=(x+u*P.c-v*P.s,y+u*P.s+v*P.c)
             if i%16 in(0,15) or j%12 in(0,11) or r.random()<.16 or not doboku.inside(l["p"],*q): continue
-            if L>=3: share.put(P,f"墓{(i*3+j)%4}",lambda Q,k=(i*3+j)%4:grave(Q,R("墓",k)),u,v,0,0)
+            if L>=3: share.put(P,f"墓{(i*3+j*5)%14}",lambda Q,k=(i*3+j*5)%14:grave(Q,R("墓",k)),u,v,0,0)
             elif L==2: P.box("墓石",u-.17,u+.17,v-.27,v+.05,0,1.5)
             else: P.poly("墓石",[(u-.5,v-.6,.6),(u+.5,v-.6,.6),(u+.5,v+.6,.6),(u-.5,v+.6,.6)]) if (i+j)%2 else 0
     for u,v in doboku.scatter([tuple(q) for q in l["p"]],int(w*d/420),r): doboku.tree(M,u,v,r.uniform(5,10),r,L)
