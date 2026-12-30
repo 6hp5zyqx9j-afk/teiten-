@@ -1,6 +1,7 @@
 """街を撮る。python town/look.py 出力 [ます …]   例: python town/look.py /tmp/town 0_-1
    ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目
-   見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）"""
+   見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）
+   TOWN_YORU=1 を付けると夜（yoru.py）"""
 import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 TL=[a for a in sys.argv[2:] if "=" not in a]
 if len(TL)>1 and len(TL)==len(sys.argv)-2:                                      # ますがいくつもあるときは、1つずつ別に撮る（まとめると、記憶が足りなくなる）
@@ -16,16 +17,19 @@ def street(a):
     r=min((r for r in city.roads() if r.kind!="高"),key=lambda r:r.near(*v[:2])[2]); q=r.near(*v[:2])[0]; d=v[2] if len(v)>2 else 1; p=r.at(q,-d*r.w*.22); t=max(0,min(r.L,q+d*35)); t=t if abs(t-q)>8 else q+d*10; u=r.at(t); g=lambda a,q:r.h(q)-city.ground(*a); return [*p,*u,v[3] if len(v)>3 else 66,1.55+g(p,q),1.6+g(u,t)]
 E0=.45                                                                      # いつもの露出
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); EYE=[street(a) for a in sys.argv[2:] if "=" in a]; tl=[tuple(map(int,a.split("_"))) for a in sys.argv[2:] if "=" not in a]; REACH=int(os.environ.get("TOWN_REACH","3")); tl+=[k for k in dict.fromkeys(city.key(*e[:2]) for e in EYE) if k not in tl]; S=bpy.context.scene; t0=time.time(); parts.load()
-if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if -8<=a+i<8 and -8<=b+j<8}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
+ARU=set(city.masu())
+if tl: k=sorted({(a+i,b+j) for a,b in tl for i in range(-REACH,REACH+1) for j in range(-REACH,REACH+1) if (a+i,b+j) in ARU}); n=sum(B.build([q],None if min(max(abs(q[0]-a),abs(q[1]-b)) for a,b in tl)<=int(os.environ.get("TOWN_NEAR","1")) else (99,99)) for q in k)
 else: n=B.build(near=(0,-1),reach=0)
 print("三角形",n,"秒",round(time.time()-t0,1))
 S.render.engine="CYCLES"; SMP=int(os.environ.get("TOWN_SAMPLES","24")); ZOOM=float(os.environ.get("TOWN_ZOOM","1")); S.cycles.samples=SMP; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=E0
 q=bpy.data.lights.new("日","SUN"); q.energy=3.6; q.angle=.012; q.color=(1,.94,.84); o=bpy.data.objects.new("日",q); o.rotation_euler=(math.radians(-52),0,math.radians(28)); S.collection.objects.link(o); sora.sky(S,o.rotation_euler.to_matrix()@Vector((0,0,1)))
+YORU=os.environ.get("TOWN_YORU")=="1"
+if YORU: import yoru; yoru.on(S,[e[:2] for e in EYE])                          # 夜の街
 def bright(res):
     """本物のカメラのように、日かげの道では露出を上げる。小さく1枚撮って明るさを見る"""
     try:
         q=os.path.join(out,"_try.jpg"); S.render.resolution_x,S.render.resolution_y=160,90; S.cycles.samples=12; S.render.filepath=q; bpy.ops.render.render(write_still=True); i=bpy.data.images.load(q); p=list(i.pixels); bpy.data.images.remove(i); os.remove(q)
-        a=sum(sum(p[k:k+3])/3 for k in range(0,len(p),4))/(len(p)/4); return max(0,min(1.9,math.log2((.45/max(a,.02))**2.2)*.62))
+        a=sum(sum(p[k:k+3])/3 for k in range(0,len(p),4))/(len(p)/4); return max(0,min(3.2 if YORU else 1.9,math.log2((.45/max(a,.02))**2.2)*.62))
     except Exception as e: print("露出はそのまま",e); return 0
     finally: S.render.resolution_x,S.render.resolution_y=res; S.cycles.samples=SMP
 def shot(n,a,b,fov=60,res=(1152,648),ortho=None):

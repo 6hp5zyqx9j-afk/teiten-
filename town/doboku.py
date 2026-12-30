@@ -2,7 +2,7 @@
    高さは city.ground と chizu.json.gz の値だけで決まる。Slant は、地面の傾きのとおりに物を立てる置き方"""
 import math,random,city,kit,share,functools,saka
 from city import R
-C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05),"段石":(.215,.205,.180),"蹴上":(.118,.112,.094),"手すり":(.205,.230,.205)}
+C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煉瓦壁":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05),"段石":(.215,.205,.180),"蹴上":(.118,.112,.094),"手すり":(.205,.230,.205)}
 STONE=("擁壁","間知","石垣","煉瓦")
 KIND={"林":"林床","奥":"地面","畑":"畑土","農地":"畑土","梨園":"草地","線路":"草地","高架":"地面","すき間":"地面","公園":"土","塚山公園":"林床","墓地":"砕石","池":"草地","田":"田"}
 class Slant(kit.Put):
@@ -35,13 +35,25 @@ def tree(M,x,y,h,r,L,kind=None):
     if L<3: far_tree(M,x,y,city.ground(x,y),h,r)
     else: import ki; ki.tree(kit.Put(M,x,y,r.uniform(0,6.28),city.ground(x,y)-.05),0,0,h,r,kind)
 # ---- 自然の地面と、道ぎわの土どめ
+def kuchi(f):
+    """トンネルの口で、線路の上に土がこぼれないように、口の前と口のすぐ中の土の高さを、線路の地面にそろえる"""
+    import senro; W=city.rail()
+    for q,d in zip(senro.tunnel(),(1,-1)):
+        c=W.at(q)
+        if min(math.dist(c,p[:2]) for p in f)<6:
+            o=[]
+            for p in f: n=W.near(*p[:2]); o.append((*p[:2],min(p[2],W.h(n[0]))) if abs(n[1])<2.5 and -3<(n[0]-q)*d<.9 else p)
+            f=o
+    return f
 def nature(M,tx,ty,L):
     import kusa,senro
     X=city.chizu(); k=f"{tx}_{ty}"; r=R("自然",k); S=random.Random(r.random())
     for kind,F in X["自然"].get(k,[]):
         m=KIND.get(kind,"地面")
         for f in F:
-            f=[tuple(q) for q in f]; M.quad(m,f); a=area(f)
+            f=[tuple(q) for q in f]
+            if kind=="線路": f=kuchi(f)
+            M.quad(m,f); a=area(f)
             if L<2 or a<1: continue
             if kind in("林","塚山公園"):
                 for x,y in scatter(f,int(a/26+r.random()),r): tree(M,x,y,r.uniform(6,12.5),r,L,r.choice((0,1,1,2)))
@@ -115,19 +127,39 @@ def takai(M,p,q,a,b,c,d,o=0,s0=None,cap=True):
 def pad(M,l,L,m="地面"):
     """敷地の地面と、まわりの擁壁"""
     z=l["z"]; P=l["p"]; [M.quad(m,[(x,y,z-.012) for x,y in q]) for q in(saka.holes(l,P) if L>=2 else [P])]; r=R("擁壁",l["s"]); s=r.choice(("擁壁","擁壁","間知","間知","石垣" if l.get("y",1990)<1985 else "間知")); H=l.get("h",[])
+    G={}                                                                                  # 擁壁の下の高さ。角を落とした短い辺には擁壁が無いので、となりの擁壁の下までふさぐ
+    for q in H: G[round(q[0],2),round(q[1],2)]=q[4]; G[round(q[2],2),round(q[3],2)]=q[5]
+    W={(round(q[0],2),round(q[1],2),round(q[2],2),round(q[3],2)) for q in H}; low=lambda p,o: min((G[k] for k in((round(p[0],2),round(p[1],2)),(round(o[0],2),round(o[1],2))) if k in G),default=z)
     t=.004*(1 if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(P,P[1:]+P[:1]))>0 else -1)
     for (a,b),(c,e) in zip(P,P[1:]+P[:1]):                                                # 敷地のふちの立ち上がり。無いと、道との数cmの段から下の空が見える。4mm内がわなので、擁壁のある所では裏に隠れる
         n=math.hypot(c-a,e-b)
         if n>.01:
-            i,j=-(e-b)/n*t,(c-a)/n*t; g=lambda t:(a+(c-a)*t+i,b+(e-b)*t+j); [M.quad("側溝",[(*g(u),z-.42),(*g(v),z-.42),(*g(v),z-.012),(*g(u),z-.012)]) for u,v in(saka.cut(l,(a,b),(c,e)) if L>=2 else [(0,1)])]
+            K=[round(q,2) for q in(a,b,c,e)]; D=.42 if n>1.2 or tuple(K) in W else max(.42,z-low((a,b),(c,e))+.12); i,j=-(e-b)/n*t,(c-a)/n*t; g=lambda t:(a+(c-a)*t+i,b+(e-b)*t+j); [M.quad("側溝",[(*g(u),z-D),(*g(v),z-D),(*g(v),z-.012),(*g(u),z-.012)]) for u,v in(saka.cut(l,(a,b),(c,e)) if L>=2 else [(0,1)])]
+    if L>=3:                                                                              # ふちの下の細い帯。となりの敷地や道との、1〜10cmのすき間から下の空が見えないように
+        E={(round(q[0],2),round(q[1],2)):(q[4],q[5]) for q in H}
+        for (a,b),(c,e) in zip(P,P[1:]+P[:1]):
+            n=math.hypot(c-a,e-b)
+            if n<.01: continue
+            u,v=E.get((round(a,2),round(b,2)),(None,None)); w=low((a,b),(c,e)); u,v=(min(w,z-.04)-.10,)*2 if u is None or n<1.2 else (min(u,z)-.08,min(v,z)-.08); s_=1 if t>0 else -1; i,j=(e-b)/n*s_,-(c-a)/n*s_; k,h_=.16,(c-a)/n*.1; g_=(e-b)/n*.1
+            Q=[(a-h_+i*k,b-g_+j*k,u),(c+h_+i*k,e+g_+j*k,v),(c+h_-i*.05,e+g_-j*.05,v),(a-h_-i*.05,b-g_-j*.05,u)]; M.quad("土",Q if s_>0 else Q[::-1])
+    ENDS=[(round(q[i],1),round(q[i+1],1)) for q in H for i in(0,2) if max(z-q[4],z-q[5])>.5]
+    if L>=2: kado(M,z,H)
     for x0,y0,x1,y1,a,b,k in [(q[0]+(q[2]-q[0])*u,q[1]+(q[3]-q[1])*u,q[0]+(q[2]-q[0])*v,q[1]+(q[3]-q[1])*v,q[4]+(q[5]-q[4])*u,q[4]+(q[5]-q[4])*v,q[6]) for q in H for u,v in(saka.cut(l,q[:2],q[2:4],True) if L>=2 else [(0,1)])]:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
         if L>=2 and d>.5:                                                                 # 擁壁の上のふち
-            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
+            dx,dy=x1-x0,y1-y0; n=math.hypot(dx,dy) or 1; o=(dy/n*.05,-dx/n*.05); i=(-dy/n*.14,dx/n*.14); A,B,E,F=(x0+o[0],y0+o[1]),(x1+o[0],y1+o[1]),(x1+i[0],y1+i[1]),(x0+i[0],y0+i[1]); M.quad("側溝",[(*A,z+.06),(*B,z+.06),(*E,z+.06),(*F,z+.06)]); M.quad("側溝",[(*A,z-.08),(*B,z-.08),(*B,z+.06),(*A,z+.06)]); [M.quad("側溝",[(*g_,w_),(*h_,w_),(*h_,z+.06),(*g_,z+.06)]) for g_,h_,w_,e_ in((E,B,max(b,z-1.6)-.02,v),(A,F,max(a,z-1.6)-.02,u)) if ENDS.count((round(e_[0],1),round(e_[1],1)))<2]; M.quad("側溝",[(*F,z-.02),(*E,z-.02),(*E,z+.06),(*F,z+.06)][::-1])
             if L>=3 and d>1.6 and n>1 and not saka.omote(l,u,v): P=kit.Put(M,x0,y0,math.atan2(dy,dx),z+.06); fence(P,0,n,.03)
         if L>=3 and d>1.1:                                                                # 水抜きの穴と、その下のしみ
             q=.9; n=math.dist(u,v)
             while q<n-.3: t=q/n; g=a+(b-a)*t; P=kit.Put(M,x0+(x1-x0)*t,y0+(y1-y0)*t,math.atan2(y1-y0,x1-x0),g); [(P.poly("電線",[(.04*math.cos(.785*i),-.012,w+.04*math.sin(.785*i)) for i in range(8)]),r.random()<.4 and P.poly("苔",[(-.018,-.008,w*.35),(.012,-.008,w*.3),(.026,-.008,w-.03),(-.026,-.008,w-.03)])) for w in([.45,1.6] if z-g>2.4 else [.45]) if w<z-g-.2]; q+=2.1
+def kado(M,z,H):
+    """擁壁のふちが、外へ折れる角で開くすき間をうめる留め"""
+    for q in H:
+        for p in H:
+            if p is q or math.dist(q[2:4],p[:2])>.02 or min(z-q[5],z-p[4])<.5: continue
+            d,e=((k[2]-k[0],k[3]-k[1]) for k in(q,p)); d,e=((v[0]/math.hypot(*v),v[1]/math.hypot(*v)) for v in(d,e) if math.hypot(*v)>.02) if min(math.hypot(*d),math.hypot(*e))>.02 else ((1,0),(1,0)); o,n=(d[1],-d[0]),(e[1],-e[0]); c=d[0]*e[0]+d[1]*e[1]
+            if n[0]*d[0]+n[1]*d[1]<.02 or c<-.8: continue
+            V=q[2:4]; g=lambda v,k=.05:(V[0]+v[0]*k,V[1]+v[1]*k); A,B,X=g(o),g(n),g((o[0]+n[0],o[1]+n[1]),.05/(1+c)); f=lambda P,h:[(*t,h) for t in P]; M.quad("側溝",f([V,A,X,B],z+.06)); M.quad("側溝",f([V,B,X,A],z-.08)); [M.quad("側溝",[(*u,z-.08),(*w,z-.08),(*w,z+.06),(*u,z+.06)]) for u,w in((A,X),(X,B))]
 def fence(P,a,b,y,h=1.1):
     """落ちないための、低い柵"""
     import michi; n=max(1,round((b-a)/2)); X=[a+(b-a)*i/n for i in range(n+1)]; [P.box("柵",x-.025,x+.025,y-.025,y+.025,-.05,h) for x in X]; [michi.bar(P,"柵",(a,y,z),(b,y,z),.018,4) for z in(h*.35,h*.68,h)]
@@ -226,7 +258,7 @@ def rows(M,l,L):
 def paddy(M,l,L):
     """田。あぜに囲まれ、稲がまっすぐ並ぶ"""
     p=l["p"]; x,y,a,w,d=l["r"]; z=l["z"]; P=kit.Put(M,x,y,a,z); r=R("田",l["s"]); f=lambda u,v:(x+u*P.c-v*P.s,y+u*P.s+v*P.c); M.quad("田",[(*q,z-.15) for q in p])
-    for (a0,b0),(a1,b1) in zip(p,p[1:]+p[:1]): dx,dy=a1-a0,b1-b0; n=math.hypot(dx,dy) or 1; o=lambda k:(-dy/n*k,dx/n*k); g=lambda e,k,h:(e[0]+o(k)[0],e[1]+o(k)[1],z+h); A,B=(a0,b0),(a1,b1); M.quad("草地",[g(A,0,.05),g(B,0,.05),g(B,.55,.05),g(A,.55,.05)]); M.quad("畑土",[g(A,.55,.05),g(B,.55,.05),g(B,.8,-.16),g(A,.8,-.16)])
+    for (a0,b0),(a1,b1) in zip(p,p[1:]+p[:1]): dx,dy=a1-a0,b1-b0; n=math.hypot(dx,dy) or 1; o=lambda k:(-dy/n*k,dx/n*k); g=lambda e,k,h:(e[0]+o(k)[0],e[1]+o(k)[1],z+h); A,B=(a0,b0),(a1,b1); M.quad("草地",[g(A,0,.05),g(B,0,.05),g(B,.55,.05),g(A,.55,.05)]); M.quad("畑土",[g(A,0,-.45),g(B,0,-.45),g(B,0,.05),g(A,0,.05)]); M.quad("畑土",[g(A,.55,.05),g(B,.55,.05),g(B,.8,-.16),g(A,.8,-.16)])
     if L<3: return
     S=3.; n,m=int(w/S)+3,int(d/S)+3
     for i in range(n):

@@ -166,21 +166,22 @@ def river(M,L):
     W=city.rail(); V=city.river(); a,b=kawa_(); m=min((V.near(*W.at(a+i))[2],a+i) for i in range(int(b-a)))[1]; c,d=m-32,m+32; truss(M,c,d,L); E=[]
     for u,v in((a,c),(d,b)): n=max(1,round((v-u)/16)); [girder(M,u+(v-u)*i/n+.1,u+(v-u)*(i+1)/n-.1,L,.8,.3) for i in range(n)]; E+=[u+(v-u)*i/n for i in range(n+1)]
     for q in sorted(set(round(e,2) for e in E)):
-        P=On(M,q); g=city.ground(*W.at(q))-W.h(q); big=q in(round(c,2),round(d,2)); t=1.1 if big else .8
+        P=On(M,q); g=min(city.ground(*W.at(q)),V.h(V.near(*W.at(q))[0]))-W.h(q); big=q in(round(c,2),round(d,2)); t=1.1 if big else .8
         if q in(round(a,2),round(b,2)): P.box("護岸",-.7,.7,-3.2,3.2,min(g,-1)-1,-.02); continue
-        P.box("煉瓦",-t,t,-3.0 if big else -2.2,3.0 if big else 2.2,g-1.5,-1.5); P.box("護岸",-t-.2,t+.2,-3.3 if big else -2.5,3.3 if big else 2.5,-1.5,-.86,bottom=True)
+        P.box("煉瓦壁",-t,t,-3.0 if big else -2.2,3.0 if big else 2.2,g-1.5,-1.5); P.box("護岸",-t-.2,t+.2,-3.3 if big else -2.5,3.3 if big else 2.5,-1.5,-.86,bottom=True)
 def portal(M,q,s,L):
     """トンネルの口。煉瓦の馬蹄形。s は外の向き"""
     P=On(M,q); b,h,r=2.35,2.7,2.35; W,T=6.6,7.4; n=14; A=[(-b,-.3),(-b,h)]+[(-r*math.cos(math.pi*i/n),h+r*math.sin(math.pi*i/n)) for i in range(1,n)]+[(b,h),(b,-.3)]; f=lambda y,z,x=0:(s*x,y,z); face=lambda m,p:(P.poly(m,p),P.poly(m,p[::-1]))
-    face("煉瓦",[f(-W,-.3),f(-b,-.3),f(-b,T),f(-W,T)]); face("煉瓦",[f(b,-.3),f(W,-.3),f(W,T),f(b,T)])
-    for (y0,z0),(y1,z1) in zip(A[1:-1],A[2:-1]): face("煉瓦",[f(y0,z0),f(y1,z1),f(y1,T),f(y0,T)])
+    face("煉瓦壁",[f(-W,-.3),f(-b,-.3),f(-b,T),f(-W,T)]); face("煉瓦壁",[f(b,-.3),f(W,-.3),f(W,T),f(b,T)])
+    for (y0,z0),(y1,z1) in zip(A[1:-1],A[2:-1]): face("煉瓦壁",[f(y0,z0),f(y1,z1),f(y1,T),f(y0,T)])
     for (y0,z0),(y1,z1) in zip(A,A[1:]):                                       # 口のふちの石と、中の壁
         c,d=(y0,z0),(y1,z1); o=lambda y,z:(y*(1+.5/r) if z<=h else y*(1+.5/r),z if z<=h else h+(z-h)*(1+.5/r)); e,g=o(*c),o(*d); face("側溝",[f(*c,.12),f(*d,.12),f(*g,.12),f(*e,.12)]); face("側溝",[f(*c,0),f(*d,0),f(*d,.12),f(*c,.12)]); face("煤",[f(*c,0),f(*d,0),f(*d,-14),f(*c,-14)])
+    P.poly("煤",[f(-b-.1,-.03,.1),f(b+.1,-.03,.1),f(b+.1,-.03,-14),f(-b-.1,-.03,-14)][::s])                       # 中の床。壁と土のすき間から空が見えないように
     face("煤",[f(y,z,-14) for y,z in A]); P.box("側溝",*sorted((s*-.5,s*.3)),-W-.2,W+.2,T,T+.45,bottom=True); P.box("側溝",*sorted((s*-.3,s*.18)),-W,W,T-1.0,T-.8,bottom=True); P.box("芝",*sorted((s*-7,s*-.3)),-W,W,T-2.5,T-.15)
     W_=city.rail(); g=lambda t,y:max(T-.2,city.ground(*W_.at(q-s*t,y))-W_.h(q-s*t))                                                                      # 口の上の土
     for t in range(0,9,2): u=t+2; [face("草地",[f(y0,g(t,y0),-t-.3),f(y1,g(t,y1),-t-.3),f(y1,g(u,y1),-u-.3),f(y0,g(u,y0),-u-.3)]) for y0,y1 in((-2.7,0),(0,2.7))]
     P.poly("側溝",[f(-.9,6.25,.14),f(.9,6.25,.14),f(.9,6.25+.55,.14),f(-.9,6.25+.55,.14)][::s])
-    for e in(-1,1): face("煉瓦",[f(e*W,-.3),f(e*(W+2.6),-.3,4.6),f(e*(W+2.6),1.2,4.6),f(e*W,T)])      # 土をおさえる袖の壁
+    for e in(-1,1): face("煉瓦壁",[f(e*W,-.3),f(e*(W+2.6),-.3,4.6),f(e*(W+2.6),1.2,4.6),f(e*W,T)])      # 土をおさえる袖の壁
 def platform(M,q,L):
     """向かい合う2つのホーム、屋根、渡る橋、駅舎"""
     import omote
@@ -189,13 +190,13 @@ def platform(M,q,L):
         for u,v in zip(range(-l,l,4),range(-l+4,l+1,4)):
             P.box("側溝",u,v,*sorted((s*a,s*(a+.75))),-.1,h,bottom=False); P.box("歩道",u,v,*sorted((s*(a+.75),s*b)),-.1,h-.002)
             for k0,k1,m in((.0,.10,"看板_白"),(.82,1.12,"黄")): y=sorted((s*(a+k0),s*(a+k1))); P.poly(m,[(u,y[0],h+.004),(v,y[0],h+.004),(v,y[1],h+.004),(u,y[1],h+.004)])
-        for e in(-1,1): P.poly("歩道",[(e*l,s*a,h),(e*l,s*b,h),(e*(l+8),s*b,.02),(e*(l+8),s*a,.02)][::e*s])                                   # 端の坂
+        for e in(-1,1): P.poly("歩道",[(e*l,s*a,h),(e*l,s*b,h),(e*(l+8),s*b,.02),(e*(l+8),s*a,.02)][::e*s]); [P.poly("側溝",[(e*l,s*y,-.1),(e*(l+8),s*y,-.1),(e*(l+8),s*y,.02),(e*l,s*y,h)][::g]) for y in(a,b) for g in(1,-1)]                                   # 端の坂
         if L<2: continue
         for u,v in zip(range(-24,24,4),range(-20,25,4)): P.box("屋根_灰",u,v,*sorted((s*(a+.05),s*(b+.1))),4.3,4.42,bottom=True); P.box("鉄_灰",u,v,*sorted((s*(a+.05),s*(a+.13))),4.05,4.42,bottom=True)
         for x in range(-24,25,8): y=s*(a+b)/2; michi.drum(P,"壁_薄緑",x,y,.09,.09,h,4.3,8); [michi.bar(P,"壁_薄緑",(x,y,3.6),(x,y+g*1.3,4.28),.05,4) for g in(-1,1)]
         if L<3: continue
         for x in(-20,-12,-4,12,20): P.box("木",x+1.2,x+3.2,*sorted((s*(b-.9),s*(b-.45))),h+.38,h+.44,bottom=True); P.box("木",x+1.2,x+3.2,*sorted((s*(b-.47),s*(b-.42))),h+.5,h+.85,bottom=True); [P.box("鉄",x+u,x+u+.05,*sorted((s*(b-.85),s*(b-.5))),h,h+.4) for u in(1.4,2.95)]
-        for x in(-34,-2,34): y=s*(b-.25); P.box("看板_白",x-1.1,x+1.1,y-.04,y+.04,h+1.05,h+1.85,bottom=True); [P.box("鉄_灰",x+u-.035,x+u+.035,y-.035,y+.035,h,h+1.9) for u in(-1.1,1.1)]; Q=On(M,q+x,s*(b-.25)); omote.text(Flip(Q,-s),"鉄","ナシノ",.62,h+1.72,.36,.045); y_=-s*.046; P.poly("看板_緑",[(x-1.05,y+y_,h+1.12),(x+1.05,y+y_,h+1.12),(x+1.05,y+y_,h+1.2),(x-1.05,y+y_,h+1.2)][::s])
+        for x in(-34,-2,34): y=s*(b-.25); P.box("看板_白",x-1.1,x+1.1,y-.04,y+.04,h+1.05,h+1.85,bottom=True); [P.box("鉄_灰",x+u-.035,x+u+.035,y-.035,y+.035,h,h+1.9) for u in(-1.1,1.1)]; Q=On(M,q+x,s*(b-.25)); omote.text(Flip(Q,-s),"鉄","ナシノ",.62,h+1.72,.36,.045); P.box("変圧器",x-1.1,x+1.1,*sorted((y+s*.04,y+s*.05)),h+1.05,h+1.85,bottom=True); [P.box("変圧器",x-1.1,x+1.1,*sorted((y+s*.05,y+s*.085)),h+z,h+z+.045,bottom=True) for z in(1.05,1.42,1.805)]; y_=-s*.046; P.poly("看板_緑",[(x-1.05,y+y_,h+1.12),(x+1.05,y+y_,h+1.12),(x+1.05,y+y_,h+1.2),(x-1.05,y+y_,h+1.2)][::s])
         for u,v in clear(-l,l,[(-7,7)] if s==SOUTH() else []):                                                                              # 裏の柵
             X=along(u,v,2.0); y=s*(b-.06); [P.box("柵",x-.03,x+.03,y-.03,y+.03,h,h+1.1) for x in X]; [michi.bar(P,"柵",(c,y,h+z),(d,y,h+z),.02,5) for c,d in zip(X,X[1:]) for z in(.35,.7,1.08)]
     x0=30; S=[(s*(a+.9),s*(b-.35)) for s in(-1,1)]; z1=h+5.3                                                                                  # 渡る橋と、両がわの階段
@@ -232,6 +233,7 @@ def kaidan(E,b):
 def forecourt(x,y):
     """駅舎の前の敷石の上か。ここには草を生やさない"""
     W=city.rail(); q=W.near(x,y)[0]; t=q-eki()
+    if abs(t)<59 and abs(W.near(x,y)[1])<7: return True                        # ホームの上
     if abs(t)>28.2: return False
     c=W.at(q,0); u=W.at(q,1); d=((x-c[0])*(u[0]-c[0])+(y-c[1])*(u[1]-c[1]))*SOUTH(); return HOME[1]-.3<d<HOME[1]+11.6
 @functools.lru_cache(None)
@@ -247,6 +249,7 @@ def side(M,x,L):
         if not on(q): continue
         if t=="踏切": cross(M,q,r,w,k,L)
         elif t=="下": a,b=w+abs(k)*2.2+.7,0; girder(M,q-a,q+a,L)
+    import kasen,rosen; kasen.side(M,x,L); rosen.side(M,x,L)                                          # 上の電気の線
     a,b=kawa_(); on((a+b)/2) and river(M,L); [portal(M,q,s,L) for q,s in((T[0],-1),(T[1],1)) if on(q)]; on(q0) and platform(M,q0,L)
     if L<3: return
     X=[(q-w-1.1,q+w+1.1) for q,t,r,w,k in kiri() if t=="踏切"]+spans()+[(T[0]-3,T[1]+3)]; loop=(q0-104,q0+104)
@@ -265,4 +268,4 @@ def side(M,x,L):
             q=math.ceil(c/.9)*.9
             while q<d-.05: P=On(M,q,2.51); P.poly("鉄",[(-.007,-.16,.0765),(.007,-.16,.0765),(.007,.16,.0765),(-.007,.16,.0765)]); q+=.9
         q=math.ceil(a/100)*100
-        while q<b: P=On(M,q,-2.3); P.box("看板_白",-.06,.06,-.06,.06,0,.8); q+=100      # 距離の杭
+        while q<b: P=On(M,q,-2.3 if abs(q-q0)>LOOP[1]+2 else 0 if abs(q-q0)<52 else -4.3); P.box("看板_白",-.06,.06,-.06,.06,0,.8); q+=100      # 距離の杭

@@ -1,6 +1,6 @@
 """谷川と橋。町の谷を下る、コンクリートの護岸の川。低い水、草の生えた中州、川ぞいの道と桜の並木、橋。大きな梨野川は oogawa.py
    座標は川の中心から: x は流れに沿って、y は左へ。高さは岸から。曲がりと傾きには、そのまま沿う"""
-import math,city,kit,michi,senro,functools
+import math,city,kit,michi,senro,functools,suimon
 from city import R
 Y=0; EDGE=5.4; FOOT=4.6; BERM=3.4; DEEP=-2.55; WATER=-3.0; OUT=11.5      # 岸の上、壁の足もと、足場の先、足場の高さ、水面、川の土地の端
 class On(kit.Put):
@@ -136,7 +136,7 @@ class Over(kit.Put):
     def p(s,x,y,z): q=s.q+y; return (*s.W.at(q,-x),s.W.h(q)+z)
 def cross(M,way,q0,w0,k0,L):
     """橋。桁、欄干、親柱。面と白線は道の側が描く"""
-    w=way.w; P=Over(M,way,q0); r=R("橋",way.no); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
+    w=way.w; P=Over(M,way,q0); r=R("橋",getattr(way,"id",way.no)); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
     P.box("護岸",-h-.42,h+.42,-b,b,-.62,-.02,bottom=True); n=max(2,round(w/1.9)); [P.box("側溝",x-.16,x+.16,-b,b,-1.02,-.62,bottom=True) for x in [(-h+.3)+(2*h-.6)*i/n for i in range(n+1)]]
     if way.kind=="人道橋": [michi.band(M,"歩道",way,0,way.L,-h,h,.0,None,3),michi.band(M,"側溝",way,0,way.L,h,0,-.3,0,3),michi.band(M,"側溝",way,0,way.L,-h,0,-.3,0,3)]
     if L<3: return
@@ -159,6 +159,7 @@ def cross(M,way,q0,w0,k0,L):
 def river(M,x,L):
     """このますの谷川ぜんぶ。x はますの四角 (x0,x1,y0,y1)"""
     for a,b in city.brook().inside(*x):
+        b=min(b,suimon.owari())                                                  # 梨野川の土手の水門の所まで
         if b-a<.5: continue
         bank(M,a,b,L); side(M,a,b,L)
         for q,r,q0,w,k in over():

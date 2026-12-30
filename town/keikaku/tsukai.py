@@ -100,8 +100,28 @@ def assign(s):
             elif abs(q.x)>=1985 or j in(0,n): O.append((q.x,q.y,None))
         s.souden.append(O)
     print("鉄塔",[[(round(e),round(m),l and l.use) for e,m,l in O] for O in s.souden])
-    kai(L)
+    for u,k,e,m,y in S.ASOBI:                                             # 映画館とゲームセンター
+        l=min((l for l in L if l.rect),key=lambda l:math.hypot(l.rect[0]-e,l.rect[1]-m)); print(k,l.use,l.name,round(math.hypot(l.rect[0]-e,l.rect[1]-m),1)); l.use,l.name,l.year,l.state=u,k,y,""
+    narabi(L,s.edges); kai(L)
     return s
+def narabi(L,E):
+    """同じ形の新しい家。1軒分の広い土地や田を3〜5軒に分けて、同じ会社が同じ年に建てた並び。はばと奥行の近い、となり合う家から選ぶ"""
+    B={}; n=0
+    for l in L:
+        if l.use=="家" and l.state in("","新築") and not l.name and l.rect and l.year>=1968 and 5.5<l.rect[3]<13 and l.rect[4]>8.5: v=l.rect[2]; B.setdefault((l.edge,round(math.degrees(v)/25)),[]).append((l.rect[0]*math.cos(v)+l.rect[1]*math.sin(v),l))
+    for k,Q in B.items():
+        Q.sort(key=lambda q:q[0]); i=0; r=rnd("並び",Q[0][1].seed)
+        while i<len(Q)-2:
+            m=r.choice((3,3,4,5)); G=[Q[i][1]]
+            for (a,p),(b,l) in zip(Q[i:],Q[i+1:]):
+                if len(G)>=m or b-a>(p.rect[3]+l.rect[3])/2+1.2 or abs(l.rect[3]-G[0].rect[3])>1.6 or abs(l.rect[4]-G[0].rect[4])>2.6: break
+                G.append(l)
+            if len(G)>=3 and r.random()<.42:
+                y=max(1974,min(2024,max(l.year for l in G)))
+                for l in G: l.g=G[0].seed; l.year=y; l.state="新築" if y>=2023 else ""
+                n+=len(G)
+            i+=len(G) if len(G)>=3 else 1
+    print("同じ形の家",n)
 BIG={"学校","公園","工場","大型店","処理場","病院","配水場","墓地","梨園","畑","田","寺","神社","池"}
 DZ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"soroe.json")))       # 門の所の高さを石段に合わせる直し（soroe.py が作る）
 def kai(L):

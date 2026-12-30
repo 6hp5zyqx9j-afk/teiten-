@@ -20,6 +20,9 @@ def _by(): return {l["s"]:l for l in city.chizu()["敷地"] if l["use"]=="家"}
 def foot(l):
     """この家の足もと。段も車庫も要らなければ None"""
     return _foot(l["s"]) if l["use"]=="家" and "r" in l and l.get("e") is not None and l["s"] in _by() and min(l["r"][3:])>=4.5 else None
+def gx(l,f,w,d):
+    """家の四角と、玄関のまん中"""
+    import madori; X,Y,a,*_=l["r"]; P=kit.Put(None,X,Y,a,0); P.era=l.get("y",1990); P.l=l; q=kit.plan(f,w,d,kit.tane(l)); return q,madori.ie(P,*q,w,d,madori.key(P),f.get("kagami",False))["gx"]
 def _make(l):
     x,y,a,w,d=l["r"]; w=min(w,17); P=kit.Put(None,x,y,a,0); Q=[local(l,p) for p in l["p"]]; z=l["z"]; hata=l.get("st")=="旗竿"; r=R("足もと",l["s"]); f=dict(ana=[],car=None,hata=hata,gap=0,mae=0,h=0)
     if hata:                                                                # 旗竿地: 通路の道ぎわに段を、家の前に門を
@@ -33,9 +36,14 @@ def _make(l):
     if max(abs(v) for v in zs)>.21: f["mae"]=run(hm)[1]+1.47
     if d<7.9 and max(abs(v) for v in zs)>.1:                                # 奥行の浅い敷地は、道とのちがいのいちばん小さい所に玄関を置く
         f["gap"]=0; C=[]
-        for q in(0,.25,.5,.75,1): f["q"]=q; u=kit.plan(f,w,d,R(l["s"]))[0]+1.2; C.append((abs(z-road(l,P,u,d/2)-.05),q))
+        for q in(0,.25,.5,.75,1): f["q"]=q; u=gx(l,f,w,d)[1]; C.append((abs(z-road(l,P,u,d/2)-.05),q))
         f["q"]=min(C)[1]; f["mae"]=0 if min(C)[0]<.2 else f["mae"]
-    x0,x1,y0,y1=kit.plan(f,w,d,R(l["s"])); g=(x0+.48,x0+1.92); yf=front(Q,sum(g)/2,0) or d/2; yf=min(yf,d/2+4); h=z-road(l,P,sum(g)/2,yf); n,dep=run(h); f.update(g=g,yf=yf,h=h,n=n,dep=dep)
+    ka=city.nashi().get(l["s"])=="左右"; f["kagami"]=ka; (x0,x1,y0,y1),c_=gx(l,f,w,d); naname=lambda c:abs((front(Q,c-.7,0) or 0)-(front(Q,c+.7,0) or 0))
+    if not ka and naname(c_)>.9:                                                       # 道が斜めで門の前がせまい時は、左右を入れかえた間取りにする
+        f["kagami"]=True; c2=gx(l,f,w,d)[1]
+        if naname(c2)<naname(c_)-.3: c_=c2
+        else: f["kagami"]=False
+    g=(max(-w/2,c_-.72),c_+.72); yf=front(Q,sum(g)/2,0) or d/2; yf=min(yf,d/2+4); h=z-road(l,P,sum(g)/2,yf); n,dep=run(h); f.update(g=g,yf=yf,h=h,n=n,dep=dep)
     if abs(h)>.21: f["mono"]="段" if h>0 else "下り"
     if h>.21: f["ana"].append((*g,yf-dep))
     L,Rr=x0+w/2,w/2-x1; s=1 if Rr>=L else -1; gap=max(L,Rr)                  # 車は、あいている方の横
