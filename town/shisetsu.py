@@ -174,10 +174,8 @@ def ooki(P,l,w,d,r,L,fl=1,name=None):
     if d/2-y1>9: cars(P,-w/2+1.2,-w/2+1.2+2.5*int((w-9)/2.5),y1+4.2,d/2-2,r,L,.42)
     pole_sign(P,w/2-3.4,d/2-2,r,name if len(name)<6 else "ナシノ",10,2.4,b); trees(P,L,[(x,d/2-1.1) for x in range(int(-w/2+3),int(w/2-9),8)],r,(3.5,5.5))
 def gs(P,l,w,d,r,L):
-    ground(P,"側溝",-w/2+.1,w/2-.1,-d/2+.1,d/2,.012); m=r.choice(("看板_青","看板_緑","橙")); W=min(20,w-3); P.box("看板_白",-W/2,W/2,-2,9,5,5.7,bottom=True); P.box(m,-W/2-.02,W/2+.02,-2.02,9.02,5.2,5.45); [P.box("看板_白",x-.2,x+.2,y-.2,y+.2,0,5) for x in(-W*.3,W*.3) for y in(1,6)]
-    for x in(-W*.3,W*.3):
-        for y in(1,6): P.box("歩道",x-1,x+1,y-2,y+2,0,.16); P.box("看板_白",x-.4,x+.4,y-1.4,y-.6,.16,1.9); P.box(m,x-.41,x+.41,y-1.41,y-.59,1.4,1.7)
-    P.box("壁_白",-6,6,-12,-6,0,3.6,"屋上"); P.front("店の窓",-5.5,1,.3,2.8,-5.98); P.front("シャッター",1.6,5.6,.05,3,-5.97); P.box("塀_ブロック",-w/2+.1,w/2-.1,-d/2+.1,-d/2+.3,0,2.2); pole_sign(P,w/2-2.4,d/2-1.8,r,"オイル" if all(c in omote.K for c in "オイル") else "カー",9,1.8,m if m in omote.INK else "看板_白"); kit.car(P,-W*.3+2.3,2,r)
+    """ガソリンスタンド。くわしくは sutando.py"""
+    import sutando; sutando.make(P,l,w,d,r,L)
 def apaato(P,l,w,d,r,L):
     """梨くんのアパート。木造2階、1階に2部屋と大家の家、2階に3部屋。北に外階段と外廊下、南の窓の先は線路。2階は東から202、201、大家の2階。201号室は真ん中"""
     ground(P,"土",-w/2+.1,w/2-.1,-d/2+.1,d/2,.01); W,y0,y1=min(w-1.8,10.8)/2,-d/2+2.6,-d/2+9.4; h=6.0; s=2*W/3; o=(-w/2+.7+W) if w>12 else 0; H=at(P,o,0); c=y1+1.25
