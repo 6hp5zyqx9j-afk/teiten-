@@ -96,6 +96,7 @@ def house(P,w,d,r,L):
         ie.tsuchi(P,x0,x1,y0,y1,w,d,[(*q[:2],q[2]) for q in k_["ana"]]+([(*c["x"],c["y"]-c["dep"])] if c else []) if k_ else [(x1,w/2,d/2-5)] if w-a_>3.4 else [],omote.rnd(P,"庭の土"))
         if n<3 and E<1988: P.masu=ie.masu(P,wl,x0,x1,y0,y1,w,d,omote.rnd(P,"建て増し"))
         if k_: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
+        if not dz and not fumi and L>=3: niwaki.oku(P,w,d,y1,t,E,ake,[(g-.35,G2+.35)]+([(c["x"][0]-.3,c["x"][1]+.3)] if c else [])+([(u-.4,v+.4) for u,v,_ in k_["ana"]] if k_ else [])+([(x1-.2,w/2)] if w-a_>3.4 and w/2-x1>x0+w/2 else [(-w/2,x0+.2)] if w-a_>3.4 else []),omote.rnd(P,"庭木"))
         if r.random()<.45: q=(r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5); e=r.uniform(2,4.2); tree(P,*q,e,r,.7) if not k_ or not any(u-.5<q[0]<v+.5 and q[1]>y_-.5 for u,v,y_ in k_["ana"]+[(*k_["g"],d/2-k_["mae"])]) else 0
         if w-a_>3.4 and (not c or c["k"] in("すりつけ","下りすりつけ","平ら")) and not(k_ and not c and abs(k_["h"])>.36): car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-(2.6 if not c else max(2.6,min(c["dep"]+1.9,d-3.2))),r)
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False,D=D); michi.yard(P,x0,x1,y1,d/2-fumi,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
@@ -162,4 +163,4 @@ def car(P,x,y,r):
 def lot(M,l,L,ps=()):
     """1つの敷地。使い道ごとの建て方は shisetsu.py"""
     shisetsu.lot(M,l,L,ps)
-import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma,kabe      # michi も kit を使うので、最後に読む
+import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma,kabe,niwaki      # michi も kit を使うので、最後に読む
