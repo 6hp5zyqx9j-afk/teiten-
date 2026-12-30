@@ -20,9 +20,10 @@ def hari(t,b,name,g,up,mul):
         if name.endswith("横"):
             d=n.m("PINGPONG",up,.0758); mul(n.r(d,.002,.005,.78,1)); h=n.r(d,.001,.006,0,1); k=.004; mul(n.r(n.rnd(f(n.m("DIVIDE",up,.1517)),f(n.m("DIVIDE",u,3.03))),0,1,.965,1.02))
         else:
-            a,c,J=(.0758,.227,.0045) if "れんが" in name else (.1517,.303,.006); i=f(n.m("DIVIDE",up,a)); s=n.m("MULTIPLY",n.m("MODULO",i,2),c/2) if "れんが" in name else n.m("MULTIPLY",n.rnd(i,n.m("MULTIPLY",i,0)),c); v=add(u,s); e=n.m("MINIMUM",n.m("PINGPONG",v,c/2),n.m("PINGPONG",up,a/2))
-            mul(n.r(n.rnd(f(n.m("DIVIDE",v,c)),i),0,1,.80,1.13) if "れんが" in name else n.r(n.rnd(f(n.m("DIVIDE",v,c)),i),0,1,.86,1.10)); mul(n.r(e,J*.6,J*1.3,.74,1)); h=n.r(e,J*.5,J*1.6,0,1); k=.006
-        j=n.m("PINGPONG",u,1.515); mul(n.r(j,.0045,.0065,.80,1))              # 縦のつなぎ目のゴム。張ってから10年ほどで黒ずむ
+            a,c,J=(.0758,.227,.0045) if "れんが" in name or name=="煉瓦壁" else (.1517,.303,.006); i=f(n.m("DIVIDE",up,a)); s=n.m("MULTIPLY",n.m("MODULO",i,2),c/2) if "れんが" in name or name=="煉瓦壁" else n.m("MULTIPLY",n.rnd(i,n.m("MULTIPLY",i,0)),c); v=add(u,s); e=n.m("MINIMUM",n.m("PINGPONG",v,c/2),n.m("PINGPONG",up,a/2))
+            mul(n.r(n.rnd(f(n.m("DIVIDE",v,c)),i),0,1,.80,1.13) if "れんが" in name or name=="煉瓦壁" else n.r(n.rnd(f(n.m("DIVIDE",v,c)),i),0,1,.86,1.10)); mul(n.r(e,J*.6,J*1.3,.74,1)); h=n.r(e,J*.5,J*1.6,0,1); k=.006
+        if name=="煉瓦壁": mul(n.r(n.rnd(i,f(n.m("DIVIDE",v,c))),.0,.12,.62,1)); H=99.                      # 焼きの強い、黒いれんが
+        else: j=n.m("PINGPONG",u,1.515); mul(n.r(j,.0045,.0065,.80,1))              # 縦のつなぎ目のゴム。張ってから10年ほどで黒ずむ
         w=n.m("PINGPONG",up,H/2); mul(n.r(w,.0010,.0022,.80,1))
     q=t.nodes.new("ShaderNodeBump"); q.inputs["Strength"].default_value=1; q.inputs["Distance"].default_value=k; t.links.new(h,q.inputs["Height"]); t.links.new(q.outputs[0],b.inputs["Normal"])
 def nuri(t,b,g,mul):

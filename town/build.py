@@ -41,11 +41,11 @@ def mat(n):
             nonlocal mix
             x=t.nodes.new("ShaderNodeMath"); x.operation="MULTIPLY"; t.links.new(mix,x.inputs[0]); t.links.new(o,x.inputs[1]); mix=x.outputs[0]
         def ramp(o,a,e,c0,c1): r=t.nodes.new("ShaderNodeMapRange"); [setattr(r.inputs[i],"default_value",w) for i,w in((1,a),(2,e),(3,c0),(4,c1))]; t.links.new(o,r.inputs[0]); return r.outputs[0]
-        if n.startswith(("壁_","外壁_","タイル_","塀_","シャッター","護岸","板壁","鉄板_")):      # たてに長い雨だれと、足もとの泥はね、横の目地
+        if n.startswith(("壁_","外壁_","煉瓦壁","タイル_","塀_","シャッター","護岸","板壁","鉄板_")):      # たてに長い雨だれと、足もとの泥はね、横の目地
             s=t.nodes.new("ShaderNodeVectorMath"); s.operation="MULTIPLY"; s.inputs[1].default_value=(3.4,3.4,.16); t.links.new(g.outputs["Position"],s.inputs[0]); q=t.nodes.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value=1; q.inputs["Detail"].default_value=5; q.inputs["Roughness"].default_value=.62; t.links.new(s.outputs[0],q.inputs["Vector"]); mul(ramp(q.outputs[0],.50,.74,1,.66 if n.startswith("壁_") else .86 if n.startswith("外壁_") else .8))
             z=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(g.outputs["Position"],z.inputs[0]); up=foot(t,z.outputs[2]); mul(ramp(up,0,.7,.72,1))
             if n in hei.ALL: hei.medi(t,b,n,g,up,mul)
-            elif n in kabe.C: kabe.hari(t,b,n,g,up,mul)
+            elif n in kabe.C or n=="煉瓦壁": kabe.hari(t,b,n,g,up,mul)
             elif n.startswith("壁_"): kabe.nuri(t,b,g,mul)
             elif n in SIDING: d=SIDING[n]; k=t.nodes.new("ShaderNodeMath"); k.operation="PINGPONG"; k.inputs[1].default_value=d/2; t.links.new(up,k.inputs[0]); mul(ramp(k.outputs[0],0,min(.012,d*.13),.62,1))
         v=t.nodes.new("ShaderNodeVectorMath"); v.operation="SCALE"; v.inputs[0].default_value=c; t.links.new(mix,v.inputs["Scale"]); t.links.new(v.outputs[0],b.inputs["Base Color"])

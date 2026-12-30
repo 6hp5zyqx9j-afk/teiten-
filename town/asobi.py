@@ -20,6 +20,17 @@ def e(P,x0,x1,z0,z1,y,r):
 def waku(P,m,x0,x1,z0,z1,y,t=.07,dep=.09):
     for a,b,c,d in((x0-t,x1+t,z0-t,z0),(x0-t,x1+t,z1,z1+t),(x0-t,x0,z0,z1),(x1,x1+t,z0,z1)): P.box(m,a,b,y,y+dep,c,d,bottom=True)
 def poster(P,x,z,y,r,w=.78,h=1.1): e(P,x-w/2,x+w/2,z,z+h,y+.02,r); waku(P,"車_銀",x-w/2,x+w/2,z,z+h,y,.045,.07)
+def senaka(P,d,x0,x1,y0,H,r,ji=None):
+    """大きな店の裏の壁。換気の箱と管、高い小窓、雨どい、裏口まわりの物。ji は、駅から見える壁に描いた字"""
+    B=kit.Put(P.M,*P.p(0,0,0)[:2],math.atan2(P.s,P.c)+math.pi,P.z); f=-y0; a,b=-x1,-x0
+    B.box("側溝",a,b,f,f+.03,0,.35); [B.box("側溝",a,b,f,f+.012,z-.04,z,bottom=True) for z in(3.1,6.2,9.3) if z<H-.8]
+    for u in(a+.3,(a+b)/2+.4,b-.3): bar(B,"雨どい",(u,f+.07,.05),(u,f+.07,H-.1),.05,6); [B.box("雨どい",u-.07,u+.07,f,f+.1,z,z+.04,bottom=True) for z in(1.2,3.4,5.6) if z<H-.4]
+    for i in range(3):                                                       # 換気の箱
+        u=a+1.6+(b-a-3.2)*i/2+r.uniform(-.3,.3); z=2.35+r.choice((0,.25)); B.box("変圧器",u-.35,u+.35,f,f+.28,z,z+.6,bottom=True); [B.box("鉄_灰",u-.31,u+.31,f+.28,f+.295,z+.06+.11*j,z+.1+.11*j,bottom=True) for j in range(5)]
+        if i==1: B.box("変圧器",u-.2,u+.2,f+.04,f+.4,z+.6,H+.9); B.box("変圧器",u-.32,u+.32,f-.05,f+.5,H+.9,H+1.0,bottom=True)
+    for i in range(2): u=a+3+(b-a-6)*i; B.box("サッシ",u-.45,u+.45,f,f+.04,1.55,2.15,bottom=True); B.front("窓",u-.4,u+.4,1.6,2.1,f+.045); [bar(B,"鉄_灰",(u-.4+.16*j,f+.1,1.5),(u-.4+.16*j,f+.1,2.2),.01,4) for j in range(6)]
+    if ji: h=min(1.9,((b-a)/2-1.9)/len(ji)/.98); omote.text(B,"看板_赤",ji,b-.9,H-1.2,h,f+.004,bold=.13)
+    import ura; ura.back(P,x0,x1,y0,d,max(2,int((x1-x0)/5)),99,H,r)
 def eigakan(P,l,w,d,r,L):
     r=random.Random("ナシノ座"); x0,x1,y0,y1=-w/2+.45,w/2-1.35,-d/2+.9,d/2-1.75; H=6.7; c=(x0+x1)/2; f=y1; b0=y1-.32
     # 客席の箱。横は、1階の高さまで壁、上はトタン
@@ -112,7 +123,7 @@ def shinkin(P,l,w,d,r,L):
     P.box("歩道",-w/2+.03,w/2-.03,y1,d/2-.02,-.05,.05); P.box("側溝",x0+.5,x1-.5,y1-.02,y1+.5,0,.1)
     if L<3: return
     [P.box("タイル_茶",u,u+1.5,y1+.75,y1+1.2,.0,.45,"土") for u in(at+1.2,x1-2.2)]; [michi.bush(P,u+.35+.4*i,y1+.97,.4,.3,r,14) for u in(at+1.2,x1-2.2) for i in range(3)]; P.box("車_銀",at-.18,at+.18,y1,y1+.04,1.0,1.5); drum(P,"鉄",x0+.25,y1+.12,.07,.09,2.6,2.75,8)
-    omote.sides(P,x0,x1,y0,y1,3,.2,3.15,omote.rnd(P,"横")); [michi.bike(P,x1-.6-.55*i,y1+.8,1.45,r) for i in range(2)]
+    omote.sides(P,x0,x1,y0,y1,3,.2,3.15,omote.rnd(P,"横")); senaka(P,d,x0,x1,y0,H,random.Random("信金の裏")); [michi.bike(P,x1-.6-.55*i,y1+.8,1.45,r) for i in range(2)]
 def pachinko(P,l,w,d,r,L):
     """パチンコ店。昭和のころからの駅前の店。窓の無い大きな壁に、字と光の管"""
     r=random.Random("パチンコ"); x0,x1=-w/2+.4,w/2-.4; y1=d/2-1.5; y0=-d/2+.6; H=6.8; Z=3.1; hako(P,"壁_白",x0,x1,y0,y1,Z,H); [P.side("壁_白",y0,y1,0,Z,x,o) for x,o in((x0,-1),(x1,1))]; P.front("壁_白",x0,x1,0,Z,y0,-1)
@@ -135,4 +146,4 @@ def pachinko(P,l,w,d,r,L):
         if abs(u-c)<1.8: continue
         bar(P,"車_銀",(u,y1+.95,0),(u,y1+.95,2.6),.014,5); m=("看板_赤","看板_黄","布_桃")[i%3]; Q=[(u,y1+.95,.75),(u+.5,y1+.98,.75),(u+.5,y1+.98,2.5),(u,y1+.95,2.5)]; P.poly(m,Q); P.poly(m,Q[::-1]); [P.poly("看板_白",[(u+.12,y1+.99+.0*j,.95+.36*j),(u+.4,y1+.99,.95+.36*j),(u+.4,y1+.99,1.17+.36*j),(u+.12,y1+.99,1.17+.36*j)][::-1]) for j in range(4)]
     [P.box("室外機",x0+.8+2.2*i,x0+2.2+2.2*i,y0+1.2,y0+2.6,H,H+1.4) for i in range(3)]; [michi.bike(P,x1-.7-.55*i,y1+.75,1.5,r) for i in range(4)]
-    omote.sides(P,x0,x1,y0,y1,2,.2,3.2,omote.rnd(P,"横"))
+    omote.sides(P,x0,x1,y0,y1,2,.2,3.2,omote.rnd(P,"横")); senaka(P,d,x0,x1,y0,H,random.Random("パチンコの裏"),"パチンコ")

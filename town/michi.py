@@ -68,11 +68,14 @@ def wire(M,a,b,sag,t=.011,n=7):
     for p,q in zip(P,P[1:]): bar(W,"電線",p,q,t,3)
 # ---- 電柱。並びは chizu の「電柱」。p は (x,y,標高,道の向き,右左,道の幅)
 def arms(w): return ARMS[1:] if w<4.3 else ARMS
+def taka(p):
+    """線路をまたぐ線の、両わきの電柱に足す高さ"""
+    import kasen; return kasen.takai().get((p[0],p[1]),0)
 def post(M,p): return kit.Put(M,p[0],p[1],p[3],p[2])
-def pole(M,p):
-    r=R("柱",p[0],p[1]); P=post(M,p); s=1 if p[4]>0 else -1; A=arms(p[5]); h=A[0][0]+.65
+def pole(M,p,no=0):
+    r=R("柱",p[0],p[1]); P=post(M,p); s=1 if p[4]>0 else -1; A=arms(p[5]); up=taka(p); h=A[0][0]+.65+up
     drum(P,"電柱",0,0,.165,.105,-.4,h,10)
-    for z,a in((8.55,1.0),(7.75,.9))[-len(A)+3:]:
+    for z,a in((8.55+up,1.0),(7.75+up,.9))[-len(A)+3:]:
         P.box("鉄",-.045,.045,-a,a,z-.13,z-.05)
         for y in((-.75,0,.75) if a==1 else (-.75,.75)): drum(P,"碍子",0,y,.045,.03,z-.05,z+.02,6)
     if r.random()<.55: drum(P,"変圧器",.0,s*.42,.27,.27,6.75,7.5,12); P.box("鉄",-.04,.04,min(0,s*.4),max(0,s*.4),6.7,6.76)
@@ -80,15 +83,16 @@ def pole(M,p):
     for i in range(9): z=2.1+i*.45; y=.17 if i%2 else -.17; P.box("鉄",-.012,.012,min(y,y*1.9),max(y,y*1.9),z,z+.02)
     if r.random()<.6:                                                                     # 足もとの黄と黒
         for i in range(6): drum(P,"黄" if i%2 else "鉄",0,0,.172,.171,.35+i*.2,.55+i*.2,10,False)
-    if r.random()<.5: P.box(r.choice(("看板_白","看板_緑","看板_青","看板_黄")),-.19,.19,s*-.2-.012,s*-.2+.012,1.9,2.9)    # 巻き看板
+    if r.random()<.5: r.choice("1234")                                                    # 元の巻き看板の分の乱数。札と標識は hashira.py
+    import hashira; hashira.hashira(P,p,h,no)
     if r.random()<.55: bar(P,"鉄",(0,0,5.0),(0,s*-1.1,5.25),.02); P.box("街灯",-.09,.09,min(s*-1.0,s*-1.5),max(s*-1.0,s*-1.5),5.2,5.29,bottom=True); LAMPS.append((*P.p(0,s*-1.25,5.16),0))       # 街灯
     import kusa; k=R("根もと",p[0],p[1]); k.random()<.72 and kusa.put(P,"柱の草",0,0,k,.009,k.uniform(.95,1.1))
     if r.random()<.7: bar(P,"鉄",(-.13,s*.05,0),(-.13,s*.05,6),.025)                          # 引き下げの管
-def ends(p): P=post(None,p); return [P.p(0,y,z) for z,Y in arms(p[5]) for y in Y]
+def ends(p): P=post(None,p); up=taka(p); return [P.p(0,y,z+up) for z,Y in arms(p[5]) for y in Y]
 def poles(M,L):
     """このますの電柱と、次の柱への電線。L は city.items の「電柱」"""
     for p,q,i in L:
-        pole(M,p)
+        pole(M,p,i)
         if q:
             l=math.dist(p[:2],q[:2]); A,B=ends(p),ends(q); m=min(len(A),len(B)); [wire(M,a,b,l*.012*(1+.25*(k%3)),.011 if k<5 else .017) for k,(a,b) in enumerate(zip(A[-m:],B[-m:]))]
     return [p for p,_,_ in L]
@@ -175,6 +179,7 @@ def road(M,way,L):
         if zeb or(stop_ and r.random()<.8):
             band(M,"線",way,min(q,q-t*.4),max(q,q-t*.4),t*.12,t*(e-(1 if w>=5 else .5)),.0121)
             if not zeb and b-a>13: tomare(M,way,q-t*.7,t*min(e*.5,e-1.15),t)
+        if zeb and not sig: import hashira; hashira.zebra(Way(M,way,q+t*3.0,t*(w/2-.12),t))
         if stop_ and not zeb and r.random()<.6: stop(Way(M,way,q,t*(w/2-.12),t))
         if sig: signal(Way(M,way,b-.4 if i else a+.4,t*(w/2-.35),t),min(4.2,e*.75))
         if stop_ and not zeb and w<7 and r.random()<.2: s=r.choice((-1,1)); mirror(Way(M,way,b if i else a,s*(w/2+.12),1),-s)
@@ -259,8 +264,16 @@ def walk(M,way,a,b,r,hi=False):
             if n%16==8: T=Way(M,way,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-s*1.7,7.3),.035); T.box("街灯",-.12,.12,min(-s*1.5,-s*2.2),max(-s*1.5,-s*2.2),7.24,7.36,bottom=True); LAMPS.append((*T.p(0,-s*1.85,7.2),1))
             q+=2; n+=1
 def stop(P):
-    drum(P,"看板_白",0,0,.03,.03,0,2.75,6)
-    for m,k,x in(("看板_白",.40,-.045),("看板_赤",.345,-.052)): P.poly(m,[(x,0,2.42-k*1.0),(x,-k,2.42+k*.72),(x,k,2.42+k*.72)][::-1])
+    """止まれの標識。1辺80cmの角の丸い三角。裏は、灰色の板と、とめる金具。道の先（-x）から来る車に向く"""
+    import share; share.put(P,"止まれの標識",_stop,0,0)
+def _stop(P):
+    import omote; drum(P,"看板_白",0,0,.03,.03,0,2.74,8); c=2.482; f=[(math.sin(math.tau*(i+.5)/3+q*.35),math.cos(math.tau*(i+.5)/3+q*.35)) for i in range(3) for q in(-1.5,-1,-.5,0,.5,1,1.5)]      # 角の丸い三角の向き。下がとがる
+    def tri(m,R,q,x,o):
+        V=[(math.sin(math.tau*(i+.5)/3),math.cos(math.tau*(i+.5)/3)) for i in range(3)]; g=(R-2*q); A=[(g*V[k//7][0]+q*a,c+g*V[k//7][1]+q*b) for k,(a,b) in enumerate(f)]; P.poly(m,[(x,u,z) for u,z in A][::o])
+    tri("看板_白",.462,.05,-.045,1); tri("看板_赤",.436,.043,-.0475,1); tri("変圧器",.462,.05,-.032,-1); [P.box("鉄_灰",-.032,-.02,-u,u,z-.02,z+.02,bottom=True) for u,z in((.27,2.61),(.15,2.38))]
+    class T:                                                                 # 字は、板の上で書く
+        poly=staticmethod(lambda m,A:P.poly(m,[(-.049-y,x,z) for x,y,z in A]))
+    h=.142; omote.text(T,"看板_白","止まれ",omote.width("止まれ",h)/2,2.655,h,0,bold=.15)
 def mirror(P,s):
     """カーブミラー。丸い鏡と、橙の裏とひさし。s は横へ少し向ける向き"""
     drum(P,"橙",0,0,.045,.045,0,2.9,8); n=18; c,q=math.cos(.45*s),math.sin(.45*s); f=lambda x,y,z:(-x*c-y*q,-x*q*-1+y*c,2.55+z); O=[(math.cos(math.tau*i/n),math.sin(math.tau*i/n)) for i in range(n)]

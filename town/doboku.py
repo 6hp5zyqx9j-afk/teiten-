@@ -2,7 +2,7 @@
    高さは city.ground と chizu.json.gz の値だけで決まる。Slant は、地面の傾きのとおりに物を立てる置き方"""
 import math,random,city,kit,share,functools,saka
 from city import R
-C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05),"段石":(.215,.205,.180),"蹴上":(.118,.112,.094),"手すり":(.205,.230,.205)}
+C={"擁壁":(.33,.325,.305),"間知":(.27,.265,.245),"石垣":(.30,.275,.22),"煉瓦":(.24,.085,.05),"煉瓦壁":(.24,.085,.05),"煤":(.012,.012,.012),"鉄橋":(.075,.12,.11),"林床":(.088,.070,.042),"草地":(.082,.105,.040),"田":(.085,.125,.035),"池":(.035,.050,.036),"稲":(.13,.21,.05),"段石":(.215,.205,.180),"蹴上":(.118,.112,.094),"手すり":(.205,.230,.205)}
 STONE=("擁壁","間知","石垣","煉瓦")
 KIND={"林":"林床","奥":"地面","畑":"畑土","農地":"畑土","梨園":"草地","線路":"草地","高架":"地面","すき間":"地面","公園":"土","塚山公園":"林床","墓地":"砕石","池":"草地","田":"田"}
 class Slant(kit.Put):
@@ -35,13 +35,25 @@ def tree(M,x,y,h,r,L,kind=None):
     if L<3: far_tree(M,x,y,city.ground(x,y),h,r)
     else: import ki; ki.tree(kit.Put(M,x,y,r.uniform(0,6.28),city.ground(x,y)-.05),0,0,h,r,kind)
 # ---- 自然の地面と、道ぎわの土どめ
+def kuchi(f):
+    """トンネルの口で、線路の上に土がこぼれないように、口の前と口のすぐ中の土の高さを、線路の地面にそろえる"""
+    import senro; W=city.rail()
+    for q,d in zip(senro.tunnel(),(1,-1)):
+        c=W.at(q)
+        if min(math.dist(c,p[:2]) for p in f)<6:
+            o=[]
+            for p in f: n=W.near(*p[:2]); o.append((*p[:2],min(p[2],W.h(n[0]))) if abs(n[1])<2.5 and -3<(n[0]-q)*d<.9 else p)
+            f=o
+    return f
 def nature(M,tx,ty,L):
     import kusa,senro
     X=city.chizu(); k=f"{tx}_{ty}"; r=R("自然",k); S=random.Random(r.random())
     for kind,F in X["自然"].get(k,[]):
         m=KIND.get(kind,"地面")
         for f in F:
-            f=[tuple(q) for q in f]; M.quad(m,f); a=area(f)
+            f=[tuple(q) for q in f]
+            if kind=="線路": f=kuchi(f)
+            M.quad(m,f); a=area(f)
             if L<2 or a<1: continue
             if kind in("林","塚山公園"):
                 for x,y in scatter(f,int(a/26+r.random()),r): tree(M,x,y,r.uniform(6,12.5),r,L,r.choice((0,1,1,2)))
