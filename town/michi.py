@@ -253,13 +253,27 @@ def steps(M,way,L):
     for o in O:
         for q in K: drum(Way(M,way,q,o),"手すり",0,0,.024,.024,-.15,.86,8)
         for u,v in zip(K,K[1:]): [bar(W,"手すり",(*way.at(u,o),way.h(u)+z),(*way.at(v,o),way.h(v)+z),t,8) for z,t in((.86,.024),(.5,.017))]
+# 車の出入り口。使い道 → (敷地の x の中心, 半分の幅)。w は敷地の間口。大通りの柵と並木は、ここをあける
+DEGUCHI={"消防署":lambda w:[(min(w-14,34)/2+1-min(w-14,34)+10,9.6)],"警察署":lambda w:[(-w/2+9.5,8.5),(w/2-3-min(w-20,27)/2,3.5)],"給油所":lambda w:[(-w*.3,4.),(w*.3,4.)],"駐車場":lambda w:[(0,min(3.5,w/2))],"コンビニ":lambda w:[(0,min(5.,w/2))],"沿道店":lambda w:[(-w*.28,3.5),(w*.28,3.5)],"スーパー":lambda w:[(-w*.3,4.),(w*.3,4.)],"大型店":lambda w:[(-w*.3,4.5),(w*.3,4.5)],"倉庫":lambda w:[(0,4.)],"資材置き場":lambda w:[(0,4.)],"車庫":lambda w:[(0,7.)],"病院":lambda w:[(-w*.3,4.)],"町工場":lambda w:[(0,3.)]}
+_DE={}
+def deguchi(x,y,m=0.):
+    """x,y の歩道のふちが、車の出入り口の前か。m は、余分にあける長さ"""
+    if not _DE:
+        import city; _DE[None]=1
+        for l in city.chizu()["敷地"]:
+            if l["use"] in DEGUCHI and l.get("r"):
+                u,v,a,w,d=l["r"]; c,n=math.cos(a),math.sin(a)
+                for k,h in DEGUCHI[l["use"]](w): X,Y=u+k*c-d/2*n,v+k*n+d/2*c; [_DE.setdefault((int(X//30)+i,int(Y//30)+j),[]).append((X,Y,c,n,h)) for i in(-1,0,1) for j in(-1,0,1)]
+    return any(abs((x-X)*c+(y-Y)*n)<h+m and -3<-(x-X)*n+(y-Y)*c<6.5 for X,Y,c,n,h in _DE.get((int(x//30),int(y//30)),()))
 def walk(M,way,a,b,r,hi=False):
     """大通りの歩道。防護柵、街路樹、街灯"""
     w,wk=way.w,way.walk
     for s in(-1,1):
         o=s*(w/2-wk+.32); q=a+3; n=0; tree=w>=14 and not hi; k=R("並木",way.name or way.id).randrange(3)
         while q<b-3:
-            if n%6==3 and tree: T=Way(M,way,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,k)
+            e=not hi and deguchi(*way.at(q+1,o),1.1)
+            if e: pass
+            elif n%6==3 and tree: T=Way(M,way,q,o+s*.25); T.box("土",-.5,.5,-.45,.45,.1,.137); leafy(T,0,0,r.uniform(4.6,6.6),r,1,k)
             elif (n%6!=0 or not tree) and q+2<b-3:
                 A,B=Way(M,way,q,o),way.at(q+2,o); W=World(M); g,h=way.h(q),way.h(q+2); drum(A,"柵",0,0,.03,.03,.13,.93,6)
                 for z in(.5,.88): bar(W,"柵",(A.x,A.y,g+z),(*B,h+z),.022,5)

@@ -10,8 +10,9 @@ F=.18; ZC=2.75; T=.08; I="布_白"
 def outer(P,L,x0,x1,y0,y1,h,O,door,front,back,left=(),right=(),z=0,obi=None):
     """外の壁4枚と硝子。door は (x0,x1) で、真ん中があいた引き戸"""
     g="硝子" if L>2 else "窓_昼"; a,b=door; hd=(a,b,F-.02,F+2.15); P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,-.25,F-.02)
-    wall(P,"y",y1,x0,x1,0,h,[hd]+[(u,v,F+s,F+t) for u,v,s,t in front],O,I,T); wall(P,"y",y0,x0,x1,0,h,[(u,v,F+s,F+t) for u,v,s,t in back],I,O,T)
-    wall(P,"x",x0,y0,y1,0,h,[(u,v,F+s,F+t) for u,v,s,t in left],I,O,T); wall(P,"x",x1,y0,y1,0,h,[(u,v,F+s,F+t) for u,v,s,t in right],O,I,T)
+    wall(P,"y",y1,x0,x1,0,h,[hd]+[(u,v,F+s,F+t) for u,v,s,t in front],O,I,T,"サッシ"); wall(P,"y",y0,x0,x1,0,h,[(u,v,F+s,F+t) for u,v,s,t in back],I,O,T,"サッシ")
+    wall(P,"x",x0,y0,y1,0,h,[(u,v,F+s,F+t) for u,v,s,t in left],I,O,T,"サッシ"); wall(P,"x",x1,y0,y1,0,h,[(u,v,F+s,F+t) for u,v,s,t in right],O,I,T,"サッシ")
+    [P.box(O,*sorted((x,x+o*T)),*sorted((y,y+k*T)),0,h) for x,o in((x0,-1),(x1,1)) for y,k in((y0,-1),(y1,1))]      # 角
     for u,v,s,t in front: sash(P,"y",y1,u,v,F+s,F+t,g if s<3 else "窓_昼",max(1,round((v-u)/1.2)),"サッシ")
     for u,v,s,t in back: sash(P,"y",y0,u,v,F+s,F+t,g if s<3 else "窓_昼",2,"サッシ")
     for x,W in((x0,left),(x1,right)): [sash(P,"x",x,u,v,F+s,F+t,g,2,"サッシ") for u,v,s,t in W]
