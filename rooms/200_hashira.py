@@ -13,10 +13,10 @@ def wood(m,a,b,seed,pins):
     p=add(sub(P[i],c(i)+off*.05),M(sub(slow,.5),.060)); q=add(sub(P[j],c(j)-off*.04),M(sub(slow2,.5),.060)); d=add(g.m("SQRT",add(M(p,p),M(q,q))),M(sub(g.noise(g.vec(M(P[i],9),M(P[j],9),M(u,2.2)) if post else s.P,1,3),.5),.012))
     ring=g.noise(g.vec(M(d,230),seed,0),1,1); band=g.noise(g.vec(M(d,60),seed+4.,0),1,1)
     fib=g.noise(g.vec(*[M(P[k],3.2 if k==ax else 190) for k in range(3)]),1,3)
-    s.mul(1.,(1.24,1.17,1.10) if seed%2 else (1.36,1.24,1.12))                                                    # 1本ごとの色のちがい
+    s.mul(1.,(1.16,1.14,1.12) if seed%2 else (1.24,1.20,1.17))                                                    # 1本ごとの色のちがい
     s.mul(g.ramp(ring,.42,.64,.0,.85),(.50,.43,.37)); s.mul(g.ramp(band,.40,.62,.0,.7),(1.45,1.38,1.28)); s.mul(g.ramp(fib,.45,.66,.0,.5),(.62,.56,.50))
     s.mul(g.ramp(s.big,.35,.66,.0,.6),(.76,.70,.64))
-    s.mul(g.ramp(add(s.y,M(far,.9)),1.7,2.7,.0,.75),(1.34,1.27,1.16))                                              # 窓ぎわの日焼け
+    s.mul(g.ramp(add(s.y,M(far,.9)),1.7,2.7,.0,.75),(1.20,1.22,1.22))                                              # 窓ぎわの日焼け
     e=g.m("MAXIMUM",g.m("MINIMUM",sub(P[i],a[i]),sub(b[i],P[i])),g.m("MINIMUM",sub(P[j],a[j]),sub(b[j],P[j])))   # 角からの遠さ
     n=add(add(M(s.mid,.45),M(s.fine,.25)),M(s.big,.30))
     if post:
