@@ -1,6 +1,6 @@
 """谷川と橋。町の谷を下る、コンクリートの護岸の川。低い水、草の生えた中州、川ぞいの道と桜の並木、橋。大きな梨野川は oogawa.py
    座標は川の中心から: x は流れに沿って、y は左へ。高さは岸から。曲がりと傾きには、そのまま沿う"""
-import math,city,kit,michi,senro,functools
+import math,city,kit,michi,senro,functools,suimon
 from city import R
 Y=0; EDGE=5.4; FOOT=4.6; BERM=3.4; DEEP=-2.55; WATER=-3.0; OUT=11.5      # 岸の上、壁の足もと、足場の先、足場の高さ、水面、川の土地の端
 class On(kit.Put):
@@ -159,6 +159,7 @@ def cross(M,way,q0,w0,k0,L):
 def river(M,x,L):
     """このますの谷川ぜんぶ。x はますの四角 (x0,x1,y0,y1)"""
     for a,b in city.brook().inside(*x):
+        b=min(b,suimon.owari())                                                  # 梨野川の土手の水門の所まで
         if b-a<.5: continue
         bank(M,a,b,L); side(M,a,b,L)
         for q,r,q0,w,k in over():
