@@ -6,7 +6,7 @@ import math,random
 
 RULES=[{"type":"prop","name":"PROP_干した毛布","weather":"晴れ","month":[12,1,2,3,4],"cycle":[18,1]}]
 TRY=[("2027-01-09","c3_laundry_day",240,""),("2027-01-09","c1_empty_day",240,""),("2027-01-09","c3_rail_day",240,"")]
-PY,PZ,PR=3.98,1.075,.022; X0,X1=.52,1.53; FRONT,BACK=.86,.66; TH=.013      # 上の桟の中心と、その半分の太さ、毛布の幅、部屋の側と外の側に下がる長さ、厚み
+PY,PZ,PR=3.98,1.075,.022; X0,X1=.48,1.49; FRONT,BACK=.86,.66; TH=.013      # 上の桟の中心と、その半分の太さ、毛布の幅、部屋の側と外の側に下がる長さ、厚み
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -61,7 +61,7 @@ def cloth(seed=6):
                 if side<0: C=lerp(lerp(C,BASE,.35),(.60,.50,.38),.45)      # 裏は淡い
                 C=lerp(C,(.62,.53,.42),.24+.10*math.sin(3.1*s+f[5])+.08*math.sin(5*u+f[6]))      # 日と洗濯で色がさめる
                 if min(s,L-s)<.052: q=.5+.5*math.sin(min(s,L-s)*420); C=lerp(TRIM,(.52,.20,.13),.28+.30*q+.12*r.random())      # つるつるのふち布
-                C=tuple(q*(.93+.12*r.random()) for q in C); col.append(C)
+                C=tuple(q*.62*(.93+.12*r.random()) for q in C); col.append(C)      # 日なたは白く飛ぶので、暗めに塗る
         F=grid(n,m); out.append(("毛布",v,F if side>0 else [q[::-1] for q in F],col,True)); T.append(v)
     rim=[j for j in range(m+1)]+[i*(m+1)+m for i in range(1,n+1)]+[n*(m+1)+j for j in range(m-1,-1,-1)]+[i*(m+1) for i in range(n-1,0,-1)]; k=len(rim); v=[T[0][q] for q in rim]+[T[1][q] for q in rim]; out.append(("毛布",v,[(q,(q+1)%k,(q+1)%k+k,q+k) for q in range(k)],[(.42,.25,.17)]*(2*k),True))
     hv=[]; hf=[]; hc=[]                                                  # 毛羽。ふちと折り目で、光にすける短い毛
@@ -79,7 +79,7 @@ def clip(x,seed,color):
         for i,(y,z) in enumerate(C):
             a=C[max(0,i-1)]; b=C[min(n,i+1)]; dy,dz=b[0]-a[0],b[1]-a[1]; l=math.hypot(dy,dz); ny,nz=-dz/l*t,dy/l*t; w=W*(.5 if i>2 else .5+.10*(2-i)/2)
             for (sx,k) in((-1,1),(1,1),(1,-1),(-1,-1),(-1,1)):
-                Y,Z=y+ny*k,z+nz*k; v.append((x+sx*w+tl*Z*.6,PY+g*Y,PZ+.004+Z)); col.append(lerp(color,(.62,.64,.62),.30+.35*step(-.02,.10,z)+.12*r.random()))
+                Y,Z=y+ny*k,z+nz*k; v.append((x+sx*w+tl*Z*.6,PY+g*Y,PZ+.004+Z)); col.append(tuple(.42*c for c in lerp(color,(.62,.64,.62),.12+.28*step(-.02,.10,z)+.12*r.random())))
         out.append(("布団ばさみ",v,grid(n,4),col,False)); e=len(v); out.append(("布団ばさみ",v[:4]+v[e-5:e-1],[(0,1,2,3),(7,6,5,4)],col[:8],False))
     v=[]; col=[]; N=60                                                   # ばね
     for i in range(N+1):
