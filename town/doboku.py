@@ -142,7 +142,7 @@ def pad(M,l,L,m="地面"):
             if n<.01: continue
             u,v=E.get((round(a,2),round(b,2)),(None,None)); w=low((a,b),(c,e)); u,v=(min(w,z-.04)-.10,)*2 if u is None or n<1.2 else (min(u,z)-.08,min(v,z)-.08); s_=1 if t>0 else -1; i,j=(e-b)/n*s_,-(c-a)/n*s_; k,h_=.16,(c-a)/n*.1; g_=(e-b)/n*.1
             Q=[(a-h_+i*k,b-g_+j*k,u),(c+h_+i*k,e+g_+j*k,v),(c+h_-i*.05,e+g_-j*.05,v),(a-h_-i*.05,b-g_-j*.05,u)]; M.quad("土",Q if s_>0 else Q[::-1])
-    ENDS=[(round(q[i],1),round(q[i+1],1)) for q in H for i in(0,2)]
+    ENDS=[(round(q[i],1),round(q[i+1],1)) for q in H for i in(0,2) if max(z-q[4],z-q[5])>.5]
     if L>=2: kado(M,z,H)
     for x0,y0,x1,y1,a,b,k in [(q[0]+(q[2]-q[0])*u,q[1]+(q[3]-q[1])*u,q[0]+(q[2]-q[0])*v,q[1]+(q[3]-q[1])*v,q[4]+(q[5]-q[4])*u,q[4]+(q[5]-q[4])*v,q[6]) for q in H for u,v in(saka.cut(l,q[:2],q[2:4],True) if L>=2 else [(0,1)])]:
         u,v=(x0,y0),(x1,y1); retain(M,u,v,a,b,z-.012,z-.012,s); d=max(z-a,z-b)
