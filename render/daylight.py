@@ -58,7 +58,7 @@ def apply(iso,minute,cloud,sky,cam="CAM01"):
     S=bpy.context.scene; rise,sett,n=sunset(iso); noon=(rise+sett)/2; t=noon if minute is None else clip(minute,rise+2,sett-2); h=(t-noon)/((sett-rise)/2)   # -1 日の出 … 1 日の入り
     top=54.3+23.4*math.cos(2*math.pi*(n-172)/365); el=max(2.5,top*math.cos(h*math.pi/2)); bright=clip(math.sin(math.radians(el))/math.sin(math.radians(top)))**.55
     gold=clip(1-(el-2.5)/15)**1.2*(1-cloud); dusk=clip(1-(el-2.5)/7)
-    dim={"雨":.36,"台風":.22,"雪":.80}.get(sky,1-.38*cloud); az=math.radians(62*h); F=(.24+.76*bright)*dim
+    dim={"雨":.36,"台風":.22,"雪":.80}.get(sky,1-.38*cloud); az=math.radians(62*h); T=.24+.76*bright; F=T*dim
     for name,(e,c,r) in BASE.items():
         o=D.objects.get(name)
         if not o: continue
@@ -76,7 +76,7 @@ def apply(iso,minute,cloud,sky,cam="CAM01"):
             if k2 in BASE: D.objects[k2].data.energy*=1+(v-1)*clear
     across.apply(iso,minute,sky,cloud,dusk)
     bg=S.world.node_tree.nodes["Background"]; bg.inputs[1].default_value=.38*F
-    S.view_settings.exposure=-math.log2(max(F,.12))*.20   # 監視カメラの自動露出ぶん
-    if cam in("CAM04","CAM05"): S.view_settings.exposure+=.55*(1-F)
+    S.view_settings.exposure=-math.log2(max(T,.12))*.20-math.log2(dim)*.95   # 監視カメラの自動露出ぶん。朝夕の暗さは残し、昼の雨や曇りの暗さは、カメラがほとんど取り戻す
+    if cam in("CAM04","CAM05"): S.view_settings.exposure+=.55*(1-T)
     return sky in("雨","台風") and minute is not None and h>.25
 def reset(): bpy.context.scene.view_settings.exposure=0; across.clear()
