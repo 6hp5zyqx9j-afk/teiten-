@@ -259,8 +259,16 @@ def walk(M,way,a,b,r,hi=False):
             if n%16==8: T=Way(M,way,q,o); drum(T,"柵",0,0,.08,.05,.1,7,8); bar(T,"柵",(0,0,6.9),(0,-s*1.7,7.3),.035); T.box("街灯",-.12,.12,min(-s*1.5,-s*2.2),max(-s*1.5,-s*2.2),7.24,7.36,bottom=True); LAMPS.append((*T.p(0,-s*1.85,7.2),1))
             q+=2; n+=1
 def stop(P):
-    drum(P,"看板_白",0,0,.03,.03,0,2.75,6)
-    for m,k,x in(("看板_白",.40,-.045),("看板_赤",.345,-.052)): P.poly(m,[(x,0,2.42-k*1.0),(x,-k,2.42+k*.72),(x,k,2.42+k*.72)][::-1])
+    """止まれの標識。1辺80cmの角の丸い三角。裏は、灰色の板と、とめる金具。道の先（-x）から来る車に向く"""
+    import share; share.put(P,"止まれの標識",_stop,0,0)
+def _stop(P):
+    import omote; drum(P,"看板_白",0,0,.03,.03,0,2.74,8); c=2.482; f=[(math.sin(math.tau*(i+.5)/3+q*.35),math.cos(math.tau*(i+.5)/3+q*.35)) for i in range(3) for q in(-1.5,-1,-.5,0,.5,1,1.5)]      # 角の丸い三角の向き。下がとがる
+    def tri(m,R,q,x,o):
+        V=[(math.sin(math.tau*(i+.5)/3),math.cos(math.tau*(i+.5)/3)) for i in range(3)]; g=(R-2*q); A=[(g*V[k//7][0]+q*a,c+g*V[k//7][1]+q*b) for k,(a,b) in enumerate(f)]; P.poly(m,[(x,u,z) for u,z in A][::o])
+    tri("看板_白",.462,.05,-.045,1); tri("看板_赤",.436,.043,-.0475,1); tri("変圧器",.462,.05,-.032,-1); [P.box("鉄_灰",-.032,-.02,-u,u,z-.02,z+.02,bottom=True) for u,z in((.27,2.61),(.15,2.38))]
+    class T:                                                                 # 字は、板の上で書く
+        poly=staticmethod(lambda m,A:P.poly(m,[(-.049-y,x,z) for x,y,z in A]))
+    h=.142; omote.text(T,"看板_白","止まれ",omote.width("止まれ",h)/2,2.655,h,0,bold=.15)
 def mirror(P,s):
     """カーブミラー。丸い鏡と、橙の裏とひさし。s は横へ少し向ける向き"""
     drum(P,"橙",0,0,.045,.045,0,2.9,8); n=18; c,q=math.cos(.45*s),math.sin(.45*s); f=lambda x,y,z:(-x*c-y*q,-x*q*-1+y*c,2.55+z); O=[(math.cos(math.tau*i/n),math.sin(math.tau*i/n)) for i in range(n)]
