@@ -169,19 +169,21 @@ def road(M,way,L):
     elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
     for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
         if way.ends[i] is None: continue
-        n,cross,stop_,sig=E[i]; q=b-.35 if i else a+.35
+        n,cross,stop_,sig=E[i]; q=b-.35 if i else a+.35; import nagare
+        nagare.tateru(M,way,i,n); hairu=nagare.iriguchi(way,i)                              # 一方通行の入口。止まる車は来ない
         if n<2 or b-a<9: continue
         zeb=w>=6 and cross>=6 or sig
         if zeb:
             o=-e+.55
             while o+.45<e-.4: band(M,"線",way,min(q,q-t*2.6),max(q,q-t*2.6),o,o+.45,.0122); o+=.92
             q-=t*3.4
-        if zeb or(stop_ and r.random()<.8):
-            band(M,"線",way,min(q,q-t*.4),max(q,q-t*.4),t*.12,t*(e-(1 if w>=5 else .5)),.0121)
+        if hairu and stop_: r.random(); r.random(); stop_=False
+        if not hairu and (zeb or(stop_ and r.random()<.8)):
+            band(M,"線",way,min(q,q-t*.4),max(q,q-t*.4),-t*(e-(1 if w>=5 else .5)) if nagare.deguchi(way,i) else t*.12,t*(e-(1 if w>=5 else .5)),.0121)
             if not zeb and b-a>13: tomare(M,way,q-t*.7,t*min(e*.5,e-1.15),t)
-        if zeb and not sig: import hashira; hashira.zebra(Way(M,way,q+t*3.0,t*(w/2-.12),t))
+        if zeb and not sig and not hairu: import hashira; hashira.zebra(Way(M,way,q+t*3.0,t*(w/2-.12),t))
         if stop_ and not zeb and r.random()<.6: stop(Way(M,way,q,t*(w/2-.12),t))
-        if sig: signal(Way(M,way,b-.4 if i else a+.4,t*(w/2-.35),t),min(4.2,e*.75))
+        if sig and not hairu: signal(Way(M,way,b-.4 if i else a+.4,t*(w/2-.35),t),min(4.2,e*.75))
         if stop_ and not zeb and w<7 and r.random()<.2: s=r.choice((-1,1)); mirror(Way(M,way,b if i else a,s*(w/2+.12),1),-s)
 def corner(M,n,L):
     """交差点の面と、角をまわる歩道"""
