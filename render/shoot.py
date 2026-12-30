@@ -179,6 +179,7 @@ def setup(j,day=None):
     if L=="day" and day.get("iso"):   # 時刻と天気の光。雨の午後、部屋にいるときは電気をつける
         dark=daylight.apply(day["iso"],j.get("minute"),day.get("cloud",0),day.get("sky",""),j["cam"])
         if dark and j["res"] and str(j["res"]["spot"])[5:10] in("CAM01","CAM02","CAM04") and not curtain.asleep(day,j.get("act",""),j.get("minute")): vis("LIGHTS_ROOM",True)
+        if j["cam"] in("CAM01","CAM02","CAM04") and not D.collections["LIGHTS_ROOM"].hide_render: S.view_settings.exposure=min(S.view_settings.exposure,.32)   # 電気がついたら、カメラは増感をやめる
     if day.get("iso"):
         g=curtain.show(vis,curtain.state(day,j.get("act",""),L,j.get("minute")),"WEATHER_台風" in show)
         if L=="day" and j["cam"] in("CAM01","CAM02"): curtain.dim(g)
