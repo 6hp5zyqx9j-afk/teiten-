@@ -147,6 +147,9 @@ def car(P,x,y,r):
     if getattr(P.M,"L",3)>=3 and parts.has("TOWN_軽トラック"):      # 10台に1台ほどは、dotsくんの軽トラック。たいてい白
         k=omote.rnd(P,f"軽トラ{x:.1f}/{y:.1f}")
         if k.random()<.12: N=parts.colors("TOWN_軽トラック","TOWN_軽トラック_塗装",TRUCKS); parts.on(P,N[k.choice((0,0,0,0,1,2))],x,y,turn=k.choice((0,math.pi))+k.uniform(-.04,.04)); return
+    if getattr(P.M,"L",3)>=3:                                              # 7種類の車（kuruma.py）。軽の半分は、dotsくんの軽
+        q=omote.rnd(P,f"車種{x:.1f}/{y:.1f}"); n,c=kuruma.erabu(q,m)
+        if n!="軽" or q.random()<.5 or not parts.has("TOWN_車"): return kuruma.put(P,n,c,x,y,(0 if q.random()<.72 else math.pi)+q.uniform(-.025,.025),q)
     if getattr(P.M,"L",3)>=3 and parts.has("TOWN_車"):      # dotsくんの軽。色は箱の車と同じ割合で、向きは半分ずつ
         q=omote.rnd(P,"車")
         N=parts.colors("TOWN_車","TOWN_車_塗装",CARS); n={"車_白":q.choice((0,0,5)),"車_銀":1,"車_黒":2,"車_青":3,"車_赤":4}[m]; parts.on(P,N[n],x,y,turn=q.choice((0,math.pi))+q.uniform(-.03,.03)); return
@@ -156,4 +159,4 @@ def car(P,x,y,r):
 def lot(M,l,L,ps=()):
     """1つの敷地。使い道ごとの建て方は shisetsu.py"""
     shisetsu.lot(M,l,L,ps)
-import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka      # michi も kit を使うので、最後に読む
+import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma      # michi も kit を使うので、最後に読む
