@@ -4,7 +4,7 @@
    3 軍手だけが、まだ残っている
    日に焼けた水色の樹脂の輪。割れた洗濯ばさみ1つは、木の洗濯ばさみを針金でくくって代わりにしている。
    竿の X1.02 から先は洗濯物のタオルと靴下が掛かるので、足先の出る靴下は手すりと部屋の側へ向ける。
-   日なたで白く飛ぶので、色は暗めに塗ってある"""
+   樹脂は日なたで白く飛ぶので暗めに、布はカメラの側が日かげになるので明るめに塗ってある"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_洗濯ハンガーの本体","weather":"晴れ","season":["冬","春"],"cycle":[18,6],"start":"2027-01-09"},
@@ -68,7 +68,7 @@ def sock(seed,main,heel,stripes,leg=.165,foot=.150,w=.041,droop=.95):
 
 def glove(seed,side):
     """軍手。手首のゴムをはさんで、指を下に。片方の指先は土の色が落ちきっていない"""
-    r=random.Random(seed); out=[]; COT=(.350,.335,.290); DIRT=(.155,.115,.072); YEL=(.330,.200,.035)
+    r=random.Random(seed); out=[]; COT=(.600,.580,.510); DIRT=(.250,.185,.115); YEL=(.520,.320,.050)
     def paint(k):
         def p(t,L,e,f,N):
             c=lerp(COT,DIRT,.10+.10*N(L,e*.03+k,70)+(.62*step(.35,1,t)*(.65+.5*N(L,k,40)) if k else .30*step(.45,1,t)))
@@ -92,7 +92,7 @@ def tenugui(gap,seed=5):
                 sag=.030*(1-(min(1,pull/(gap/W)))**2)*(1-.55*t) if pull<gap/W else -.0-.020*(pull-gap/W)*2*near
                 fold=.0125*math.sin(u*7.5+.6+1.2*t)*step(0,.5,t)+.0065*N(u*W/2,h*.35,42)*step(0,.3,t); wide=W/2*(1-.050*math.sin(math.pi*min(1,t*1.4))-.02*(1-t))
                 q=fold+lay*(.0010+.0065*step(.15,1,t)*(1+.5*math.sin(3*u+1)))
-                v.append((u*wide,q,-sag-h+.006)); o.append((u*W/2,h+(0 if lay>0 else .4),0)); c.append(lerp((.370,.360,.315),(.300,.265,.195),.30+.35*N(u*.1,h,30)))
+                v.append((u*wide,q,-sag-h+.006)); o.append((u*W/2,h+(0 if lay>0 else .4),0)); c.append(lerp((.560,.545,.480),(.450,.400,.300),.30+.35*N(u*.1,h,30)))
         F+=[tuple(b+q for q in p) for p in grid(n,m)]
     top=[(j,j+1,(n+1)*(m+1)+j+1,(n+1)*(m+1)+j) for j in range(m)]; return v,F+top,c,o
 
@@ -145,7 +145,7 @@ a0,a1=OFF,OFF+math.pi/4; YAW[0]=YAW[1]=math.atan2(math.sin(a1)-math.sin(a0),math
 
 def clothes():
     """洗濯ばさみの番号ごとの物。(材質, 点, 面, 色, 元の座標, なめらか)"""
-    MOSS=(.040,.056,.040); GREY=(.135,.132,.125); OAT=(.290,.245,.175); RUST=(.165,.050,.028); out={}
+    MOSS=(.085,.125,.082); GREY=(.250,.245,.230); OAT=(.480,.410,.295); RUST=(.270,.070,.038); out={}
     def hang(k,L,kind,size):                                              # 靴下は、柵や竿にある片方（長さ約15cm）と同じ大きさにそろえる
         x,y,z,_=pin(k); out.setdefault(k,[]).extend((kind,place([tuple(q*size for q in p) for p in v],x,y,z-JAW+.004,YAW[k]),f,c,[tuple(q*size for q in p) for p in o],True) for v,f,c,o in L)
     hang(2,[sock(21,OAT,None,((.030,.040,RUST),(.048,.058,RUST)),.150,.145,.046,.75)],"編み",.72); hang(3,[sock(22,OAT,None,((.031,.041,RUST),(.049,.059,RUST)),.150,.145,.046,1.05)],"編み",.72)
