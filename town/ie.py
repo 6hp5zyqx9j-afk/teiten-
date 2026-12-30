@@ -47,7 +47,7 @@ def roof(P,shape,m,x0,x1,y0,y1,z,h,r,e=.45):
     front=[l for l in L if abs(l[0][0]-l[1][0])>1] or L                                  # たてどい。軒から壁へ曲がって、地面まで
     for A,B in front:
         for p in((A,B) if front is L else (A,)):
-            sx=1 if p[0]>cx else -1; sy=1 if p[1]>cy else -1; w=((x1 if sx>0 else x0)-sx*.12,(y1 if sy>0 else y0)+sy*.06); g=(w[0],p[1]+sy*.075) if front is not L else (p[0]+sx*.075,w[1]); bar(P,D,(*g,ze-.06),(*g,ze-.2),.032,5); bar(P,D,(*g,ze-.2),(*w,ze-.5),.032,5); lo=P.low(*w) if getattr(P,"low",0) else .08; bar(P,D,(*w,ze-.5),(*w,lo),.032,5); lo>1 and bar(P,D,(*w,lo),(w[0]+(sx*.3 if front is not L or P.low(w[0]+sx*.2,w[1])>1 else 0),w[1]+sy*.3,lo-.1),.032,5)
+            sx=1 if p[0]>cx else -1; sy=1 if p[1]>cy else -1; w=((x1 if sx>0 else x0)-sx*.12,(y1 if sy>0 else y0)+sy*.06); g=(w[0],p[1]+sy*.075) if front is not L else (p[0]+sx*.075,w[1]); bar(P,D,(*g,ze-.06),(*g,ze-.2),.032,5); bar(P,D,(*g,ze-.2),(*w,ze-.5),.032,5); lo=P.low(*w) if getattr(P,"low",0) else .08; import geya_drain; end=(w[0]+(sx*.3 if lo>1 and (front is not L or P.low(w[0]+sx*.2,w[1])>1) else 0),w[1]+sy*.3,lo-.1); deferred=geya_drain.upper(P,D,w,ze,lo,end); (bar(P,D,(*w,ze-.5),(*w,lo),.032,5),lo>1 and bar(P,D,(*w,lo),end,.032,5)) if not deferred else None
             for k in(1.0,2.6,4.2): (k<lo) or (P.box(D,w[0]-.045,w[0]+.045,min(w[1],w[1]-sy*.06),max(w[1],w[1]+sy*.04),k,k+.025) if k<ze-.6 else 0)
     if r.random()<.55: antenna(P,cx+r.uniform(-1,1)*(1 if long else 0),cy+(0 if long else r.uniform(-1,1)),t+.02,r)
 def geya(P,m,wl,R1,R2,z,k,r,L,e=.45):
@@ -64,7 +64,7 @@ def geya(P,m,wl,R1,R2,z,k,r,L,e=.45):
             if end in ex: continue
             q=[f(0,u),f(d,u),(*f(d,u)[:2],z)]; P.poly(wl,q); P.poly(wl,q[::-1])
         if L>=3:
-            slope(P,m,A,B,b,a,kind); W=math.dist(A,B); x,y=(B[0]-A[0])/W,(B[1]-A[1])/W; o=(y,-x); g=lambda q,v,h:(A[0]+x*q+o[0]*v,A[1]+y*q+o[1]*v,A[2]+h); D=r.choice(("雨どい","サッシ","鼻_茶")); bar(P,D,g(0,.075,-.055),g(W,.075,-.055),.05,6); q=.5
+            import geya_drain; rstart=geya_drain.mark(P); slope(P,m,A,B,b,a,kind); rend=geya_drain.mark(P); W=math.dist(A,B); x,y=(B[0]-A[0])/W,(B[1]-A[1])/W; o=(y,-x); g=lambda q,v,h:(A[0]+x*q+o[0]*v,A[1]+y*q+o[1]*v,A[2]+h); D=r.choice(("雨どい","サッシ","鼻_茶")); gs=geya_drain.mark(P); bar(P,D,g(0,.075,-.055),g(W,.075,-.055),.05,6); ge=geya_drain.mark(P); geya_drain.gutter(P,fc,D,g(0,.075,-.055),g(W,.075,-.055),rstart,rend,gs,ge); q=.5
             while q<W: P.poly(D,[g(q-.012,.014,-.12),g(q+.012,.014,-.12),g(q+.012,.115,-.105),g(q-.012,.115,-.105)]); q+=.9
             bar(P,"サッシ",(*f(d-.03,b0 if lo in ex else u0)[:2],z+k*d+.03),(*f(d-.03,b1 if hi in ex else u1)[:2],z+k*d+.03),.03,4)
     if len(ex)>1:                                                              # 角の棟
@@ -219,6 +219,112 @@ def cap(P,wa,a,b,y0,y1,h,r):
 def wall(P,x0,x1,y0,y1,n,r):
     """壁の足もとの水切りと、階の境の胴差"""
     for z,t,k,m in(((.45,.05,.05,"サッシ"),) + (((3.22,.13,.028,r.choice(("鼻_茶","鼻_白"))),) if n>1 and r.random()<.55 else ())): P.box(m,x0-k,x1+k,y0-k,y1+k,z,z+t,bottom=True)
+def _gas_group(P,b,t,y,dz=0.):
+    """同じ2本、台、壁側の留め。場所を変える場合も一体として動かす。"""
+    [(drum(P,"鉄_灰",b+t*.27,y+.36*i,.155,.155,.06+dz,1.12+dz,12),drum(P,"鉄",b+t*.27,y+.36*i,.09,.09,1.12+dz,1.27+dz,8)) for i in range(2)]
+    P.box("側溝",*sorted((b+t*.08,b+t*.46)),y-.2,y+.56,dz,.06+dz)
+    bar(P,"鉄",(b+t*.02,y+.18,1.0+dz),(b+t*.10,y+.18,1.0+dz),.02,4)
+def _gas_hits_ac(P,b,t,y):
+    """実際に出た室外機とボンベの胴を照合。重なりがなければ従来どおり。"""
+    u=b+t*.27
+    for X,Y,Z in getattr(P,"_ac_reservations",()):
+        if min(Z[1],1.12)<=max(Z[0],.06): continue
+        for v in (y,y+.36):
+            if math.hypot(max(X[0]-u,0,u-X[1]),max(Y[0]-v,0,v-Y[1]))<.155: return True
+    return False
+def _gas_hits_opening_equipment(P,b,t,y):
+    """実生成済みの段、窓枠、設備箱が既存ボンベ組に重なるか。
+       どの家でも調べる（はじめの3軒は dotsくんの検収ずみ）"""
+    L=getattr(P,"l",None);start=getattr(P,"_equipment_face_start",None)
+    if not L or start is None:return False
+    X=tuple(sorted((b+t*.08,b+t*.46)));Y=(y-.20,y+.56);gx=b+t*.27
+    def loc(p):return ((p[0]-P.x)*P.c+(p[1]-P.y)*P.s,(p[1]-P.y)*P.c-(p[0]-P.x)*P.s,p[2]-P.z)
+    if start[0]=="rec": faces=iter(P.F[start[1]:])
+    else:faces=((m,[loc(P.M.v[m][i]) for i in idx]) for m,F in P.M.f.items() for idx in F[start[1].get(m,0):])
+    for m,W in faces:
+        if m not in ("側溝","サッシ","変圧器") or not W:continue
+        A,B,C=[(min(p[k] for p in W),max(p[k] for p in W)) for k in range(3)]
+        if C[1]<.035 or C[0]>1.12:continue
+        if m=="側溝" and C[0]<.06 and A[0]<X[1] and X[0]<A[1] and B[0]<Y[1] and Y[0]<B[1]:return True
+        for gy in (y,y+.36):
+            if C[1]>.06 and C[0]<1.12 and math.hypot(max(A[0]-gx,0,gx-A[1]),max(B[0]-gy,0,gy-B[1]))<.155:return True
+    return False
+def _gas_place(P,b,t,y,y0,y1,w,d,rear=False):
+    """室外機と交差した場合のみ、同じ壁沿いの既存空きへ。
+       実形の面から保守的な空き区間を調べ、敷地外、窓・戸、切込み、階段、
+       車の範囲は使用しない。成立しない家は元位置を残し、要点検を記録する。追加の歩行帯も空ける。
+       美術上の干渉チェックであり、設備施工の基準ではない。"""
+    import doboku
+    start=getattr(P,"_equipment_face_start",None); lot=getattr(P,"l",None)
+    if start is None or not lot or not lot.get("p"): return None
+    Q=lot["p"]; X=tuple(sorted((b+t*.08,b+t*.46))); Xa=tuple(sorted((b,b+t*.12))); Xwalk=tuple(sorted((b+t*.47,b+t*.91))); obs=[]; supports=[]
+    # Frame n/u maps to original lot x/y for side, or (-y,x) for the rear.
+    proj=lambda p:(-p[1],p[0],p[2]) if rear else p
+    unproj=lambda a,c:(c,-a) if rear else (a,c)
+    def world_to_local(p):
+        return proj(((p[0]-P.x)*P.c+(p[1]-P.y)*P.s,(p[1]-P.y)*P.c-(p[0]-P.x)*P.s,p[2]-P.z))
+    def meet(a,b,pad=0.): return a[0]<=b[1]+pad and b[0]<=a[1]+pad
+    # Mesh is the tile generator; Rec.F is the separate enterable-home recorder.
+    # Both contain the same local exterior geometry but use different storage.
+    if start[0]=="rec": faces=((m,[proj(p) for p in W]) for m,W in P.F[start[1]:])
+    else: faces=((m,[world_to_local(P.M.v[m][i]) for i in idx]) for m,F in P.M.f.items() for idx in F[start[1].get(m,0):])
+    for m,W in faces:
+        if not W: continue
+        A,B,C=[(min(p[k] for p in W),max(p[k] for p in W)) for k in range(3)]
+        if not (meet(A,X,.04) or meet(A,Xa,.015) or meet(A,Xwalk,.005)): continue
+        if C[0]<1.50 and C[1]>.018:
+            # Preserve the original decorative anchor's spacing; do not move the wall.
+            if C[0]<1.30 and meet(A,X,.025): obs.append((B[0]-.025,B[1]+.025,"body"))
+            if meet(A,Xwalk,.005): obs.append((B[0]-.01,B[1]+.01,"walk"))
+            if meet(A,Xa,.001) and C[1]>.965 and C[0]<1.035 and max(t*(A[0]-b),t*(A[1]-b))>.004:
+                obs.append((B[0]-.035,B[1]+.035,"anchor"))
+        elif m in ("地面","土","砕石","芝生","歩道") and C[1]-C[0]<.0005 and -.04<C[0]<.018:
+            supports.append(([(p[0],p[1]) for p in W],C[1]))
+    if rear and (getattr(P,"_gd",None) or {}).get("fc")=="B":
+        terminal=P.D["R"][0][0]+.12
+        obs.append((terminal-.075,terminal+.075,"body"))   # 雨どいが下りる所は、あけておく
+    face="B" if rear else ("R" if t>0 else "L")
+    # Openings are reserved from the actual plan, even if some draw mode has no wall mesh.
+    for o in getattr(P,"D",{}).get("mado",()):
+        if o["f"]!=0 or o["face"]!=face or o["z0"]>1.30: continue
+        e=max(.16,o["u1"]-o["u0"]) if o["k"] in ("玄関","勝手口") else .16
+        obs.append((o["u0"]-e,o["u1"]+e,"body"))
+    f=getattr(P,"saka",None) or {}; forbidden=list(f.get("ana",()))
+    car=f.get("car")
+    if car: forbidden.append((*car["x"],car["y"]-car["dep"]))
+    # A flag-lot's approach / stair opening is protected even where it is level.
+    if f.get("g") and (f.get("mono") or f.get("hata")):
+        forbidden.append((*f["g"],f["yf"]-f.get("dep",0)-.45))
+    # Fixed transverse width. Search closest along the selected wall at 20mm steps;
+    # no arbitrary move to the front, other side, beside a door, or into a lot opening.
+    def check(v):
+        Y=(v-.20,v+.56)
+        corner=.44 if rear else .12                            # 裏へ回る角は、人の幅だけあける
+        if Y[0]<y0+corner or Y[1]>y1-corner or any(meet((v+.18-.02,v+.18+.02) if k=="anchor" else Y,(a,c)) for a,c,k in obs): return None
+        corners=[unproj(a,c) for XX in (X,Xwalk) for a in XX for c in Y]
+        xx=[a for a,_ in corners]; yy=[c for _,c in corners]
+        if any(meet((min(xx),max(xx)),(a-.12,c+.12)) and max(yy)>z-.12 for a,c,z in forbidden): return None
+        # Require an actual 0.44m-wide exterior passage outside the new footprint,
+        # not just the unchanged worst cross-section at another obstacle.
+        for a in Xwalk:
+            for c in (Y[0],sum(Y)/2,Y[1]):
+                q=P.p(*unproj(a,c),0)[:2]
+                if not doboku.inside(Q,*q) or doboku.rim(Q,*q)<.045: return None
+        # Original pad never crosses the wall, but on irregular parcels the edge may
+        # be angled. The actual lot polygon and its retaining cap are kept clear.
+        pts=[(X[0]+(X[1]-X[0])*a/4,Y[0]+(Y[1]-Y[0])*c/8) for a in range(5) for c in range(9)]
+        z=[]
+        for a,c in pts:
+            q=P.p(*unproj(a,c),0)[:2]
+            if not doboku.inside(Q,*q) or doboku.rim(Q,*q)<.16: return None
+            z.append(max([-.012]+[h for F,h in supports if doboku.inside(F,a,c)])) # 同じ平らな敷地面、上に庭の土がある場合はその面
+        if max(z)-min(z)>.002: return None
+        return v,max(z)
+    for i in range(0 if rear else 1,math.ceil((y1-y0)/.02)+1):
+        for v in (y+.02*i,y-.02*i):
+            q=check(v)
+            if q is not None: return q
+    return None
 def niwa(P,x0,x1,y0,y1,w,d,n,r):
     """家の足もと。門から玄関までの踏み石、横と裏の物（物置、ガスのボンベ、水栓、物干し）、妻の換気口、表札"""
     e=d/2-getattr(P,"fumi",0); u=getattr(P,'gx',x0+1.0); k=r.random()
@@ -226,8 +332,11 @@ def niwa(P,x0,x1,y0,y1,w,d,n,r):
         if k<.5: P.box("歩道",u-.55,u+.55,y1+1.3,e-.02,-.04,.035)
         else: z=y1+1.62; m=r.choice(("側溝","段石")); [P.box(m,u-.27+.1*(i%2),u+.23+.1*(i%2),z+.62*i-.2,z+.62*i+.22,-.03,.04) for i in range(int((e-z-.1)/.62)+1)]
     L,Q=x0+w/2,w/2-x1; s=-1 if L>Q else 1; g=max(L,Q); sx=(x0 if s<0 else x1)                # あいている方の横
+    gas_later=None
     if r.random()<.5 and min(L,Q)>.62:                                                   # ガスのボンベは、せまい方の横
-        t=-s; b=x1 if t>0 else x0; y=y0+r.uniform(.6,1.4); [(drum(P,"鉄_灰",b+t*.27,y+.36*i,.155,.155,.06,1.12,12),drum(P,"鉄",b+t*.27,y+.36*i,.09,.09,1.12,1.27,8)) for i in range(2)]; P.box("側溝",*sorted((b+t*.08,b+t*.46)),y-.2,y+.56,0,.06); bar(P,"鉄",(b+t*.02,y+.18,1.0),(b+t*.10,y+.18,1.0),.02,4)
+        t=-s; b=x1 if t>0 else x0; y=y0+r.uniform(.6,1.4)
+        if _gas_hits_ac(P,b,t,y) or _gas_hits_opening_equipment(P,b,t,y): gas_later=(b,t,y)
+        else: _gas_group(P,b,t,y)
     if g>1.5 and not(w-(x1-x0)>3.4) and not getattr(P,"masu",0):                                                      # 物置（車の無い家だけ）
         a,b=sorted((sx+s*(g-.95),sx+s*(g-.2))); y=y0+.4; m=r.choice(("鉄板_灰","鉄板_緑","室外機")); P.box(m,a,b,y,y+1.5,.08,1.88); P.box("屋根_灰",a-.05,b+.05,y-.05,y+1.58,1.88,1.95,bottom=True); f=a if s>0 else b; [P.side("サッシ",y+.04+.72*i,y+.72+.72*i,.12,1.84,f-s*(.006+.004*i),-s) for i in range(2)]; [P.box("側溝",a+.02,b-.02,v,v+.15,0,.08) for v in(y+.05,y+1.3)]
     if r.random()<.55: t=x1-r.uniform(.3,.8); P.box("側溝",t-.05,t+.05,y1+.12,y1+.22,0,.86); bar(P,"車_銀",(t,y1+.22,.74),(t,y1+.33,.72),.014,5); P.box("側溝",t-.24,t+.24,y1+.14,y1+.60,0,.09)                                          # 外の水栓
@@ -239,6 +348,18 @@ def niwa(P,x0,x1,y0,y1,w,d,n,r):
             if o>0 and abs(x+.18-getattr(P,'gx',x0+1))<1.1: x+=1.82; continue
             P.front("鉄",x,x+.36,.17,.33,y+.034*o,o); [P.front("基礎",x+.09*i-.008,x+.09*i+.008,.17,.33,y+.038*o,o) for i in range(1,4)]; x+=1.82
     P.box(r.choice(("墓石","木","看板_白")),u0_:=getattr(P,'gx',x0+1)+getattr(P,'hh',.45)+.17,u0_+.24,y1,y1+.03,1.62,1.74)                 # 表札
+    if gas_later:
+        b,t,y=gas_later; q=_gas_place(P,b,t,y,y0,y1,w,d)
+        if q:
+            P._gas_move=(y,q,"side"); _gas_group(P,b,t,*q)
+        else:
+            # On a narrow side passage, try the adjacent rear wall instead of
+            # extending the obstructed stretch. The same geometry is rigidly rotated 90° toward the rear.
+            u=x0+.32 if t<0 else x1-.68; v=_gas_place(P,-y0,1,u,x0,x1,w,d,rear=True)
+            P._gas_move=(y,v,("rear_left" if t<0 else "rear_right") if v else "unresolved")
+            if v:
+                Q=kit.Put(P.M,P.x,P.y,math.atan2(P.s,P.c)-t*math.pi/2,P.z); _gas_group(Q,-t*y0,t,v[0] if t>0 else -v[0]-.36,v[1])
+            # どこにも置けない家は、都市ガスの家。ボンベは無い
 def tsuma(P,m,x0,x1,y0,y1,z,h,r):
     """切妻の三角の壁。換気の格子と、梁の先"""
     q=r.choice(("サッシ","鼻_茶")); w=.26; c=z+h*.42; long=x1-x0>=y1-y0

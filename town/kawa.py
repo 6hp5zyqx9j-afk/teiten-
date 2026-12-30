@@ -1,6 +1,6 @@
 """谷川と橋。町の谷を下る、コンクリートの護岸の川。低い水、草の生えた中州、川ぞいの道と桜の並木、橋。大きな梨野川は oogawa.py
    座標は川の中心から: x は流れに沿って、y は左へ。高さは岸から。曲がりと傾きには、そのまま沿う"""
-import math,city,kit,michi,senro,functools,suimon
+import math,city,kit,michi,senro,functools,suimon,michishita
 from city import R
 Y=0; EDGE=5.4; FOOT=4.6; BERM=3.4; DEEP=-2.55; WATER=-3.0; OUT=11.5      # 岸の上、壁の足もと、足場の先、足場の高さ、水面、川の土地の端
 class On(kit.Put):
@@ -37,7 +37,7 @@ def face(P,m,x0,x1,a,b,s):
     """岸に沿う面。a,b は (|y|, z)。s=1 が南の岸"""
     q=[(x0,s*a[0],a[1]),(x1,s*a[0],a[1]),(x1,s*b[0],b[1]),(x0,s*b[0],b[1])]; P.poly(m,q if s>0 else q[::-1])
 def bank(M,x0,x1,L):
-    P=On(M,0)
+    P=On(M,0); michishita.bind(P,x0,x1)
     for a,b in cut(x0,x1,6):
         P.poly("川",[(a,-BERM-.2,WATER),(b,-BERM-.2,WATER),(b,BERM+.2,WATER),(a,BERM+.2,WATER)])
         for s in(-1,1):
@@ -110,7 +110,7 @@ def rails(P,a,b,s,L):
         for z,t in((.62,.018),(1.08,.028)): michi.bar(P,"柵",(u,y,z),(v,y,z),t,6)
 def side(M,x0,x1,L):
     """川ぞいの道、並木、ベンチ"""
-    P=On(M,0)
+    P=On(M,0); michishita.bind(P,x0,x1)
     for s in(-1,1):
         r=R("川ぞい",round(x0),s)
         for c,d in cut(x0,x1,6):
@@ -137,7 +137,11 @@ class Over(kit.Put):
 def cross(M,way,q0,w0,k0,L):
     """橋。桁、欄干、親柱。面と白線は道の側が描く"""
     w=way.w; P=Over(M,way,q0); r=R("橋",getattr(way,"id",way.no)); h=w/2; b=(EDGE+.45)*w0/h+h*abs(k0)*.6; big=w>=14
-    P.box("護岸",-h-.42,h+.42,-b,b,-.62,-.02,bottom=True); n=max(2,round(w/1.9)); [P.box("側溝",x-.16,x+.16,-b,b,-1.02,-.62,bottom=True) for x in [(-h+.3)+(2*h-.6)*i/n for i in range(n+1)]]
+    e=h+.42
+    for c,d in cut(-b,b,1.1):                                            # 桁は短く刻んで、道の波に沿わせる（1枚だと、道のくぼみで上へ出る）
+        P.poly("護岸",[(-e,c,-.05),(e,c,-.05),(e,d,-.05),(-e,d,-.05)]); P.poly("護岸",[(-e,d,-.62),(e,d,-.62),(e,c,-.62),(-e,c,-.62)]); [P.poly("護岸",[(x,c,-.62),(x,d,-.62),(x,d,-.02),(x,c,-.02)][::-1 if x<0 else 1]) for x in(-e,e)]
+    for y in(-b,b): P.poly("護岸",[(e,y,-.62),(-e,y,-.62),(-e,y,-.05),(e,y,-.05)][::1 if y>0 else -1])
+    n=max(2,round(w/1.9)); [P.box("側溝",x-.16,x+.16,-b,b,-1.02,-.62,bottom=True) for x in [(-h+.3)+(2*h-.6)*i/n for i in range(n+1)]]
     if way.kind=="人道橋": [michi.band(M,"歩道",way,0,way.L,-h,h,.0,None,3),michi.band(M,"側溝",way,0,way.L,h,0,-.3,0,3),michi.band(M,"側溝",way,0,way.L,-h,0,-.3,0,3)]
     if L<3: return
     k=r.choice((0,1,2)) if not big else 2; m=r.choice(("壁_薄緑","柵","屋根_青","柵"))

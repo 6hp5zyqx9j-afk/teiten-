@@ -60,10 +60,12 @@ def plan(f,w,d,r):
     if x1-x0<4.4: k=min(4.4,w-.9); x0=max(-w/2+.45,min((x0+x1-k)/2,w/2-.45-k)); x1=x0+k
     am,bm=madori.masu(x0,x1,y0,y1); return x0,x0+am*madori.G+.15,y1-bm*madori.G-.15,y1                 # 尺貫のますに合わせる
 def house(P,w,d,r,L):
+    P._gas_move=None; P._ac_reservations=[]; P._equipment_face_start=(("mesh",{m:len(F) for m,F in P.M.f.items()}) if hasattr(P.M,"f") else ("rec",len(P.F)) if hasattr(P,"F") else None) if L>=3 else None
     k_=getattr(P,"saka",None); x0,x1,y0,y1=plan(k_,w,d,r); a_=x1-x0
     wl,rf=r.choice(WALL),r.choice(ROOF); D=madori.ie(P,x0,x1,y0,y1,w,d,madori.key(P),bool(k_ and k_.get("kagami"))); P.D=D; n=D["n"]; z=.45+2.85*n; wl,rf=age(P,wl,rf); R1,R2=D["R"][0],D["R"][-1]; sou=all(abs(u-v)<.01 for u,v in zip(R1,R2)); gx=P.gx=D["gx"]; era=getattr(P,"era",1985)      # 間取りは madori.py
     P.box("基礎",x0-.03,x1+.03,y0-.03,y1+.03,0,.45); lw=split(P,wl) if n>1 else wl; h1=(3.24 if sou else madori.HIKUI) if n>1 else z; K=[(lw,R1,.45,h1)]+([(wl,R2,h1,z)] if n>1 else []); fine=L>=3; q=omote.rnd(P,"家"); ri=random.Random(q.random()); k=r.random(); P.kabe=K if getattr(P,"open",0) else None
     ex=(R2[0]-R1[0],R1[1]-R2[1],R2[2]-R1[2],R1[3]-R2[3]); P.low=None if sou else lambda x,y: next((madori.HIKUI+madori.KOUBAI*e-.02 for e,t in zip(ex,(x<R2[0],x>R2[1],y<R2[2],y>R2[3])) if t and e>.05),.08)      # 2階の雨どいは、下の屋根まで
+    import geya_drain; geya_drain.begin(P,L,R1,R2)
     if not P.kabe: [P.box(m,*R,u,v) for m,R,u,v in K]
     if sou and lw!=wl: P.box("鼻_茶" if era<1990 else "サッシ",x0-.03,x1+.03,y0-.03,y1+.03,3.19,3.30,bottom=True)
     if k<.5 or (k>=.88 and era<1996 and R2[1]-R2[0]<9): h=r.uniform(1.3,2); gable(P,rf,wl,*R2,z,h); (ie.roof(P,"切妻",rf,*R2,z,h,ri),ie.tsuma(P,wl,*R2,z,h,omote.rnd(P,"妻"))) if fine else 0
@@ -74,7 +76,9 @@ def house(P,w,d,r,L):
         for o in D["mado"]: ie.mado(madori.Men(P,o["face"],D["R"][o["f"]]),o,D["R"][o["f"]],L,ri)
         hh=P.hh=D["hh"]; P.box("壁_灰",gx-hh-.25,gx+hh+.45,y1,y1+.9,2.65,2.78); b=D["bal"]; F1=lambda fc:[(o["u0"],o["u1"]) for o in D["mado"] if o["f"]==0 and o["face"]==fc]
         ac=next((u for fc,e0,e1 in(("B",x0,x1),("R",y0,y1),("L",y0,y1)) for u in(e1-1.35,e0+.45,(e0+e1)/2-.4) if dict(B=y0+d/2,R=w/2-x1,L=x0+w/2)[fc]>.55 and all(u+.95<a or u-.1>c for a,c in F1(fc)) for P.shitsu in((fc,),)),None)      # 室外機は、窓も戸も無い所へ
-        if ac is not None: ie.soto(madori.Men(P,P.shitsu[0],R1),ac,ac+.8,.12,.45,0,1,2.2,fine)
+        if ac is not None:
+            Q=madori.Men(P,P.shitsu[0],R1); ie.soto(Q,ac,ac+.8,.12,.45,0,1,2.2,fine)
+            A,B=Q.m(ac,.12,.07),Q.m(ac+.8,.45,.62); P._ac_reservations.append(tuple(sorted((a,b)) for a,b in zip(A,B)))
         if b: B=madori.Men(P,b["face"],R2); u,v,e=b["u0"],b["u1"],b["dep"]; B.box(wl,u,v,0,e,2.95,3.05); B.box(wl,u,v,e-.07,e,3.05,4.1); ie.balcony(B,u,v,0,e,3.05,ri) if fine else 0
         k=r.random() if n>1 else 0
     if L>=3:
@@ -102,6 +106,7 @@ def house(P,w,d,r,L):
         if r.random()<.45: q=(r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5); e=r.uniform(2,4.2); tree(P,*q,e,r,.7) if not k_ or not any(u-.5<q[0]<v+.5 and q[1]>y_-.5 for u,v,y_ in k_["ana"]+[(*k_["g"],d/2-k_["mae"])]) else 0
         if w-a_>3.4 and (not c or c["k"] in("すりつけ","下りすりつけ","平ら")) and not(k_ and not c and abs(k_["h"])>.36): car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-(2.6 if not c else max(2.6,min(c["dep"]+1.9,d-3.2))),r)
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False,D=D); michi.yard(P,x0,x1,y1,d/2-fumi,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
+        geya_drain.finish(P)
     elif k_ and L>=2: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
     return (x0+x1)/2,y1+.1,z-.4
 def ura_(P): import uramichi; return uramichi.on(P)
