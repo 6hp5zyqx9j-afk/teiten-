@@ -37,7 +37,7 @@ def lay():
     """掛け布団の真ん中の面。1つめの向きが足から頭、2つめが横"""
     n,m=78,60; s=np.linspace(0,1.568,n); u=np.linspace(0,1.164,m); S,U=np.meshgrid(s,u,indexing="ij"); x=LEFT+.012+U*(RIGHT-LEFT-.02)/1.164; y=FOOT+.01+S*(HEAD-FOOT-.02)/1.568
     skew=lambda x: .030*(x-2.95)+.012*np.sin(5.3*x)                                                                  # 朝、足で押しやったままの、わずかな斜め
-    P=np.stack([x+.007*wave(U,S,8,5),y,x*0],-1); P=settle(U,S,P,lambda x,y: bedtop(x,y)+WAD,(LEFT,RIGHT,FOOT-.03,HEAD+.06)); P[...,1]+=skew(P[...,0])*np.clip((P[...,1]-FOOT)/1.2,0,1); P[...,2]+=.027*np.clip(wave(P[...,0],P[...,1],17,5.5),-.4,1.6)*np.clip((edge(P[...,0],P[...,1])-.02)/.15,0,1); return U,S,P
+    P=np.stack([x+.007*wave(U,S,8,5),y,x*0],-1); P=settle(U,S,P,lambda x,y: bedtop(x,y)+WAD,(LEFT,RIGHT,FOOT-.03,HEAD+.06)); P[...,1]+=skew(P[...,0])*np.clip((P[...,1]-FOOT)/1.2,0,1); P[...,2]+=.038*np.clip(wave(P[...,0],P[...,1],17,5.5),-.4,1.6)*np.clip((edge(P[...,0],P[...,1])-.02)/.15,0,1); return U,S,P
 def tack(U,S): return np.hypot((U/CELL+.42)%1-.5,(S/CELL+.27)%1-.5)*CELL                                             # とじ糸までの長さ
 def crease(U,S,seed):
     """布の面の細いしわ。山が細く、所々で切れる"""
@@ -54,7 +54,7 @@ def quilt():
     up=Q[idx]+N[idx]*g; up[...,2]+=.007*np.clip(wave(U[idx],S[idx],31,13),-.3,2)*np.clip(d*4,0,1); up[...,1]+=(.030*np.sin(4.1*U[0]+.7)+.012*np.sin(11*U[0]))[None]*d
     turn=[(P[-1]+up[0])/2+N[-1]*g/2*math.sin(q)+np.array([0,1.15,0])*g/2*math.cos(q) for q in np.radians([-60,-30,0,30,60])]; a=np.concatenate([P,np.array(turn),up]); s=np.concatenate([S[:,0],L+g*1.6*np.arange(1,6)/6,L+g*1.6+d[:,0]*k*(S[1,0]-S[0,0])])
     P=finer(a); U,S=[finer(q[...,None])[...,0] for q in np.broadcast_arrays(U[:1],s[:,None])]
-    puff=1-np.exp(-(tack(U,S)/.066)**2); t=WAD*(.20+.86*puff)*(1+.07*wave(U,S,21,17))*(1-.28*np.exp(-((S-L-.04)/.05)**2)); A,B=shell(P,t,U,S,1); n=normal(P); c=crease(U,S,40)*np.where(S>L,.0095,.0065)*(.35+.65*puff)*(1-np.exp(-((S-L-.04)/.07)**2)); A+=n*c[...,None]; B-=n*c[...,None]*.6; return A,B,U,S,L
+    puff=1-np.exp(-(tack(U,S)/.066)**2); t=WAD*(.14+.94*puff)*(1+.07*wave(U,S,21,17))*(1-.28*np.exp(-((S-L-.04)/.05)**2)); A,B=shell(P,t,U,S,1); n=normal(P); c=crease(U,S,40)*np.where(S>L,.015,.0105)*(.35+.65*puff)*(1-np.exp(-((S-L-.04)/.07)**2)); A+=n*c[...,None]; B-=n*c[...,None]*.6; return A,B,U,S,L
 def grid_of(A):
     """上の面の高さを、升目に写す"""
     X=np.linspace(LEFT-.1,RIGHT+.1,130); Y=np.linspace(FOOT-.1,1.2,90); H=bedtop(*np.meshgrid(X,Y,indexing="ij")); F=A.reshape(-1,3); i=np.round((F[:,0]-X[0])/(X[1]-X[0])).astype(int); j=np.round((F[:,1]-Y[0])/(Y[1]-Y[0])).astype(int); ok=(i>=0)&(i<130)&(j>=0)&(j<90); np.maximum.at(H,(i[ok],j[ok]),F[ok,2]); H=np.maximum(soft(H,2),H)
@@ -90,8 +90,8 @@ def cotton(m,kind):
     if not s.ok: return 0
     g=s.g; M,sub,add=s.M,s.sub,s.add; uv=s.t.nodes.new("ShaderNodeUVMap"); uv.uv_map="布"; p=s.t.nodes.new("ShaderNodeSeparateXYZ"); s.t.links.new(uv.outputs[0],p.inputs[0]); u,v=p.outputs[0],p.outputs[1]
     if kind=="青":
-        s.col=(.150,.235,.310,1); w=g.m("ABSOLUTE",sub(g.m("MODULO",add(u,10.),.062),.031)); s.mul(g.ramp(w,.0165,.0150,.0,.75),(.80,.83,.87)); s.mul(g.ramp(g.m("ABSOLUTE",sub(w,.0215)),.0016,.0006,.0,.6),(1.6,1.48,1.34))      # 織りの縞。濃い帯と、生成りの細い筋
-        s.mul(M(g.ramp(s.big,.36,.66),.65),(1.30,1.24,1.15)); s.mul(M(g.ramp(s.up,.5,1.),g.ramp(s.y,1.0,1.9),.45),(1.22,1.17,1.10))                    # 窓の側の日焼け
+        s.col=(.158,.222,.275,1); w=g.m("ABSOLUTE",sub(g.m("MODULO",add(u,10.),.062),.031)); s.mul(g.ramp(w,.0165,.0150,.0,.55),(.80,.83,.87)); s.mul(g.ramp(g.m("ABSOLUTE",sub(w,.0215)),.0016,.0006,.0,.42),(1.6,1.48,1.34))      # 織りの縞。濃い帯と、生成りの細い筋
+        s.mul(M(g.ramp(s.big,.36,.66),.85),(1.36,1.30,1.20)); s.mul(M(g.ramp(s.up,.5,1.),g.ramp(s.y,1.0,1.9),.45),(1.22,1.17,1.10))                    # 窓の側の日焼け
     elif kind=="白": s.col=(.60,.585,.535,1); s.mul(M(g.ramp(s.big,.42,.66),.6),(.90,.86,.76)); s.mul(M(g.ramp(s.mid,.52,.70),.35),(.88,.83,.72))                    # 衿とシーツの、洗いざらしの黄ばみ
     elif kind=="枕":
         s.col=(.58,.560,.500,1); x,y=sub(s.x,2.965),sub(s.y,2.175); d=add(g.m("SQRT",add(M(x,x),M(M(y,y),1.6))),M(sub(s.mid,.5),.05)); s.mul(M(g.ramp(d,.17,.05),.75),(.88,.80,.66))                                                  # 頭のあたる所の、うすい汗じみ
@@ -128,7 +128,7 @@ def improve():
     for o in list(D.collections["FURNITURE"].all_objects):
         a,b=box(o) if o.type=="CURVE" else (None,None)
         if a and base(o)=="割り縫い" and abs(a[0]-2.442)<.03 and abs(b[1]-2.348)<.03: line(o,rim[51],.0018)
-        elif a and(base(o)=="キルティング" or base(o)=="折返し口" and a[0]>2.4 and b[1]<2.5):
+        elif a and(base(o)=="キルティング" or base(o) in("折返し口","織端") and a[0]>2.4 and b[1]<2.5):
             for c in list(o.users_collection): c.objects.unlink(o)
             o.use_fake_user=True; n+=1
     h=0
