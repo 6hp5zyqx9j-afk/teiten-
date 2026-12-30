@@ -1,6 +1,6 @@
 """線路。砕石と枕木とレール、駅ですれ違う2本の線、踏切、道をまたぐ鉄橋、川の鉄橋、トンネルの口、駅のホーム、線路ぎわの柵と草。
    座標は線路の中心から: x は線路に沿って進む向き、y は左（北）へ。高さは線路の地面から。曲がりと坂には、そのまま沿う"""
-import math,city,kit,michi,parts,functools
+import math,city,kit,michi,parts,functools,kidou
 KEI,SHA="TOWN_踏切警報機","TOWN_踏切遮断機"                               # dotsくんの形。届いていれば、簡単な形の代わりに置く
 from city import R
 HALF=1.62; RISE=3.2; FENCE=4.5; TOP=.158; GA=.55      # 渡り板の半分の幅、坂の始まり、柵の位置、板の高さ（レールの頭は .1735）、レールまで
@@ -127,17 +127,18 @@ def bed(M,L,x):
             if t is city.rail(): out+=[(t,c,d) for c,d in clear(u,v,[(tunnel()[0]+14,tunnel()[1]-14)]) if d>c]
             elif v>u: out.append((t,u,v))
     for u,v in W.inside(*x):                                                 # 2本の線の間も砕石
-        u,v=max(u,s-LOOP[1]+14),min(v,s+LOOP[1]-14); v>u and michi.band(M,"砕石",W,u,v,-1.0,1.0,.04,None,6)
+        u,v=max(u,s-LOOP[1]+14),min(v,s+LOOP[1]-14); v>u and michi.band(M,"道床" if L>=3 else "砕石",W,u,v,-1.0,1.0,.04,None,6)
     for t,a,b in out:
         gap=spans() if t is city.rail() else []
         for u,v in clear(a,b,gap):
+            if L>=3: kidou.sweep(M,t,u,v,kidou.TOKO,lambda i:"道床"); continue
             michi.band(M,"砕石",t,u,v,-1.47,1.47,.05,None,8)
             for s in(-1,1): skirt(M,t,u,v,s)
-        for c in(-GA,GA):
-            michi.band(M,"レール",t,a,b,c-.031,c+.031,.1735,None,8)
-            if L>=3: [michi.band(M,"レール",t,a,b,c+s*.031,0,.06,.1735,8) for s in(-1,1)]
+        if L>=3:                                                             # 近くは、レールの断面、枕木、石の粒まで（kidou.py）
+            kidou.rails(M,t,a,b); no=[k[0] for k in tracks()].index(t); kidou.ties(M,t,a,b,no,t is not W,gap+[(q-w-.6,q+w+.6) for q,k,_,w,_ in kiri() if k=="踏切" and t is W]+[tunnel()]); continue
+        for c in(-GA,GA): michi.band(M,"レール",t,a,b,c-.031,c+.031,.1735,None,8)
         if L>=2:
-            n=max(1,round((b-a)/(.62 if L>=3 else 1.24)))
+            n=max(1,round((b-a)/1.24))
             for i in range(n): P=michi.Way(M,t,a+(b-a)*(i+.5)/n,0); P.box("枕木",-.11,.11,-1.0,1.0,.02,.095)
 def skirt(M,t,a,b,s):
     """砕石のすそ"""
@@ -264,6 +265,10 @@ def side(M,x,L):
                 q+=r.uniform(.10,.36) if math.sin(q*.21+s)+math.sin(q*.083)>-.6 else r.uniform(.5,1.6); wide=abs(q-q0)<92; y=s*(FENCE+r.gauss(0,.22) if r.random()<.6 and not wide else r.uniform(4.0,8.6) if wide and abs(q-q0)>60 else r.uniform(2.0,FENCE))
                 if not(abs(q-q0)<61): tuft(On(M,min(b-.1,q),y,soil=True),0,0,r)
         for c,d in clear(a,b,[loop]):
+            import kusa
+            for s in(-1,1):                                                  # 砕石のすそから、草の上へこぼれた小石
+                r=R("こぼれた石",round(c),s); q=c+r.random()
+                while q<d: kusa.put(On(M,q,s*r.uniform(1.92,2.2),soil=True),"小石",0,0,r,.004,r.uniform(.9,1.5)); q+=r.uniform(.4,1.3)
             s=1; michi.band(M,"側溝",W,c,d,2.35,2.67,.075,None,8); [michi.band(M,"側溝",W,c,d,o,0,-.03,.075,8) for o in(2.35,2.67)]; [On(M,q,2.51).box("側溝",-.03,.03,-.16,.16,-.03,.074) for q in(c+.03,d-.03)]      # ケーブルを通す溝のふた
             q=math.ceil(c/.9)*.9
             while q<d-.05: P=On(M,q,2.51); P.poly("鉄",[(-.007,-.16,.0765),(.007,-.16,.0765),(.007,.16,.0765),(-.007,.16,.0765)]); q+=.9
