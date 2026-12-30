@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi
+import asobi,ekimae
 import depato as depato_naka
 from city import R
 C={"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -67,13 +67,7 @@ def cars(P,x0,x1,y0,y1,r,L,fill=.45):
 def pole_sign(P,x,y,r,s,h=8.,w=1.9,m=None):
     m=m or r.choice(("看板_白","看板_青","看板_黄","看板_緑")); [P.box("鉄_灰",x+u-.09,x+u+.09,y-.09,y+.09,0,h) for u in(-w*.35,w*.35)]; ak=(lambda c: c.replace("看板_","看板灯_")) if s=="ナシノ" else str; i=r.choice(omote.INK[m]); P.box(ak(m),x-w,x+w,y-.18,y+.18,h-2.3,h,bottom=True); k=min(.8,(2*w-.4)/(len(s)*.98))
     for o in(1,-1): Q=at(P,x,y,0 if o>0 else math.pi); omote.text(Q,ak(i) if i.startswith("看板_") else i,s,omote.width(s,k)/2,h-.75,k,.185)
-def bus(P,x,y,a=0.):
-    def make(Q):
-        Q.box("バス_白",-1.2,1.2,-4.6,4.6,.42,1.25); Q.box("バス_緑",-1.21,1.21,-4.61,4.61,.95,1.2); Q.box("バス_白",-1.2,1.2,-4.6,4.6,2.3,2.95); Q.box("窓",-1.17,1.17,-4.57,4.57,1.25,2.3); [Q.box("バス_白",*sorted((s*1.15,s*1.2)),y_-.06,y_+.06,1.25,2.3) for s in(-1,1) for y_ in(-4.5,-3,-1.5,0,1.5,3,4.5)]; Q.front("看板_白",-.7,.7,2.42,2.8,4.61,1)
-        for u in(-1.05,1.05):
-            for v in(-2.6,2.9): [Q.poly("タイヤ",[(u*1.155,v+.48*math.cos(.524*i),.48+.48*math.sin(.524*i)) for i in range(12)][::k]) for k in(1,-1)]
-        Q.box("タイヤ",-1.1,1.1,-3.9,3.9,.3,.42)
-    share.put(P,"バス",make,x,y,0,a)
+bus=ekimae.bus
 # ---- 毎日の暮らしの建物
 def ie_(P,l,w,d,r,L):
     P.dz=0; P.l=l; P.g=l.get("g"); P.saka=saka.foot(l); e=kit.house(P,min(w,17),d,kit.tane(l) if P.g else r,L)
@@ -372,15 +366,6 @@ def henden(P,l,w,d,r,L):
 def shako(P,l,w,d,r,L):
     ground(P,"道_古い",-w/2+.4,w/2-.4,-d/2+.4,d/2-.2,.008); P.box("鉄板_灰",-w/2+4,-w/2+34,-d/2+3,-d/2+17,0,6.5); kit.gable(P,"屋根_青","鉄板_灰",-w/2+4,-w/2+34,-d/2+3,-d/2+17,6.5,2,.3); [P.front("シャッター",x,x+6,.05,5,-d/2+17.03) for x in(-w/2+6,-w/2+15,-w/2+24)]; [bus(P,x,-d/2+10+r.uniform(-.3,.3)) for x in [-w/2+42+4*i for i in range(int((w-50)/4))] if r.random()<.6] if L>=2 else 0; fence(P.M,l,L,r,"網",10,1.6)
 # ---- ひろばと公園
-def hiroba(P,l,w,d,r,L):
-    """駅前広場。バスとタクシーが回る。まん中の島に噴水"""
-    P.M.quad("道",[(q[0],q[1],l["z"]+.0) for q in l["p"]]); a=w>=d; W,D=(w,d) if a else (d,w); Q=P if a else at(P,0,0,math.pi/2); F="TOWN_駅前の噴水"; n=20; e=[(W*.27*math.cos(math.tau*i/n),D*.2*math.sin(math.tau*i/n)) for i in range(n)]
-    Q.poly("歩道",[(*q,.15) for q in e]); [Q.poly("側溝",[(*u,0),(*v,0),(*v,.15),(*u,.15)]) for u,v in zip(e,e[1:]+e[:1])]; parts.has(F) and (parts.rust(F,"石"),parts.on(Q,F,0,0,.15)); p=[tuple(q) for q in l["p"]]; z=l["z"]; c=(sum(q[0] for q in p)/len(p),sum(q[1] for q in p)/len(p)); s=lambda q,k:(q[0]+(c[0]-q[0])*k,q[1]+(c[1]-q[1])*k)
-    for u,v in zip(p,p[1:]+p[:1]):                                                      # まわりの歩道
-        if math.dist(u,v)<.3: continue
-        k=.13; A,B=s(v,k),s(u,k); P.M.quad("歩道",[(*u,z+.14),(*v,z+.14),(*A,z+.14),(*B,z+.14)]); P.M.quad("側溝",[(*B,z),(*A,z),(*A,z+.14),(*B,z+.14)][::-1])
-    trees(Q,L,[(x,y) for x in(-W*.2,W*.2) for y in(-1.2,1.2)],r,(5,7),1); [bus(Q,x,-D*.29,math.pi/2) for x in(-W*.2,W*.06)] if L>=2 else 0; [parts.on(Q,"TOWN_車",x,D*.29,turn=math.pi/2) if parts.has("TOWN_車") and L>=3 else kit.car(at(Q,x,D*.29,math.pi/2),0,0,r) for x in(-W*.24,-W*.12,0)]
-    michi.drum(Q,"鉄_灰",W*.3,0,.1,.08,0,4.6,10); Q.box("鉄_灰",W*.3-.5,W*.3+.5,-.14,.14,3.7,4.7,bottom=True); [Q.poly("看板_白",[(W*.3+.42*math.cos(.4488*i),g*.145,4.2+.42*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]
 def play(P,x,y,r,L):
     """すべり台、ぶらんこ、砂場"""
     Q=at(P,x,y); m=r.choice(("看板_青","看板_赤","看板_黄")); Q.box("歩道",-6.6,-3.4,-1.6,1.6,0,.22); Q.box("校庭",-6.4,-3.6,-1.4,1.4,.1,.17)
@@ -443,7 +428,7 @@ def busstop(M,p,L):
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
-F={"映画館":asobi.eigakan,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":hiroba}
+F={"映画館":asobi.eigakan,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
 def lot(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return
