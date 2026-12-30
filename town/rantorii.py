@@ -57,7 +57,7 @@ def make(P,l,w,d,r,L):
     [P.side(wl,y0,y1,0,H,x,o) for x,o in((x0,-1),(x1,1))]; P.front(wl,x0,x1,0,H,y0,-1); P.poly("屋根_灰",[(x0,y0,H),(x1,y0,H),(x1,y1,H),(x0,y1,H)]); [P.box("車_銀",a-.05,b+.05,e-.05,f+.05,H-.02,H+.1,bottom=True) for a,b,e,f in((x0,x1,y0,y0+.08),(x0,x0+.08,y0,y1),(x1-.08,x1,y0,y1))]
     P.box("歩道",x0,x1,y0,y1,-.3,.13)
     # 看板。中から光る箱
-    P.box("看板_青",x0-.02,x1+.02,y1-.02,y1+.2,2.3,H+.42,bottom=True); P.front("看板灯_青",x0+.05,x1-.05,2.37,H+.35,y1+.203); s="コインランドリー"; h=min(.46,(x1-x0-.5)/(len(s)*.98)); omote.text(P,"看板_白",s,c+omote.width(s,h)/2,(2.37+H+.35)/2+h/2+.08,h,y1+.207,bold=.14)
+    P.box("看板_青",x0-.02,x1+.02,y1-.02,y1+.2,2.3,H+.42,bottom=True); P.front("看板灯_青",x0+.05,x1-.05,2.37,H+.35,y1+.203); s="コインランドリー"; h=min(.46,(x1-x0-.5)/(len(s)*.98)); omote.text(P,"看板灯_白",s,c+omote.width(s,h)/2,(2.37+H+.35)/2+h/2+.08,h,y1+.207,bold=.14)
     P.front("看板_黄",x0+.05,x1-.05,2.37,2.47,y1+.206)
     if L<2: P.front("窓",x0,x1,.1,2.3,y1); return
     naka(P,x0+t,x1-t,y0+t,y1-.06,L)
@@ -74,7 +74,7 @@ def make(P,l,w,d,r,L):
     Q=kit.Put(P.M,*P.p(x1+.02,y1-.02,0)[:2],math.atan2(P.s,P.c)-math.pi/2,P.z); z0,z1=2.3,3.75
     P.box("看板_白",x1+.03,x1+.09,y1-.02,y1+.5,H+.5,H+1.8,bottom=True); [P.side("看板灯_青",y1+.0,y1+.48,H+.52,H+1.78,x,o) for x,o in((x1+.092,1),(x1+.028,-1))]
     for o in(1,-1):
-        T=kit.Put(P.M,*P.p(x1+.06+o*.034,y1+.24,0)[:2],math.atan2(P.s,P.c)-o*math.pi/2,P.z); omote.text(T,"看板_白","センタク",.13,H+1.71,.26,.003,down=True,bold=.15)
+        T=kit.Put(P.M,*P.p(x1+.06+o*.034,y1+.24,0)[:2],math.atan2(P.s,P.c)-o*math.pi/2,P.z); omote.text(T,"看板灯_白","センタク",.13,H+1.71,.26,.003,down=True,bold=.15)
     # 裏と横: 湯をわかす機械、排気の筒、メーター
     [drum(P,"変圧器",x1-.7-.83*k,y0+.9,.09,.09,H,H+.55,10) for k in range(2)]; [drum(P,"変圧器",x1-.7-.83*k,y0+.9,.15,.02,H+.55,H+.68,10) for k in range(2)]
     P.box("変圧器",x0+.35,x0+.95,y0-.0-.26,y0,.5,1.35,bottom=True); [bar(P,"鉄_灰",(x0+.45+.1*i,y0-.1,.02),(x0+.45+.1*i,y0-.1,.5),.014,5) for i in range(4)]; P.box("変圧器",x0-.12,x0,y1-1.2,y1-.95,1.4,1.75,bottom=True)
