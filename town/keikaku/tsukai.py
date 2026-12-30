@@ -100,6 +100,8 @@ def assign(s):
             elif abs(q.x)>=1985 or j in(0,n): O.append((q.x,q.y,None))
         s.souden.append(O)
     print("鉄塔",[[(round(e),round(m),l and l.use) for e,m,l in O] for O in s.souden])
+    for u,k,e,m,y in S.ASOBI:                                             # 映画館とゲームセンター
+        l=min((l for l in L if l.rect),key=lambda l:math.hypot(l.rect[0]-e,l.rect[1]-m)); print(k,l.use,l.name,round(math.hypot(l.rect[0]-e,l.rect[1]-m),1)); l.use,l.name,l.year,l.state=u,k,y,""
     narabi(L,s.edges); kai(L)
     return s
 def narabi(L,E):

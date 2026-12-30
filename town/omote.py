@@ -75,6 +75,7 @@ def unit(P,a,b,y,d,r):
 def shops(P,x0,x1,y0,y1,wl,H,nb,r):
     """1階が店のビル。表の1階だけ壁を抜いて、中を作る"""
     P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); s=(x1-x0)/nb; d=min(3.4,(y1-y0)*.45); i=0
+    if getattr(P,"game",0): import asobi; P.front(wl,x0,x1,0,.15,y1,1); return asobi.geesen(P,x0,x1,y1,d,r)
     P.front(wl,x0,x1,0,.06,y1,1)
     while i<nb:
         n=min(nb-i,r.choice((1,2,2,3)) if nb>2 else nb); a,b=x0+s*i,x0+s*(i+n); [P.box(wl,q,q+.1,y1-.14,y1,0,2.56) for q in(a,b-.1)]; q=random.Random(r.random()); board(P,a,b,y1,q,unit(P,a,b,y1,d,q)); i+=n

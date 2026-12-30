@@ -5,7 +5,7 @@ TONARI=_t.yomu(_tonari,WAKU) if _tonari else None; a_,b_,c_,d_=MASU_HANI; UKE=gl
 def _naka(e,n,m=0): return WAKU[0]+m<=e<=WAKU[2]-m and WAKU[1]+m<=n<=WAKU[3]-m
 # 無い物は、ずっと遠くに置く
 _F=9e4; RAIL=[(_F,_F),(_F+300,_F),(_F+600,_F)]; RAIL_Z=[(_F,5),(_F+600,5)]; STATION=(_F+300,_F-20); TUNNEL=(_F+5e3,_F+5.1e3); RIVER=[(_F,_F+900),(_F+500,_F+900)]; BROOK=[(_F,_F+1500),(_F+500,_F+1500)]; CHIKADO=None
-KAIDAN=[]; TAKASA={}; KOUKA=[]; IKE={}; MUKI={}; MISE=[]; SOUDEN=[]; BASU=[]; KOFUN=[]; EKIMAE=[(_F,_F),(_F+1,_F),(_F,_F+1)]
+KAIDAN=[]; TAKASA={}; KOUKA=[]; IKE={}; MUKI={}; MISE=[]; ASOBI=[]; SOUDEN=[]; BASU=[]; KOFUN=[]; EKIMAE=[(_F,_F),(_F+1,_F),(_F,_F+1)]
 SITES=[k for k in _K["SHISETSU"] if _naka(k[2],k[3],20)]; KOMONO=[k for k in _K["KOMA"] if _naka(k[2],k[3],20)]; MACHI=_K["CHO"]
 def JIMEN(C): H=_K["jimen"](C); return _t.najimu(C,H,TONARI) if TONARI else H
 def _hiku():
