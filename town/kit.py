@@ -5,6 +5,8 @@ from city import R,G
 class Mesh:
     def __init__(s): s.v={}; s.f={}; s.uv={}; s.b={}      # uv は舗装のわだち用（hosou.py）、b は足もとの高さ（壁の汚れと目地が、坂の上でも足もとから始まるように）
     def quad(s,m,P,base=None):
+        if len(P)>6: P=[p for p,q in zip(P,P[1:]+P[:1]) if abs(p[0]-q[0])+abs(p[1]-q[1])+abs(p[2]-q[2])>.004]      # 重なった点があると、面の三角の割り方がこわれて黒くなる
+        if len(P)<3: return
         v=s.v.setdefault(m,[]); a=len(v); v+=P; s.f.setdefault(m,[]).append(tuple(range(a,a+len(P)))); s.b.setdefault(m,[]).extend([min(p[2] for p in P) if base is None else base]*len(P))
 class Put:
     """敷地の座標（中心が 0、+y が道の側、z は敷地の地面から）で置く。x,y は街の座標、a は +x の向き、z は敷地の標高"""
@@ -90,10 +92,13 @@ def house(P,w,d,r,L):
         V=[(max(u,-w/2),v) for u,v in V if v-max(u,-w/2)>.1]; yoko=not(k_ and k_["hata"] and sum(k_["g"])/2<-w/2+1)      # 旗竿地の通路がわには、塀を立てない
         if ake: V=[]; ie.monchu(P if not dz else saka.Shift(P,dz,dy),g+.02,d/2,qs)
         for n_,q in enumerate([(u,v,d/2-t,d/2) for u,v in V]+[(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0))][:yoko]): u=hf if q[1]-q[0]>t+.01 or q[2]>0 else h; ki.hedge(P,*q,u,n_) if wa=="生垣" else P.box(wa,*q,0,u)
+        if V and wa not in("生垣","石垣") and not dz and h>=1.1 and getattr(P,"l",None):               # 町名と番地の札
+            fu=omote.rnd(P,"町名"); u,v=max(V,key=lambda q:q[1]-q[0]); import hashira; v-u>1.2 and fu.random()<.3 and hashira.machifuda(P,fu.choice((u+.35,v-.35)),d/2+.001,h-1.02 if h>1.25 else .12,P.l.get("m",""),P.x,P.y)
         ie.gate(saka.Shift(P,dz,dy) if dz else P,wa,g+.28,G2-.28,d/2,h,ri) if not ake and G2-g>1.6 and g>-w/2-.01 and d/2-y1>2.0 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,hf,ri) for u,v in V]
         ie.tsuchi(P,x0,x1,y0,y1,w,d,[(*q[:2],q[2]) for q in k_["ana"]]+([(*c["x"],c["y"]-c["dep"])] if c else []) if k_ else [(x1,w/2,d/2-5)] if w-a_>3.4 else [],omote.rnd(P,"庭の土"))
         if n<3 and E<1988: P.masu=ie.masu(P,wl,x0,x1,y0,y1,w,d,omote.rnd(P,"建て増し"))
         if k_: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
+        if not dz and not fumi and L>=3: niwaki.oku(P,w,d,y1,t,E,ake,[(g-.35,G2+.35)]+([(c["x"][0]-.3,c["x"][1]+.3)] if c else [])+([(u-.4,v+.4) for u,v,_ in k_["ana"]] if k_ else [])+([(x1-.2,w/2)] if w-a_>3.4 and w/2-x1>x0+w/2 else [(-w/2,x0+.2)] if w-a_>3.4 else []),omote.rnd(P,"庭木"))
         if r.random()<.45: q=(r.uniform(-w/2+1,w/2-1),y1+.9 if d/2-y1>1.6 else y0-.5); e=r.uniform(2,4.2); tree(P,*q,e,r,.7) if not k_ or not any(u-.5<q[0]<v+.5 and q[1]>y_-.5 for u,v,y_ in k_["ana"]+[(*k_["g"],d/2-k_["mae"])]) else 0
         if w-a_>3.4 and (not c or c["k"] in("すりつけ","下りすりつけ","平ら")) and not(k_ and not c and abs(k_["h"])>.36): car(P,(x1+w/2)/2 if w/2-x1>x0+w/2 else (x0-w/2)/2,d/2-(2.6 if not c else max(2.6,min(c["dep"]+1.9,d-3.2))),r)
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False,D=D); michi.yard(P,x0,x1,y1,d/2-fumi,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
@@ -160,4 +165,4 @@ def car(P,x,y,r):
 def lot(M,l,L,ps=()):
     """1つの敷地。使い道ごとの建て方は shisetsu.py"""
     shisetsu.lot(M,l,L,ps)
-import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma,kabe      # michi も kit を使うので、最後に読む
+import madori,michi,omote,parts,akichi,ura,ie,ki,biru,shisetsu,saka,kuruma,kabe,niwaki      # michi も kit を使うので、最後に読む

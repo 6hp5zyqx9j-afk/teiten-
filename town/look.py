@@ -1,6 +1,7 @@
 """街を撮る。python town/look.py 出力 [ます …]   例: python town/look.py /tmp/town 0_-1
    ますごとに 斜め上 と 道の目線 を2枚。ますを書かなければ、全体の地図と鳥の目
-   見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）"""
+   見たい所を書くこともできる: 道=x,y,向き（近くの道に立って先を見る） / 目=x,y,向く先のx,y（高さは地面から1.55m。5つ目に画角、6つ目に目の高さ）
+   TOWN_YORU=1 を付けると夜（yoru.py）"""
 import sys,os,math,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 TL=[a for a in sys.argv[2:] if "=" not in a]
 if len(TL)>1 and len(TL)==len(sys.argv)-2:                                      # ますがいくつもあるときは、1つずつ別に撮る（まとめると、記憶が足りなくなる）
@@ -22,11 +23,13 @@ else: n=B.build(near=(0,-1),reach=0)
 print("三角形",n,"秒",round(time.time()-t0,1))
 S.render.engine="CYCLES"; SMP=int(os.environ.get("TOWN_SAMPLES","24")); ZOOM=float(os.environ.get("TOWN_ZOOM","1")); S.cycles.samples=SMP; S.cycles.use_denoising=True; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=E0
 q=bpy.data.lights.new("日","SUN"); q.energy=3.6; q.angle=.012; q.color=(1,.94,.84); o=bpy.data.objects.new("日",q); o.rotation_euler=(math.radians(-52),0,math.radians(28)); S.collection.objects.link(o); sora.sky(S,o.rotation_euler.to_matrix()@Vector((0,0,1)))
+YORU=os.environ.get("TOWN_YORU")=="1"
+if YORU: import yoru; yoru.on(S,[e[:2] for e in EYE])                          # 夜の街
 def bright(res):
     """本物のカメラのように、日かげの道では露出を上げる。小さく1枚撮って明るさを見る"""
     try:
         q=os.path.join(out,"_try.jpg"); S.render.resolution_x,S.render.resolution_y=160,90; S.cycles.samples=12; S.render.filepath=q; bpy.ops.render.render(write_still=True); i=bpy.data.images.load(q); p=list(i.pixels); bpy.data.images.remove(i); os.remove(q)
-        a=sum(sum(p[k:k+3])/3 for k in range(0,len(p),4))/(len(p)/4); return max(0,min(1.9,math.log2((.45/max(a,.02))**2.2)*.62))
+        a=sum(sum(p[k:k+3])/3 for k in range(0,len(p),4))/(len(p)/4); return max(0,min(3.2 if YORU else 1.9,math.log2((.45/max(a,.02))**2.2)*.62))
     except Exception as e: print("露出はそのまま",e); return 0
     finally: S.render.resolution_x,S.render.resolution_y=res; S.cycles.samples=SMP
 def shot(n,a,b,fov=60,res=(1152,648),ortho=None):
