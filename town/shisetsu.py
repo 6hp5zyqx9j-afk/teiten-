@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi,ekimae,denwa,shiei
+import asobi,ekimae,denwa,shiei,rantorii
 import depato as depato_naka
 from city import R
 C={"スクリーン":(.74,.73,.70),"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -428,7 +428,7 @@ def busstop(M,p,L):
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
-F={"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
+F={"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
 def lot(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return
