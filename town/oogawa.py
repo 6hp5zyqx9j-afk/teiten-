@@ -1,6 +1,6 @@
 """梨野川。昭和8〜13年にまっすぐにした、大きな川。まん中の水、護岸、草の高水敷、両がわの土手とその上の道、土手の階段、水門。
    座標は川の中心から: y は左へ、x は流れに沿って。高さは、まわりの低地の地面から"""
-import math,city,kit,michi,functools,suimon
+import math,city,kit,michi,functools,suimon,kawara
 from city import R
 W0,W1,H1,T0,T1,T2=15,18.5,45,52,57,66; LOW,FLOOD,TOP=-4.0,-1.0,4.2      # 水ぎわ、護岸の上、高水敷の端、土手の上の内・外、外のすそ / 水面、高水敷、土手の高さ
 SEC=(("護岸",W0-1,LOW-.4,W1,FLOOD-.1),("草地",W1,FLOOD-.1,H1,FLOOD+.2),("草地",H1,FLOOD+.2,T0,TOP),("道_古い",T0,TOP,T1,TOP),("草地",T1,TOP,T2,None))
@@ -25,6 +25,7 @@ def river(M,x,L):
         if L>=2: detail(M,a,b,L)
         g=suimon.basho()
         if g and a<=g[0]<b: suimon.tateru(M,L)
+        if a<=kawara.Q0+20<b: kawara.tateru(M,L)
 def clear(q,w):
     """橋の下でないか"""
     g=suimon.basho(); x=city.river().at(q); return not(g and abs(q-g[0])<w*.5+8) and all(abs(x[0]-c)>w for c in(222,197,172,852,-1713,-1745))
@@ -34,10 +35,10 @@ def detail(M,a,b,L):
         if L>=3:
             for _ in range(int((b-a)*5)):                                        # 高水敷と土手の草
                 q=r.uniform(a,b); y=r.uniform(W1,T2-1) if r.random()<.6 else r.uniform(H1,T0) if r.random()<.6 else W1+r.random()**2*14
-                if T0-.1<y<T1+.1 or (g:=suimon.wareme(s)) and g[0]-2<q<g[1]+2: continue
+                if T0-.1<y<T1+.1 or kawara.naka(q,s,y,.2) or (g:=suimon.wareme(s)) and g[0]-2<q<g[1]+2: continue
                 k=2.8 if y<W1+5 and r.random()<.5 else r.choice((1,1,1.5)); P=On(M,q,s*y,height(q,y) if y<T1 else TOP+(city.ground(*city.river().at(q,s*T2))-city.river().h(q)-TOP)*(y-T1)/(T2-T1)); michi_tuft(P,r,k)
             for _ in range(int((b-a)/14)):
-                q=r.uniform(a,b); y=r.uniform(W1+2,H1-6); clear(q,22) and michi.leafy(On(M,q,s*y,height(q,y)-.05),0,0,r.uniform(3,5.5),r)
+                q=r.uniform(a,b); y=r.uniform(W1+2,H1-6); clear(q,22) and not kawara.naka(q,s,y,9) and michi.leafy(On(M,q,s*y,height(q,y)-.05),0,0,r.uniform(3,5.5),r)
         q=math.ceil(a/200)*200                                                  # 200mごとの距離の杭と、土手へ上がる階段
         while q<b:
             P=On(M,q,s*(T0+.4),TOP); P.box("看板_白",-.09,.09,-.09,.09,0,.75)
