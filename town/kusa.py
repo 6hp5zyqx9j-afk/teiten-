@@ -180,7 +180,7 @@ def meadow(P,a,b,c,e,H,path,r):
 def soil(t,b,n,c):
     """土と砂利。湿ったむら、乾いた粉、混じった小石、日かげの薄い苔。凹凸は粒だけ"""
     from hosou import Net
-    N=Net(t); grit=N.cell({"砕石":26,"地面":62}.get(n,85),"F1"); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(grit.outputs[1],w.inputs[0]); stony={"砕石":1.,"地面":.32,"畑土":.015}.get(n,.10)      # 小石の割合
+    N=Net(t); grit=N.cell({"砕石":26,"地面":78}.get(n,85),"F1"); w=t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(grit.outputs[1],w.inputs[0]); stony={"砕石":1.,"地面":.15,"畑土":.015}.get(n,.10)      # 小石の割合
     s=N.m("MULTIPLY",N.ramp(w.outputs[0],0,1,.70,1.26),N.ramp(grit.outputs[0],.25,.75,1.06,.72)); col=N.scale(c,N.m("MULTIPLY",s,N.ramp(N.noise(2.1,5,.68).outputs[0],.30,.70,.74,1.16)))
     col=N.mix(N.m("MULTIPLY",N.m("LESS_THAN",w.outputs[1],stony),.55 if stony>.2 else .7),col,N.scale((.30,.29,.265),s))
     wet=N.ramp(N.noise(.42,4,.62).outputs[0],.44,.66); col=N.mix(N.m("MULTIPLY",wet,.55),col,N.scale((c[0]*.52,c[1]*.50,c[2]*.50),s))

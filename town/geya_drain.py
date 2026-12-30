@@ -146,7 +146,7 @@ def finish(P):
     import saka
     ground_faces=[[local(P,(x,y,P.l["z"]-.012)) for x,y in f] for f in saka.holes(P.l,P.l["p"])]
     for (m,i),p in records:
-        if m in ("地面","土","砕石","芝生","側溝","歩道","段石","基礎") and len(p)>2 and max(q[2] for q in p)<.10:
+        if m in ("地面","土間","道_古い","土","砕石","芝生","側溝","歩道","段石","基礎") and len(p)>2 and max(q[2] for q in p)<.10:
             ground_faces.append(p)
     ground=bvh(ground_faces)
     # Add actual roof-to-roof outlets above real tile/slate peaks, not approximate height.

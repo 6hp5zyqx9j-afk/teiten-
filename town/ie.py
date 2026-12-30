@@ -278,7 +278,7 @@ def _gas_place(P,b,t,y,y0,y1,w,d,rear=False):
             if meet(A,Xwalk,.005): obs.append((B[0]-.01,B[1]+.01,"walk"))
             if meet(A,Xa,.001) and C[1]>.965 and C[0]<1.035 and max(t*(A[0]-b),t*(A[1]-b))>.004:
                 obs.append((B[0]-.035,B[1]+.035,"anchor"))
-        elif m in ("地面","土","砕石","芝生","歩道") and C[1]-C[0]<.0005 and -.04<C[0]<.018:
+        elif m in ("地面","土間","道_古い","土","砕石","芝生","歩道") and C[1]-C[0]<.0005 and -.04<C[0]<.018:
             supports.append(([(p[0],p[1]) for p in W],C[1]))
     if rear and (getattr(P,"_gd",None) or {}).get("fc")=="B":
         terminal=P.D["R"][0][0]+.12

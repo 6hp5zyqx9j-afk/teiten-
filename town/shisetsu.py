@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda,koukyo,ohmise,goraku,hoka,suupaa
+import ashimoto,asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda,koukyo,ohmise,goraku,hoka,suupaa
 import depato as depato_naka
 from city import R
 C={"スクリーン":(.74,.73,.70),"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -417,6 +417,13 @@ def busstop(M,p,L):
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
 F={"小さい場所":hoka.make,"大きい施設":goraku.make,"公の建物":koukyo.make,"車の店":ohmise.make,"老人ホーム":fukushi.en,"給食センター":fukushi.kyushoku,"商店":shouten.make,"銀行":ginkou.make,"児童館":jidoukan.make,"学習塾":juku.make,"タクシー会社":juku.eigyousho,"横丁":yokocho.make,"自転車屋":jitensha.make,"整備工場":seibi.make,"町内会館":kaikan.make,"市場":ichiba.make,"歯科":shika.make,"図書館":toshokan.make,"警察署":keisatsu.make,"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":shoubou.make,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":lambda P,l,*a:(tenjin.make if l.get("name")=="根岸天神" else hokora)(P,l,*a),"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
 def lot(M,l,L,ps=()): tateru(M,l,L,ps); bousai.oku(M,l,L); ie_fuda.oku(M,l,L)          # 建ててから、防災の塔と倉庫、家の教室の札
+def jimen(l):
+    """敷地の地の面。古い家は土、昭和の後半は打ったコンクリートがまざり、新しい家は砂利とコンクリート。集合住宅と店は、コンクリートか古いアスファルト"""
+    r=random.Random("地の面"+l["s"]); y=l.get("y",1990); u=l["use"]
+    T=((.50,"土"),(.78,"地面"),(1.,"砕石")) if y<1972 else ((.22,"土"),(.50,"地面"),(.70,"砕石"),(1.,"土間")) if y<1998 else ((.18,"地面"),(.55,"砕石"),(1.,"土間"))
+    if u in("アパート","マンション","店","ビル","診療所","商店","沿道店"): T=((.50,"土間"),(.78,"道_古い"),(.90,"砕石"),(1.,"地面"))
+    elif u!="家": return "地面"
+    q=r.random(); return next(m for k,m in T if q<k)
 def tateru(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return
@@ -426,7 +433,7 @@ def tateru(M,l,L,ps=()):
     if u in("公園","池"): return kouen(M,l,L) if u=="公園" else None
     if u=="墓地": return reien(M,l,L)
     if u=="田": doboku.pad(M,l,L,"草地") if L<2 else [doboku.retain(M,(q[0],q[1]),(q[2],q[3]),q[4],q[5],l["z"],l["z"],"草地" if False else "側溝") for q in l.get("h",[])]; return doboku.paddy(M,l,L)
-    P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,"地面" if u!="すき間" or sankaku.fit(l) else "土"); e=None
+    n0={m:len(f) for m,f in M.f.items()} if L>=3 else None; P=kit.Put(M,x,y,a,l["z"]); P.era=l.get("y",1990); P.d=d; big=u in("学校","病院","寺","神社","工場","配水場"); doboku.pad(M,l,L,jimen(l) if u!="すき間" or sankaku.fit(l) else "土"); e=None
     if u=="すき間" and (K:=sankaku.fit(l)): return sankaku.make(M,l,L,K)
     if u=="すき間" or w<4.2 or d<4.5: (L>=3 and akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,int(w*d*.6),r)); u=="すき間" and machikado.kado(P,l,w,d,L); return
     fl=l.get("fl",2)
@@ -445,3 +452,4 @@ def tateru(M,l,L,ps=()):
     elif u=="空き地": akichi.vacant(P,w,d,r,L)
     elif u in F: e=F[u](P,l,w,d,r,L)
     if e and L>=3 and ps and isinstance(e,tuple): michi.drop(M,P,*e,ps)
+    if L>=3 and u in("家","アパート","マンション","店","ビル","診療所","商店"): ashimoto.oku(M,P,l,jimen(l),n0)
