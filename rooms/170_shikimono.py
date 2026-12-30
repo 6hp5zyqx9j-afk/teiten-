@@ -85,11 +85,11 @@ def bump(s,h,k,dist):
     n=s.t.nodes.new("ShaderNodeBump"); n.inputs["Strength"].default_value=k; n.inputs["Distance"].default_value=dist; s.t.links.new(h,n.inputs["Height"]); i=s.b.inputs["Normal"]
     if i.is_linked: s.t.links.new(i.links[0].from_socket,n.inputs["Normal"])
     s.t.links.new(n.outputs[0],i)
-def dye(m,c,size,kind):
-    """c は中心、size は幅と奥行。kind は 足拭き、柄、座布団"""
+def dye(m,c,size,kind,turn=0.):
+    """c は中心、size は幅と奥行、turn は置いた向き。kind は 足拭き、柄、座布団"""
     s=W(m)
     if not s.ok: return 0
-    g=s.g; M,sub,add=s.M,s.sub,s.add; x,y=sub(s.x,c[0]),sub(s.y,c[1]); dot=lambda a,b,r: g.m("SQRT",add(M(sub(x,a),sub(x,a),1/r[0]**2),M(sub(y,b),sub(y,b),1/r[1]**2))); wob=sub(s.mid,.5); far=sub(s.big,.5)
+    g=s.g; M,sub,add=s.M,s.sub,s.add; x,y=sub(s.x,c[0]),sub(s.y,c[1]); C,D=math.cos(turn),math.sin(turn); x,y=add(M(x,C),M(y,D)),sub(M(y,C),M(x,D)); dot=lambda a,b,r: g.m("SQRT",add(M(sub(x,a),sub(x,a),1/r[0]**2),M(sub(y,b),sub(y,b),1/r[1]**2))); wob=sub(s.mid,.5); far=sub(s.big,.5)
     at=s.t.nodes.new("ShaderNodeAttribute"); at.attribute_name="布の印"; mark=at.outputs["Fac"]
     ex=sub(size[0]/2,g.m("ABSOLUTE",x)); ey=sub(size[1]/2,g.m("ABSOLUTE",y)); edge=g.m("MINIMUM",ex,ey)
     if kind=="座布団":
@@ -110,7 +110,7 @@ def dye(m,c,size,kind):
     s.mul(M(g.ramp(add(edge,M(wob,.012)),.014,.003),.65),(.62,.57,.49)); s.mul(M(g.ramp(g.m("ABSOLUTE",sub(edge,.0215)),.0022,.0006),.55),(.60,.58,.54))          # すそのすれた汚れと、縫い目
     if kind=="柄": s.mul(g.ramp(s.mid,.36,.66,.35,1.),(1.75,1.55,1.32))                                                             # 洗いざらしの藍
     bump(s,add(M(loop,1.),M(rib,.35)),.55,.0022); s.rough(.8,.97); return s.end()
-def material(o,c,size,kind):
+def material(o,c,size,kind,turn=0.):
     r=[]
     for sl in o.material_slots:
         m=sl.material
@@ -118,7 +118,7 @@ def material(o,c,size,kind):
         n=f"{KATA}｜{kind}｜{m.name}"; k=bpy.data.materials.get(n)
         if not k:
             k=m.copy(); k.name=n
-            if not dye(k,c,size,kind): bpy.data.materials.remove(k); k=m
+            if not dye(k,c,size,kind,turn): bpy.data.materials.remove(k); k=m
         r.append(k)
     return r
 def improve():
@@ -127,15 +127,13 @@ def improve():
     L=[(o,)+tuple(box(o)) for o in F.all_objects if o.type=="MESH" and o.material_slots]; got=[]; low=lambda b: b[2]<.12
     T=next(((o,a,b) for o,a,b in L if o.name.split(".")[0]=="足拭き" and low(b) and .3<b[0]-a[0]<.9),None)
     if T:
-        o,a,b=T; w,d=b[0]-a[0],b[1]-a[1]; c=((a[0]+b[0])/2,(a[1]+b[1])/2,a[2]); base=np.array([c[0],c[1],0.]); lift=max(0.,a[2])
-        P,Q,U=sheet(mat,w,d,104,132); P=P+base+[0,0,lift]; put(o,P,Q,U,np.zeros(len(P)),material(o,c,(w,d),"足拭き")); n=0
+        o,a,b=T; c=((a[0]+b[0])/2,(a[1]+b[1])/2,a[2]); w,d=o.dimensions.x,o.dimensions.y; e=o.matrix_world.to_euler().z; R=np.array([[math.cos(e),-math.sin(e),0],[math.sin(e),math.cos(e),0],[0,0,1]]); base=np.array([c[0],c[1],max(0.,a[2])])      # 少し斜めに置いてある。その向きのまま
+        P,Q,U=sheet(mat,w,d,104,132); put(o,P@R.T+base,Q,U,np.zeros(len(P)),material(o,c,(w,d),"足拭き",e)); n=0
         for s,p,q in L:
             if s.name.split(".")[0]!="織柄" or p[0]<a[0]-.03 or q[0]>b[0]+.03 or p[1]<a[1]-.03 or q[1]>b[1]+.03 or not low(q): continue
-            u0,u1=[min(1,max(0,(k-a[0])/w)) for k in(p[0],q[0])]; tilt=0.
-            me=s.data; X=np.array([tuple(s.matrix_world@k.co) for k in me.vertices]); hi=X[X[:,1]>X[:,1].mean()]; lo_=X[X[:,1]<=X[:,1].mean()]
-            m0,m1=lo_[:,0].min(),lo_[:,0].max(); n0,n1=hi[:,0].min(),hi[:,0].max()                                         # 帯は少し斜め。はしごとの幅をそのまま使う
-            u,v=grid(7,132); xx=(m0*(1-v)+n0*v)*(1-u)+(m1*(1-v)+n1*v)*u; uu=np.clip((xx-a[0])/w,0,1); x,y,z=mat(uu,v,w,d); z=z+.0007+.00012*n
-            P=np.stack([x,y,z],-1).reshape(-1,3)+base+[0,0,lift]; put(s,P,quads(7,132),np.stack([u,v],-1).reshape(-1,2),np.zeros(len(P)),material(s,c,(w,d),"柄")); n+=1
+            X=(np.array([tuple(s.matrix_world@k.co) for k in s.data.vertices])-base)@R; x0,x1=X[:,0].min(),X[:,0].max()                 # 布の向きから見た、帯の左右
+            u,v=grid(5,132); x,y,z=mat(np.clip((x0+(x1-x0)*u)/w+.5,0,1),.004+.992*v,w,d)
+            P=np.stack([x,y,z+.0008],-1).reshape(-1,3); put(s,P@R.T+base,quads(5,132),np.stack([u,v],-1).reshape(-1,2),np.zeros(len(P)),material(s,c,(w,d),"柄",e)); n+=1
         got.append(f"足拭き 1 柄 {n}")
     Z=sorted([(o,a,b) for o,a,b in L if o.name.split(".")[0]=="座布団" and low(b) and .4<b[0]-a[0]<.8],key=lambda q:-q[2][2])
     if len(Z)==2:
