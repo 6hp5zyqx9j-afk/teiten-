@@ -246,7 +246,7 @@ def rows(M,l,L):
 def paddy(M,l,L):
     """田。あぜに囲まれ、稲がまっすぐ並ぶ"""
     p=l["p"]; x,y,a,w,d=l["r"]; z=l["z"]; P=kit.Put(M,x,y,a,z); r=R("田",l["s"]); f=lambda u,v:(x+u*P.c-v*P.s,y+u*P.s+v*P.c); M.quad("田",[(*q,z-.15) for q in p])
-    for (a0,b0),(a1,b1) in zip(p,p[1:]+p[:1]): dx,dy=a1-a0,b1-b0; n=math.hypot(dx,dy) or 1; o=lambda k:(-dy/n*k,dx/n*k); g=lambda e,k,h:(e[0]+o(k)[0],e[1]+o(k)[1],z+h); A,B=(a0,b0),(a1,b1); M.quad("草地",[g(A,0,.05),g(B,0,.05),g(B,.55,.05),g(A,.55,.05)]); M.quad("畑土",[g(A,.55,.05),g(B,.55,.05),g(B,.8,-.16),g(A,.8,-.16)])
+    for (a0,b0),(a1,b1) in zip(p,p[1:]+p[:1]): dx,dy=a1-a0,b1-b0; n=math.hypot(dx,dy) or 1; o=lambda k:(-dy/n*k,dx/n*k); g=lambda e,k,h:(e[0]+o(k)[0],e[1]+o(k)[1],z+h); A,B=(a0,b0),(a1,b1); M.quad("草地",[g(A,0,.05),g(B,0,.05),g(B,.55,.05),g(A,.55,.05)]); M.quad("畑土",[g(A,0,-.45),g(B,0,-.45),g(B,0,.05),g(A,0,.05)]); M.quad("畑土",[g(A,.55,.05),g(B,.55,.05),g(B,.8,-.16),g(A,.8,-.16)])
     if L<3: return
     S=3.; n,m=int(w/S)+3,int(d/S)+3
     for i in range(n):

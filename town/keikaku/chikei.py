@@ -1,10 +1,10 @@
 """地形を作る。sekkei.py の線から、5m ごとの標高の表を作る"""
-import numpy as np,shapely
+import sys,numpy as np,shapely
 from shapely.geometry import LineString,Polygon,Point
 from scipy.ndimage import gaussian_filter,map_coordinates
 from scipy.interpolate import CubicSpline
 import sekkei as S
-STEP=5; PAD=100; A=np.arange(-S.HALF-PAD,S.HALF+PAD+1,STEP); EE,NN=np.meshgrid(A,A)          # EE[n,e]
+STEP=5; PAD=100; AE,AN=(np.arange(S.WAKU[i]-PAD,S.WAKU[i+2]+PAD+1,STEP) for i in(0,1)); EE,NN=np.meshgrid(AE,AN)          # EE[n,e]
 def smooth(P,step=6,straight=False):
     """手で置いた点を、なめらかな線に"""
     P=np.array(P,float)
@@ -48,6 +48,7 @@ def yurui(w,L):
     for e,n,r,k in L: g=np.exp(-(np.hypot(EE-e,NN-n)/r)**4); w=w*(1-g)+k*g
     return w
 def make():
+    if S.JIMEN: return S.JIMEN(sys.modules[__name__]),None       # となりの街は、自分の地面の作り方を持つ
     up=north(S.UPPER); f=smooth(S.LOWER,10); u=smooth(S.UPPER,10); mid=Polygon([*map(tuple,f),(660,620),(700,2400),(-2400,2400),(-2400,f[0][1])]).buffer(0).union(up)
     vz,vw=field(S.VALLEY); U=carve(up,S.VALLEY); Mi=carve(mid,S.VALLEY[:1])
     ins=lambda P:shapely.contains_xy(P,EE,NN); du=np.where(ins(U),dist(U.boundary),0); dm=np.where(ins(Mi),dist(Mi.boundary),0); toe=np.where(ins(mid),0,dist(mid.boundary))
@@ -62,13 +63,13 @@ def make():
     for e,n,r,h in S.KOFUN: d=np.hypot(EE-e,NN-n)/r; H=H+h*ss((1.25-d)/.95)
     return gaussian_filter(H,1.3),(U,Mi)
 def at(H,e,n):
-    q=map_coordinates(H,[np.atleast_1d((np.asarray(n,float)-A[0])/STEP),np.atleast_1d((np.asarray(e,float)-A[0])/STEP)],order=1,mode="nearest"); return float(q[0]) if np.ndim(e)==0 and np.ndim(n)==0 else q
+    q=map_coordinates(H,[np.atleast_1d((np.asarray(n,float)-AN[0])/STEP),np.atleast_1d((np.asarray(e,float)-AE[0])/STEP)],order=1,mode="nearest"); return float(q[0]) if np.ndim(e)==0 and np.ndim(n)==0 else q
 def ike(n):
     """池の形。まん中が太く、両はしが細い"""
     P,w=S.IKE[n]; p=smooth(P,5); t=np.linspace(0,1,len(p)); return shapely.union_all([Point(a,b).buffer(max(1.5,w/2*(1-(2*u-1)**2)**(.6 if n=="弁天池" else .8)),12) for (a,b),u in zip(p,t)]).convex_hull if n=="弁天池" else shapely.union_all([shapely.convex_hull(Point(*p[i]).buffer(max(1.2,w/2*(1-(2*t[i]-1)**2)**.75),12).union(Point(*p[i+1]).buffer(max(1.2,w/2*(1-(2*t[i+1]-1)**2)**.75),12))) for i in range(len(p)-1)])
 def base():
     """make() の結果を使い回す"""
-    import hashlib,os,inspect; k=hashlib.md5((repr([S.UPPER,S.LOWER,S.VALLEY,S.OLD_RIVER,S.KOFUN,S.YURUI,S.YURUI2,S.ASATANI,S.RAIL])+open(__file__).read().split('def at(')[0]).encode()).hexdigest()[:10]; f=f"/tmp/nashino_{k}.npy"
+    import hashlib,os,inspect; k=hashlib.md5((repr([S.UPPER,S.LOWER,S.VALLEY,S.OLD_RIVER,S.KOFUN,S.YURUI,S.YURUI2,S.ASATANI,S.RAIL]+([S.MACHI_NA,S.WAKU,open(S.MOTO).read()] if S.JIMEN else []))+open(__file__).read().split('def at(')[0]).encode()).hexdigest()[:10]; f=f"/tmp/nashino_{k}.npy"
     if not os.path.exists(f): np.save(f,make()[0])
     return np.load(f)
 if __name__=="__main__":
@@ -79,6 +80,7 @@ def grade(z,d,g):
 def length(p): return np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]
 def cut(H,p,z,hw,up=1.1,down=1.6,reach=40,square=False):
     """道や線路の高さに、地面を削る・盛る。up,down は斜面のゆるさ（横÷縦）"""
+    if len(p)<2: return H
     H=H.copy(); T=[(np.array([1e9]),)]; from scipy.spatial import cKDTree
     q=np.vstack([np.c_[np.linspace(a[0],b[0],5)[:-1],np.linspace(a[1],b[1],5)[:-1],np.linspace(s,t,5)[:-1]] for a,b,s,t in zip(p[:,:2],p[1:,:2],z,z[1:])]); t=cKDTree(q[:,:2]); m=(EE>q[:,0].min()-reach)&(EE<q[:,0].max()+reach)&(NN>q[:,1].min()-reach)&(NN<q[:,1].max()+reach)
     d,i=t.query(np.c_[EE[m],NN[m]],distance_upper_bound=reach); ok=np.isfinite(d); i=np.where(ok,i,0); zz=q[i,2]; k=np.where(ok,(d-hw).clip(0),1e9); h=H[m]

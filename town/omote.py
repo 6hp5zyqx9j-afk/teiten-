@@ -2,7 +2,7 @@
    看板は「クリーニング」「パン」のような、どこにでもある言葉だけを使う（実在の店名は使わない）"""
 import math,random,ie
 from michi import bar
-NARABI={"時代","張り分け","ベランダ","妻","横"}
+NARABI={"外壁","時代","張り分け","ベランダ","妻","横"}
 def rnd(P,k): return random.Random(k+P.g) if k in NARABI and getattr(P,"g",None) else random.Random(f"{k}{P.x:.2f}/{P.y:.2f}")      # 建物ごとに決まった乱数。元の形の乱数には触らない
 K={"ア":(((.05,.85),(.92,.85),(.62,.5)),((.5,.68),(.45,.3),(.2,.03))),"イ":(((.85,.95),(.5,.62),(.05,.4)),((.55,.65),(.55,.02))),"カ":(((.05,.7),(.88,.7),(.8,.1),(.62,.06)),((.45,.97),(.4,.5),(.08,.05))),"キ":(((.1,.72),(.85,.8)),((.05,.4),(.95,.48)),((.42,.98),(.6,.02))),
 "ク":(((.4,.97),(.28,.68),(.05,.42)),((.35,.8),(.9,.8),(.75,.4),(.25,.03))),"コ":(((.08,.85),(.88,.85),(.88,.06)),((.05,.1),(.9,.1))),"サ":(((.03,.68),(.97,.68)),((.28,.95),(.28,.38)),((.72,.95),(.72,.45),(.35,.03))),"シ":(((.15,.88),(.4,.75)),((.05,.6),(.3,.47)),((.1,.05),(.6,.25),(.95,.7))),
@@ -50,7 +50,7 @@ def unit(P,a,b,y,d,r):
         P.front(r.choice(("シャッター","シャッター","シャッター_緑")),a,b,.06,z1-.18,y-.07); P.box("壁_灰",a,b,y-.09,y+.02,z1-.2,z1+.02,bottom=True); n=max(1,round((b-a)/2.6)); [P.box("サッシ",a+(b-a)*i/n-.03,a+(b-a)*i/n+.03,y-.09,y-.03,.02,z1-.2) for i in range(1,n)]
         if r.random()<.5: u=r.uniform(a+.4,b-.7); P.front("看板_白",u,u+.3,1.3,1.72,y-.062)
         return r.choice(YOKO)
-    Y=y-d; wl=r.choice(("壁_白","壁_クリーム","壁_クリーム","壁_薄緑")); P.poly("店の床",[(a,Y,z0),(b,Y,z0),(b,y,z0),(a,y,z0)]); P.poly("壁_白",[(a,y,z1),(b,y,z1),(b,Y,z1),(a,Y,z1)]); P.front(wl,a,b,z0,z1,Y); P.side(wl,Y,y,z0,z1,a); P.side(wl,Y,y,z0,z1,b,-1)
+    Y=y-d; wl=r.choice(("内_白","内_クリーム","内_クリーム","内_薄緑")); P.poly("店の床",[(a,Y,z0),(b,Y,z0),(b,y,z0),(a,y,z0)]); P.poly("内_白",[(a,y,z1),(b,y,z1),(b,Y,z1),(a,Y,z1)]); P.front(wl,a,b,z0,z1,Y); P.side(wl,Y,y,z0,z1,a); P.side(wl,Y,y,z0,z1,b,-1)
     for i in range(max(1,int((b-a)/1.9))): u=a+.7+i*1.9; (P.poly("店の灯",[(u,y-.5,z1-.03),(u+.16,y-.5,z1-.03),(u+.16,Y+.4,z1-.03),(u,Y+.4,z1-.03)]) if u+.3<b else 0)
     if k<.76:                                                                             # 棚に品物
         for z in(.55,1.05,1.55,2.0):
@@ -75,6 +75,7 @@ def unit(P,a,b,y,d,r):
 def shops(P,x0,x1,y0,y1,wl,H,nb,r):
     """1階が店のビル。表の1階だけ壁を抜いて、中を作る"""
     P.side(wl,y0,y1,0,H,x0,-1); P.side(wl,y0,y1,0,H,x1,1); P.front(wl,x0,x1,0,H,y0,-1); s=(x1-x0)/nb; d=min(3.4,(y1-y0)*.45); i=0
+    if getattr(P,"game",0): import asobi; P.front(wl,x0,x1,0,.15,y1,1); return asobi.geesen(P,x0,x1,y1,d,r)
     P.front(wl,x0,x1,0,.06,y1,1)
     while i<nb:
         n=min(nb-i,r.choice((1,2,2,3)) if nb>2 else nb); a,b=x0+s*i,x0+s*(i+n); [P.box(wl,q,q+.1,y1-.14,y1,0,2.56) for q in(a,b-.1)]; q=random.Random(r.random()); board(P,a,b,y1,q,unit(P,a,b,y1,d,q)); i+=n

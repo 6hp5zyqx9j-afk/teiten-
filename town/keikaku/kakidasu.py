@@ -10,17 +10,28 @@ from ami import polys,rnd
 __main__.Machi=kumi.Machi; __main__.Edge=kumi.Edge; __main__.Shikichi=shikichi.Shikichi; __main__.Lot=shikichi.Lot
 OUT=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); T=250; t0=time.time()
 SLOPED={"池","梨園","畑","公園","墓地","公園:塚山公園","農地"}                      # 地面の傾きのまま使う土地
-s=pickle.load(open(OUT+"/machi.pkl","rb")); K=s.K; A=s.A; G=K.G; E=[e for e in K.E if e.kind!="高"]; HI=[e for e in K.E if e.kind=="高"]
+s=pickle.load(open(OUT+"/machi.pkl","rb")); K=s.K; A=s.A; G=K.G; KAZU=len(K.E); KUCHI=[]
+if S.MACHI_NA:                                                            # 作らなかった街区の中の道は、書き出さない。交差点に、続きの口だけ残す
+    _t=STRtree(s.B); _i={id(e) for e in K.E if e.name or any(s.B[j].intersection(e.strip.buffer(.3)).area>.8 for j in _t.query(e.strip.buffer(.3),predicate="intersects"))}
+    for n in list(K.N):
+        R,Q=K.N[n]; keep=[r for r in R if id(r[1]) in _i]
+        if not keep: del K.N[n]; K.poly.pop(n,None); continue
+        for a,e,i,u in R:
+            if id(e) not in _i and e.kind=="道" and len(e.q)>1: q,z=(e.q,e.z) if i==0 else (e.q[::-1],e.z[::-1]); v=q[1]-q[0]; l=float(np.hypot(*v)); KUCHI.append(dict(p=[round(-q[0][0],3),round(-q[0][1],3)],v=[round(-v[0]/l,5),round(-v[1]/l,5)],z=round(float(z[0]),3),g=round(float((z[1]-z[0])/l),4),w=e.w,name=e.name,era=e.era or ""))
+        K.N[n]=(keep,Q)
+    K.E=[e for e in K.E if id(e) in _i]
+E=[e for e in K.E if e.kind!="高"]; HI=[e for e in K.E if e.kind=="高"]
 for i,e in enumerate(E): e.no=i
-NK=list(K.poly); NP=[K.poly[n][1] for n in NK]; NZ=np.array([K.nz[n] for n in NK]); SP=[e.strip.buffer(0) for e in E]; SP=[max(polys(p),key=lambda q:q.area) if p.geom_type!="Polygon" else p for p in SP]
+NK=list(K.poly); NP=[K.poly[n][1] for n in NK]; NZ=np.array([K.nz[n] for n in NK]); EA=E+S.kizon(); TO=S.TONARI or {"kado":[],"shiki":[]}; NP+=[p for p,_ in TO["kado"]]; NZ=np.r_[NZ,[z for _,z in TO["kado"]]]; SP=[e.strip.buffer(0) for e in EA]; SP=[max(polys(p),key=lambda q:q.area) if p.geom_type!="Polygon" else p for p in SP]
 flat=[l for l in s.lots if l.use not in SLOPED]; slop=[l for l in s.lots if l.use in SLOPED]
 for l in flat:                                                            # 駅前の段の所
     if l.use not in("広場","すき間") and l.poly.intersects(shapely.Polygon(S.EKIMAE)): q=l.poly.difference(shapely.Polygon(S.EKIMAE)); l.poly=max(getattr(q,"geoms",[q]),key=lambda g:g.area)
-FP=[l.poly for l in flat]; FZ=np.array([l.z for l in flat])
+shiki=lambda L:([l.poly for l in L]+[p for p,_ in TO["shiki"]],np.array([l.z for l in L]+[z for _,z in TO["shiki"]]))      # となりの街の敷地も、面として知っておく
+FP,FZ=shiki(flat)
 TN,TE,TF=STRtree(NP),STRtree(SP),STRtree(FP)
 def edge_z(i,P):
     """道の面の高さ。P は点の列"""
-    e=E[i]; q=e.q; d=q[1:]-q[:-1]; l2=(d*d).sum(1); v=P[:,None,:]-q[None,:-1]; t=np.clip((v*d).sum(2)/np.maximum(l2,1e-9),0,1); k=((v-t[...,None]*d)**2).sum(2).argmin(1); r=np.arange(len(P)); return e.z[k]+(e.z[k+1]-e.z[k])*t[r,k]
+    e=EA[i]; q=e.q; d=q[1:]-q[:-1]; l2=(d*d).sum(1); v=P[:,None,:]-q[None,:-1]; t=np.clip((v*d).sum(2)/np.maximum(l2,1e-9),0,1); k=((v-t[...,None]*d)**2).sum(2).argmin(1); r=np.arange(len(P)); return e.z[k]+(e.z[k+1]-e.z[k])*t[r,k]
 def outside(P):
     """点の真下の高さと種類（0 自然 1 敷地 2 道）"""
     z=C.at(G,P[:,0],P[:,1]); k=np.zeros(len(P),int); g=shapely.points(P); a,b=TE.query(g,predicate="intersects")
@@ -44,14 +55,16 @@ def walls(L):
             if r and not new and r[-1][6]==m and abs(r[-1][5]-a)<.04 and abs((r[-1][5]-r[-1][4])/max(math.hypot(r[-1][2]-r[-1][0],r[-1][3]-r[-1][1]),.1)-(b-a)/max(math.hypot(q[2]-q[0],q[3]-q[1]),.1))<.03 and abs(r[-1][2]-q[0])+abs(r[-1][3]-q[1])<.01: r[-1][2],r[-1][3],r[-1][5]=q[2],q[3],b
             else: r.append([*q[:4],a,b,m])
     return W
+NOKORI=unary_union([p.buffer(.01) for p in getattr(s,"nokori",[])])
 def natural(k):
     """1ますの自然の地面。[(種類, 面の列)] と、道ぎわの擁壁"""
     tx,ty=k; b=box(-(tx+1)*T,-(ty+1)*T,-tx*T,-ty*T); hit=lambda t,P:[P[i] for i in t.query(b,predicate="intersects")]
-    solid=unary_union(hit(TN,NP)+hit(TE,SP)+hit(TF,FP)+[A.river.intersection(b),A.brook.intersection(b),MOUTH.intersection(b)]).buffer(.003); rest=b.difference(solid); src=[]
+    solid=unary_union(hit(TN,NP)+hit(TE,SP)+hit(TF,FP)+[A.river.intersection(b),A.brook.intersection(b),MOUTH.intersection(b)]).buffer(.003); rest=(b.intersection(S.ryoiki(150,True)) if S.TONARI else b).difference(solid); rest=rest if NOKORI.is_empty else rest.difference(NOKORI); src=[]
     for l in slop:
         if l.poly.intersects(b): src.append((l.name if l.name=='塚山公園' else l.use,l.poly))
     for p,M,u in s.green:
         if p.intersects(b): src.append(((u or "奥").split(":")[-1] if u else "奥",p))
+    src+=[(u,p) for p,u in TO.get("midori",()) if p.intersects(b)]
     src.append(("線路",A.railzone)); src.append(("高架",A.kpoly)); out=[]; W=[]
     def emit(kind,g):
         nonlocal W
@@ -144,17 +157,17 @@ if __name__=="__main__":
         P,p=K.poly.get(n,(None,None)); c=[round(-n[0]/20,2),round(-n[1]/20,2)]; X["交差点"].append({"c":c,"z":round(K.nz[n],2),"p":rd(-np.array(p.exterior.coords)[:-1]) if p is not None else [],"e":[[no[id(e)],i] for a,e,i,u in R]})
     print("道",round(time.time()-t0,1)); W=walls(flat); high=lambda l,w:max((l.z-min(q[4:6]) for q in w),default=0)
     gake=[i for i,(l,w) in enumerate(zip(flat,W)) if not l.name and high(l,w)>5.5]      # 高すぎる擁壁の上には建てない。林の斜面に戻す
-    if gake: k=set(gake); s.green+=[(flat[i].poly,None,"林") for i in gake]; flat=[l for i,l in enumerate(flat) if i not in k]; FP=[l.poly for l in flat]; FZ=np.array([l.z for l in flat]); TF=STRtree(FP); W=walls(flat); print("林に戻した敷地",len(gake),"残った高い壁",sum(high(l,w)>5.5 for l,w in zip(flat,W)))
+    if gake: k=set(gake); s.green+=[(flat[i].poly,None,"林") for i in gake]; flat=[l for i,l in enumerate(flat) if i not in k]; FP,FZ=shiki(flat); TF=STRtree(FP); W=walls(flat); print("林に戻した敷地",len(gake),"残った高い壁",sum(high(l,w)>5.5 for l,w in zip(flat,W)))
     print("擁壁",sum(map(len,W)),round(time.time()-t0,1))
     def lot(l,w=None):
-        d={"p":rd(-ring(l.poly)[:-1]),"z":l.z,"use":l.use,"k":l.m[5],"m":l.m[0],"s":l.seed,"e":no[id(E[0])] if l.edge is None else no[id(s.edges[l.edge])],"w":l.w}
+        d={"p":rd(-ring(l.poly)[:-1]),"z":l.z,"use":l.use,"k":l.m[5],"m":l.m[0],"s":l.seed,"e":no[id(E[0])] if l.edge is None else no[id(s.edges[l.edge])] if l.edge<KAZU else s.edges[l.edge].tag,"w":l.w}
         if l.rect: x,y,a,ww,dd=l.rect; d["r"]=[round(-x,2),round(-y,2),round(a,4),round(ww,2),round(dd,2)]
         for k,v in(("fl",l.fl),("y",l.year),("st",l.state),("g",getattr(l,"g",None)),("name",l.name)):
             if v: d[k]=v
         if w: d["h"]=[rd(-np.array(q[:4])).__add__(rd(q[4:6]))+[q[6]] for q in w]
         return d
     X["敷地"]=[lot(l,w) for l,w in zip(flat,W)]+[lot(l) for l in slop]
-    with get_context("fork").Pool(4) as pool: R=pool.map(natural,[(a,b) for a in range(-8,8) for b in range(-8,8)],chunksize=4)
+    with get_context("fork").Pool(4) as pool: R=pool.map(natural,S.MASU,chunksize=4)
     X["自然"]={f"{k[0]}_{k[1]}":o for k,o,_ in R}; X["土どめ"]={f"{k[0]}_{k[1]}":w for k,_,w in R if w}; print("地面",sum(len(f) for _,o,_ in R for _,f in o),"土どめ",sum(len(w) for *_,w in R),round(time.time()-t0,1))
     X["電柱"]=chains(); p,z=C.rail(); X["線路"]={"q":rd(-p[:,:2]),"z":rd(z),"tunnel":[-S.TUNNEL[1],-S.TUNNEL[0]],"駅":[-S.STATION[0],-S.STATION[1]]}
     Kx=[]
@@ -167,5 +180,6 @@ if __name__=="__main__":
         e=s.edges[i]; j=max(1,min(len(e.q)-1,int(f*len(e.q)))); c=e.q[j]+e.nrm[j]*sd*(e.w/2); v=e.q[j]-e.q[j-1]; X["点"].append([k,round(-c[0],2),round(-c[1],2),round(float(e.z[j]),2),round(math.atan2(-v[1],-v[0]),3),sd,name])
     X["送電線"]=[[[round(-e,2),round(-n,2),round(float(l.z if l and l.use=="鉄塔" else C.at(G,np.array([e]),np.array([n]))[0]),2)] for e,n,l in O] for O in s.souden]
     X["施設"]=[[k[0],k[1],-k[2],-k[3],k[7]] for k in S.SITES]+[[k[0],k[1],-k[2],-k[3],""] for k in S.KOMONO]
-    j=json.dumps(X,ensure_ascii=False,separators=(",",":")); f=os.path.join(HERE,"..","chizu.json.gz"); gzip.GzipFile(f,"wb",mtime=0).write(j.encode()); np.savez_compressed(os.path.join(HERE,"..","takasa.npz"),z=np.round(G[::-1,::-1]*50).astype(np.int16),o=np.array([-C.A[-1],C.STEP]))
-    print("書き出し",round(len(j)/1e6,1),"MB →",round(os.path.getsize(f)/1e6,2),"MB",round(os.path.getsize(os.path.join(HERE,"..","takasa.npz"))/1e6,2),"MB  電柱",sum(map(len,X["電柱"])),round(time.time()-t0,1))
+    if S.MACHI_NA: X["masu"]=list(S.MASU_HANI); X["口"]=KUCHI; X["となり"]=list(S._tonari)
+    j=json.dumps(X,ensure_ascii=False,separators=(",",":")); D=os.path.join(HERE,"..",*(["machi",S.MACHI_NA] if S.MACHI_NA else [])); f=os.path.join(D,"chizu.json.gz"); gzip.GzipFile(f,"wb",mtime=0).write(j.encode()); np.savez_compressed(os.path.join(D,"takasa.npz"),z=np.round(G[::-1,::-1]*50).astype(np.int16),o=np.array([-C.AE[-1],C.STEP]+([-C.AN[-1]] if S.MACHI_NA else [])))
+    print("書き出し",round(len(j)/1e6,1),"MB →",round(os.path.getsize(f)/1e6,2),"MB",round(os.path.getsize(os.path.join(D,"takasa.npz"))/1e6,2),"MB  電柱",sum(map(len,X["電柱"])),round(time.time()-t0,1))

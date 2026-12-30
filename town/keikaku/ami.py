@@ -21,8 +21,8 @@ def snap_ends(L):
     for i,(r,p) in enumerate(L):
         for k in(0,-1):
             e=Point(p[k][:2])
-            if max(abs(e.x),abs(e.y))>S.HALF+40: continue
-            if k==0 and "止" in r[4]: continue
+            if S.soto(e.x,e.y,40): continue
+            if k==0 and "止" in r[4] or "両止" in r[4]: continue
             c=[(LineString(q[:,:2]).distance(e),j) for j,(_,q) in enumerate(L) if j!=i]; d,j=min(c)
             if d>34: continue
             q=L[j][1]; l=LineString(q[:,:2]); s=l.project(e); D=np.r_[0,np.cumsum(np.hypot(*np.diff(q[:,:2],axis=0).T))]; m=int(np.argmin(abs(D-s)))
@@ -34,7 +34,7 @@ def snap_ends(L):
 def slopes(H):
     """道も家も置けない急な斜面"""
     import contourpy
-    gy,gx=np.gradient(gaussian_filter(H,1.2),C.STEP); s=np.hypot(gx,gy); g=contourpy.contour_generator(C.A,C.A,s,fill_type="OuterOffset"); P,O=g.filled(.30,9); out=[]
+    gy,gx=np.gradient(gaussian_filter(H,1.2),C.STEP); s=np.hypot(gx,gy); g=contourpy.contour_generator(C.AE,C.AN,s,fill_type="OuterOffset"); P,O=g.filled(.30,9); out=[]
     for p,o in zip(P,O): r=[p[a:b] for a,b in zip(o,o[1:])]; q=Polygon(r[0],[h for h in r[1:] if Polygon(h).area>600]).buffer(0); out+=[k for k in polys(q.buffer(-2).buffer(4).buffer(-2)) if k.area>900]
     return unary_union(out).simplify(1.2)
 class Ami:
@@ -68,11 +68,11 @@ class Ami:
         return best[1] if best else None
     def add_end(s,p): s.ends.setdefault((round(p.x/14),round(p.y/14)),[]).append(p)
     def faces(s):
-        f=S.HALF+70; edge=box(-f,-f,f,f).exterior; net=unary_union([LineString(p) for _,p in s.free]+[LineString(p) for _,p in s.dan]+[edge]); s.net=net
+        dom=S.ryoiki(70); edge=dom.boundary; net=unary_union([LineString(p) for _,p in s.free]+[LineString(p) for _,p in s.dan]+[edge]); s.net=net
         for l in segs(net): [s.add_end(Point(c)) for c in(l.coords[0],l.coords[-1])]
         wall=unary_union([s.railzone,s.river,s.brook,s.slope,s.kpoly]); out=[]
         for p in polygonize(net):
-            if p.area<60: continue
+            if p.area<60 or S.TONARI and not dom.contains(p.representative_point()): continue
             out+=[q for q in polys(p.difference(wall).buffer(-.6).buffer(.6)) if q.area>120]
         s.wall=wall; return out
     def grade(s,l):

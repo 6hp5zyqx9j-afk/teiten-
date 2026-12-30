@@ -25,7 +25,7 @@ def hako(P,W,D,L,n):
         if i!=k and L>=3 and i%3!=k%3:                                        # 飾り窓。外せずに残った硝子に、内から紙が貼ってある
             q=random.Random(f"飾り窓{i}"); P.box("壁_茶",x-1.6,x+1.6,y1-.1,y1,0,.42); P.front("硝子",x-1.6,x+1.6,.42,3.1,y1-.03,1); [P.box("車_銀",x+v-.03,x+v+.03,y1-.06,y1,.42,3.1) for v in(-1.57,0,1.57)]; P.box("車_銀",x-1.6,x+1.6,y1-.06,y1,2.35,2.4,bottom=True)
             for g in range(4):
-                if q.random()<.62: v=x-1.5+.76*g; t=q.uniform(1.5,2.2); P.poly("看板_白" if q.random()<.7 else "壁_クリーム",[(v,y1-.06,t),(v+.72,y1-.06,t-q.uniform(-.1,.1)),(v+.72,y1-.06,.45),(v,y1-.06,.45)]); P.poly("壁_クリーム",[(v,y1-.065,.45),(v+.72,y1-.065,.45),(v+.72,y1-.065,t-.05),(v,y1-.065,t)])
+                if q.random()<.62: v=x-1.5+.76*g; t=q.uniform(1.5,2.2); P.poly("看板_白" if q.random()<.7 else "内_クリーム",[(v,y1-.06,t),(v+.72,y1-.06,t-q.uniform(-.1,.1)),(v+.72,y1-.06,.45),(v,y1-.06,.45)]); P.poly("内_クリーム",[(v,y1-.065,.45),(v+.72,y1-.065,.45),(v+.72,y1-.065,t-.05),(v,y1-.065,t)])
             continue
         z=.05 if i!=k else 1.98                                               # 1枚だけ、途中で止まっている
         P.front("シャッター",x-1.6,x+1.6,z,3.1,y1+.02,1); P.front("シャッター",x-1.6,x+1.6,z,3.1,y1-.02,-1)
@@ -42,7 +42,7 @@ def dai(P,x,y,w,d,r,cover):
             for j in range(m+1): u=j/m; k=.03+.05*(j%2)*r.uniform(.6,1.3); X,Y=p[0]+t[0]*u,p[1]+t[1]*u; g.append(((X+o[0]*.03,Y+o[1]*.03,z),(X+o[0]*k,Y+o[1]*k,F+r.uniform(.05,.16))))
             for A,B in zip(g,g[1:]): P.poly("布_白",[A[1],B[1],B[0],A[0]])
         return
-    P.box("壁_クリーム",a,b,c,e,F,F+.42); P.box("車_銀",a-.01,b+.01,c-.01,e+.01,F+.42,F+.45)
+    P.box("内_クリーム",a,b,c,e,F,F+.42); P.box("車_銀",a-.01,b+.01,c-.01,e+.01,F+.42,F+.45)
     [P.box("車_銀",X-.012,X+.012,Y-.012,Y+.012,F+.45,F+.98) for X in(a+.012,b-.012) for Y in(c+.012,e-.012)]; P.front("硝子",a,b,F+.45,F+.98,e,1); P.front("硝子",a,b,F+.45,F+.98,c,-1); P.side("硝子",c,e,F+.45,F+.98,a,-1); P.side("硝子",c,e,F+.45,F+.98,b,1); rec(P,"硝子",a,b,c,e,F+.985)
     [P.box("車_銀",*q,F+.975,F+.995) for q in((a,b,c,c+.02),(a,b,e-.02,e),(a,a+.02,c,e),(b-.02,b,c,e))]; rec(P,"硝子",a+.02,b-.02,c+.03,e-.03,F+.72)
     if r.random()<.35: X=r.uniform(a+.2,b-.2); P.box("看板_白",X-.09,X+.09,y-.05,y-.04,F+.45,F+.57)      # 残った値札立て
@@ -52,7 +52,7 @@ def shima(P,x,y,w,d,r):
     for s in(-1,1):
         m=max(1,int(w/1.5)); [dai(P,x-w/2+w*(i+.5)/m,y+s*(d/2-.25),w/m-.02,.5,r,c and r.random()<.85) for i in range(m) if r.random()<.93]
         if s<0 or r.random()<.5: dai(P,x+s*(w/2-.25),y,.5,d-1.06,r,c)
-    if w>3.4 and d>2.6: P.box("布_白",x-.7,x+.7,y-.22,y+.22,F,F+1.75,"壁_クリーム"); [P.box("車_銀",x-.7,x+.7,*sorted((y+s*.22,y+s*.4)),F+z,F+z+.02,bottom=True) for s in(-1,1) for z in(.5,.95,1.4)]
+    if w>3.4 and d>2.6: P.box("布_白",x-.7,x+.7,y-.22,y+.22,F,F+1.75,"内_クリーム"); [P.box("車_銀",x-.7,x+.7,*sorted((y+s*.22,y+s*.4)),F+z,F+z+.02,bottom=True) for s in(-1,1) for z in(.5,.95,1.4)]
 def esuka(P,x,y0,y1,up,r):
     if up<0:                                                                 # 表から奥へ上がる向き
         import kit; Q=kit.Put(P.M,*P.p(x,y0+y1,0)[:2],math.atan2(P.s,P.c)+math.pi,P.z); return esuka(Q,0,y0,y1,1,r)
@@ -70,21 +70,21 @@ def esuka(P,x,y0,y1,up,r):
 def erebe(P,x,y,r):
     """箱の乗り物の扉。上に、半円の階の針"""
     P.box("壁_茶",x-.85,x+.85,y,y+.06,F,F+2.55); P.front("車_銀",x-.55,x-.005,F,F+2.1,y+.065,1); P.front("車_銀",x+.005,x+.55,F,F+2.1,y+.065,1); P.box("看板_黄",x+.66,x+.76,y+.06,y+.08,F+1.05,F+1.3)
-    A=[(x+.42*math.cos(math.pi*i/14),y+.07,F+2.16+.42*math.sin(math.pi*i/14)*.75) for i in range(15)]; P.poly("壁_クリーム",A[::-1]); t=r.uniform(.4,2.7); bar(P,"鉄",(x,y+.08,F+2.17),(x+.33*math.cos(t),y+.08,F+2.17+.25*math.sin(t)),.012,4)
+    A=[(x+.42*math.cos(math.pi*i/14),y+.07,F+2.16+.42*math.sin(math.pi*i/14)*.75) for i in range(15)]; P.poly("内_クリーム",A[::-1]); t=r.uniform(.4,2.7); bar(P,"鉄",(x,y+.08,F+2.17),(x+.33*math.cos(t),y+.08,F+2.17+.25*math.sin(t)),.012,4)
 def torso(P,x,y,a,r):
     """服の無い、腰から上の人形。台は一本足"""
     drum(P,"車_銀",x,y,.16,.15,F,F+.02,14); drum(P,"車_銀",x,y,.012,.012,F+.02,F+.95,6)
     z=F+.92
-    for p,q,h in((.13,.155,.10),(.155,.115,.14),(.115,.15,.16),(.15,.165,.10),(.165,.06,.10),(.055,.05,.07)): drum(P,"壁_クリーム",x,y,p,q,z,z+h,14); z+=h
+    for p,q,h in((.13,.155,.10),(.155,.115,.14),(.115,.15,.16),(.15,.165,.10),(.165,.06,.10),(.055,.05,.07)): drum(P,"内_クリーム",x,y,p,q,z,z+h,14); z+=h
 def naka(P,W,D,L,n):
     x0,x1,y0,y1,xk=hako(P,W,D,L,n)
     if L<3: return
-    r=random.Random("デパートの1階"); a,b,c,d=x0+.02,x1-.02,y0+.02,y1-.2; m="壁_クリーム"
+    r=random.Random("デパートの1階"); a,b,c,d=x0+.02,x1-.02,y0+.02,y1-.2; m="内_クリーム"
     P.poly("側溝",[(xk-1.6,y1+.38,.02),(xk-1.6,d,F),(xk+1.6,d,F),(xk+1.6,y1+.38,.02)][::-1])
     # 床は1mほどの大きな市松、通路は茶色
     N,M=int((b-a)/1.8),int((d-c)/1.8); u,v=(b-a)/N,(d-c)/M
     for i in range(N):
-        for j in range(M): rec(P,"壁_ベージュ" if (i+j)%2 else "壁_白",a+u*i,a+u*(i+1),c+v*j,c+v*(j+1),F)
+        for j in range(M): rec(P,"内_ベージュ" if (i+j)%2 else "内_白",a+u*i,a+u*(i+1),c+v*j,c+v*(j+1),F)
     rec(P,m,a,b,c,d,TOP,-1); [mado(f,lo,hi,m,F,TOP,1) for lo,hi,f in((y0,y1,lambda q,a_,b_,u,v,o:P.side(q,a_,b_,u,v,a+.12,1)),(y0,y1,lambda q,a_,b_,u,v,o:P.side(q,a_,b_,u,v,b-.12,-1)),(x0,x1,lambda q,a_,b_,u,v,o:P.front(q,a_,b_,u,v,c,1)))]
     s=W/n; e=[-W/2+s*(i+.5) for i in range(n)]; w=a
     for x in(*e,None): P.front(m,w,(x-1.6) if x is not None else b,F,TOP,d-.005,-1); w=(x or 0)+1.6

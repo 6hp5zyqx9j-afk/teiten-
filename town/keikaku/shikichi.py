@@ -13,9 +13,9 @@ class Shikichi:
         s.K=K; s.A=K.A; s.lots=[]; s.green=[]
         for n,(P,p) in K.poly.items():
             if not p.is_valid or p.area<.01: q=p.buffer(0); K.poly[n]=(P,q if q.geom_type=="Polygon" and q.area>.6*unary_union([Point(c) for c in P]).convex_hull.area else unary_union([Point(c) for c in P]).convex_hull)
-        s.edges=K.E; s.roads=unary_union([shapely.set_precision(e.strip.buffer(0),.001) for e in K.E if e.kind!="高"]+[shapely.set_precision(p,.001) for _,p in K.poly.values()]); s.tree=STRtree([e.strip for e in K.E])
+        s.edges=K.E+S.kizon(); s.roads=unary_union([shapely.set_precision(e.strip.buffer(0),.001) for e in K.E if e.kind!="高"]+[shapely.set_precision(p,.001) for _,p in K.poly.values()]); s.tree=STRtree([e.strip for e in s.edges])
     def blocks(s):
-        A=s.A; f=S.HALF+60; W=unary_union([A.railzone,A.river,A.brook,A.kpoly]); g=box(-f,-f,f,f).difference(s.roads.buffer(.004)).difference(W); V=[LineString(v) for v in A.virtual]; T=STRtree(V); out=[]
+        A=s.A; W=unary_union([A.railzone,A.river,A.brook,A.kpoly]); g=S.ryoiki(60).difference(s.roads.buffer(.004)).difference(W); V=[LineString(v) for v in A.virtual]; T=STRtree(V); out=[]
         for p in polys(g):
             if p.area<8: continue
             q=[p]
@@ -23,6 +23,8 @@ class Shikichi:
                 l=shapely.affinity.scale(V[j],1+3/V[j].length,1+3/V[j].length)
                 q=[b for a in q for b in polys(split(a,l) if not a.interiors else a)]
             out+=q
+        if S.MACHI_NA:                                                       # 端で切れた街区は作らず、次にとなりを作る時に残す。敷地のつなぎ目が、まっすぐな線に見えないように
+            hashi=S.hako(60).boundary; s.nokori=[p for p in out if p.distance(hashi)<.5]; out=[p for p in out if p.distance(hashi)>=.5]
         s.B=out; s.steep=A.slope; return s
     def front(s,p):
         """道に面した辺を、道ごとに集める: [(道, 長さ, 向き, 点の列)]"""
