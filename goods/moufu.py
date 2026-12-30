@@ -1,10 +1,12 @@
-"""干した毛布。物干し竿にかけた、色あせた花柄の毛布と、日に焼けた布団ばさみ2つ。晴れた日だけ。
-   柄は頂点ごとに塗る。表と裏で色の濃さが逆の、昔よくあった織り"""
+"""干した毛布。ベランダの手すりにかけた、色あせた花柄の毛布と、日に焼けた布団ばさみ2つ。晴れた日だけ。
+   柄は頂点ごとに塗る。表と裏で色の濃さが逆の、昔よくあった織り。
+   物干し竿は洗濯の場面のタオルが使うので、手すり（上の桟は Y3.958〜4.002、上面 Z1.097）に、部屋の側を長く掛ける。
+   梨くんがもたれる所（X1.6〜2.2）は空けておく。日なたで白く飛ぶので、色は暗めに塗ってある"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_干した毛布","weather":"晴れ","month":[12,1,2,3,4],"cycle":[18,1]}]
-TRY=[("2027-01-09","c3_empty_day",240,""),("2027-01-09","c1_empty_day",240,""),("2027-02-14","c3_empty_day",220,"")]
-PY,PZ,PR=3.72,1.96,.018; X0,X1=1.79,2.80; FRONT,BACK=.90,.66; TH=.013      # 竿、毛布の幅、部屋の側と外の側に下がる長さ、厚み
+TRY=[("2027-01-09","c3_laundry_day",240,""),("2027-01-09","c1_empty_day",240,""),("2027-01-09","c3_rail_day",240,"")]
+PY,PZ,PR=3.98,1.075,.022; X0,X1=.48,1.49; FRONT,BACK=.86,.66; TH=.013      # 上の桟の中心と、その半分の太さ、毛布の幅、部屋の側と外の側に下がる長さ、厚み
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -34,17 +36,20 @@ def pattern(u,v,r):
     return c
 
 def cloth(seed=6):
-    r=random.Random(seed); n,m=150,112; L=FRONT+BACK; f=[r.uniform(0,6.28) for _ in range(8)]; rr=PR+TH/2+.001; arc=math.pi*rr; out=[]; mid=[]; T=[]
+    r=random.Random(seed); n,m=150,112; L=FRONT+BACK; f=[r.uniform(0,6.28) for _ in range(8)]; rr=PR+TH/2+.002; rc=.013; flat=2*(rr-rc); bend=math.pi/2*rc; arc=2*bend+flat; ZT=PZ+rr-rc; out=[]; mid=[]; T=[]
     A=FRONT-arc/2
     def place(s,x):
         w=(x-X0)/(X1-X0); sk=.018*math.sin(2.2*w+f[0])                     # 少し斜めにかかっている
         s=s+sk
         if s<A: d=A-s; y=-rr; z=-d; g=-1
         elif s>A+arc: d=s-A-arc; y=rr; z=-d; g=1
-        else: a=(s-A)/rr; return x,PY-rr*math.cos(a),PZ+rr*math.sin(a),0
+        else:                                                            # 四角い桟の上を、角で丸く折れて越える
+            q=s-A; h=min(q,arc-q); g=-1 if q<arc/2 else 1; a=min(h,bend)/rc; e=max(0,h-bend)
+            return x,PY+g*(rr-rc+rc*math.cos(a)-e),ZT+rc*math.sin(a),0
         k=step(0,.55,d); fold=.030*math.sin(9.5*w+f[1]+.7*g)+.014*math.sin(21*w+f[2]+2*d)+.006*math.sin(43*w+f[3]-3*d)
-        y+=g*(.004+.012*k)+k*fold*(1 if g<0 else .7)+.004*math.sin(17*d+f[4]+3*w)*k; z+=.006*k*math.cos(9.5*w+f[1])
-        return x+.010*k*math.cos(9.5*w+f[1])+.006*(w-.5)*k*-2,PY+y,PZ+z,k
+        q=.017*k+k*fold*(.85 if g<0 else .6)+.004*math.sin(17*d+f[4]+3*w)*k; y+=g*(q+math.sqrt(q*q+.00008))/2;      # 格子より内へは入らない
+        z+=.006*k*math.cos(9.5*w+f[1])
+        return x+.010*k*math.cos(9.5*w+f[1])+.006*(w-.5)*k*-2,PY+y,ZT+z,k
     P=[[place(L*i/n,X0+(X1-X0)*j/m) for j in range(m+1)] for i in range(n+1)]
     for side in(1,-1):
         v=[]; col=[]
@@ -56,7 +61,7 @@ def cloth(seed=6):
                 if side<0: C=lerp(lerp(C,BASE,.35),(.60,.50,.38),.45)      # 裏は淡い
                 C=lerp(C,(.62,.53,.42),.24+.10*math.sin(3.1*s+f[5])+.08*math.sin(5*u+f[6]))      # 日と洗濯で色がさめる
                 if min(s,L-s)<.052: q=.5+.5*math.sin(min(s,L-s)*420); C=lerp(TRIM,(.52,.20,.13),.28+.30*q+.12*r.random())      # つるつるのふち布
-                C=tuple(q*(.93+.12*r.random()) for q in C); col.append(C)
+                C=tuple(q*.62*(.93+.12*r.random()) for q in C); col.append(C)      # 日なたは白く飛ぶので、暗めに塗る
         F=grid(n,m); out.append(("毛布",v,F if side>0 else [q[::-1] for q in F],col,True)); T.append(v)
     rim=[j for j in range(m+1)]+[i*(m+1)+m for i in range(1,n+1)]+[n*(m+1)+j for j in range(m-1,-1,-1)]+[i*(m+1) for i in range(n-1,0,-1)]; k=len(rim); v=[T[0][q] for q in rim]+[T[1][q] for q in rim]; out.append(("毛布",v,[(q,(q+1)%k,(q+1)%k+k,q+k) for q in range(k)],[(.42,.25,.17)]*(2*k),True))
     hv=[]; hf=[]; hc=[]                                                  # 毛羽。ふちと折り目で、光にすける短い毛
@@ -67,19 +72,19 @@ def cloth(seed=6):
     out.append(("毛羽",hv,hf,hc,False)); return out
 
 def clip(x,seed,color):
-    """布団ばさみ。上が取っ手、竿をはさんで下が爪"""
-    r=random.Random(seed); out=[]; W=.034; t=.0045; tl=r.uniform(-.10,.10)
+    """布団ばさみ。上が取っ手、桟をはさんで下が爪"""
+    r=random.Random(seed); out=[]; W=.042; t=.0045; tl=r.uniform(-.10,.10)
     for g in(-1,1):
-        C=[(-.030,.108),(-.027,.092),(-.018,.070),(-.004,.052),(.014,.044),(.032,.030),(.042,.008),(.042,-.016),(.035,-.038),(.029,-.052),(.031,-.062)]; n=len(C)-1; v=[]; col=[]
+        C=[(-.030,.108),(-.027,.092),(-.018,.070),(-.004,.052),(.014,.044),(.032,.030),(.042,.008),(.042,-.016),(.035,-.038),(.029,-.052),(.031,-.062)]; C=[(a*1.32,b*1.32) for a,b in C]; n=len(C)-1; v=[]; col=[]      # 桟が太いので、ひとまわり大きい物
         for i,(y,z) in enumerate(C):
             a=C[max(0,i-1)]; b=C[min(n,i+1)]; dy,dz=b[0]-a[0],b[1]-a[1]; l=math.hypot(dy,dz); ny,nz=-dz/l*t,dy/l*t; w=W*(.5 if i>2 else .5+.10*(2-i)/2)
             for (sx,k) in((-1,1),(1,1),(1,-1),(-1,-1),(-1,1)):
-                Y,Z=y+ny*k,z+nz*k; v.append((x+sx*w+tl*Z*.6,PY+g*Y,PZ+.004+Z)); col.append(lerp(color,(.62,.64,.62),.30+.35*step(-.02,.10,z)+.12*r.random()))
+                Y,Z=y+ny*k,z+nz*k; v.append((x+sx*w+tl*Z*.6,PY+g*Y,PZ+.004+Z)); col.append(tuple(.42*c for c in lerp(color,(.62,.64,.62),.12+.28*step(-.02,.10,z)+.12*r.random())))
         out.append(("布団ばさみ",v,grid(n,4),col,False)); e=len(v); out.append(("布団ばさみ",v[:4]+v[e-5:e-1],[(0,1,2,3),(7,6,5,4)],col[:8],False))
     v=[]; col=[]; N=60                                                   # ばね
     for i in range(N+1):
         a=2*math.pi*i/12; xx=x+(-.5+i/N)*W*1.15
-        for k in range(6): b=2*math.pi*k/5; q=.0075+.0011*math.cos(b); v.append((xx+.0011*math.sin(b)+tl*.05*.6,PY+q*math.cos(a),PZ+.055+q*math.sin(a))); col.append((.30,.27,.24))
+        for k in range(6): b=2*math.pi*k/5; q=.0075+.0011*math.cos(b); v.append((xx+.0011*math.sin(b)+tl*.05*.6,PY+q*math.cos(a),PZ+.074+q*math.sin(a))); col.append((.30,.27,.24))
     out.append(("ばね",v,grid(N,5),col,True)); return out
 
 def parts(): return {"PROP_干した毛布":cloth()+clip(X0+.17,2,(.10,.25,.42))+clip(X1-.20,5,(.42,.14,.17))}
