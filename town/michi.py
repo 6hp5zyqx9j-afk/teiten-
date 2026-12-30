@@ -10,6 +10,7 @@ class Lay(kit.Put):
     """道に沿って、曲がりも坂もなぞって置く。x は q0 からの道のり、y は左への横"""
     def __init__(s,M,way,q0=0.,o0=0.): kit.Put.__init__(s,M,*way.at(q0,o0),way.ang(q0),way.h(q0)); s.way,s.q0,s.o0=way,q0,o0
     def p(s,x,y,z): return (*s.way.at(s.q0+x,s.o0+y),s.way.h(s.q0+x)+z)
+DENKYU=[]     # 屋台などの裸電球（x,y,標高）。夜だけ、まわりをあたたかく照らす
 LAMPS=[]      # 街灯の場所（x,y,標高, 0=電柱の小さい灯 1=大通りの灯）。夜の写真と、散歩アプリの夜が使う
 def stops(way,a,b,step=12):
     """a〜b を、道の折れ目と step で切る"""
@@ -164,7 +165,7 @@ def road(M,way,L):
         for _ in range(int((b-a)/26+r.random())):                                         # マンホール
             q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); futa(M,way,q,o,r)
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
-    if not hi and b-a>1: brink(M,way,a,b)
+    if not hi and b-a>1: brink(M,way,a,b); import roji; roji.okimono(M,way,a,b)
     if big and b-a>14: walk(M,way,a,b,r,hi)
     elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
     for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
@@ -254,7 +255,7 @@ def steps(M,way,L):
         for q in K: drum(Way(M,way,q,o),"手すり",0,0,.024,.024,-.15,.86,8)
         for u,v in zip(K,K[1:]): [bar(W,"手すり",(*way.at(u,o),way.h(u)+z),(*way.at(v,o),way.h(v)+z),t,8) for z,t in((.86,.024),(.5,.017))]
 # 車の出入り口。使い道 → (敷地の x の中心, 半分の幅)。w は敷地の間口。大通りの柵と並木は、ここをあける
-DEGUCHI={"老人ホーム":lambda w:[(0,min(16,w*.36))],"給食センター":lambda w:[(w*.2,4.),(-w*.25,3.)],"タクシー会社":lambda w:[(-2.1,w/2-2.6)],"整備工場":lambda w:[(-1.6,min(5.,w/2-2))],"消防署":lambda w:[(min(w-14,34)/2+1-min(w-14,34)+10,9.6)],"警察署":lambda w:[(-w/2+9.5,8.5),(w/2-3-min(w-20,27)/2,3.5)],"給油所":lambda w:[(-w*.3,4.),(w*.3,4.)],"駐車場":lambda w:[(0,min(3.5,w/2))],"コンビニ":lambda w:[(0,min(5.,w/2))],"沿道店":lambda w:[(-w*.28,3.5),(w*.28,3.5)],"スーパー":lambda w:[(-w*.3,4.),(w*.3,4.)],"大型店":lambda w:[(-w*.3,4.5),(w*.3,4.5)],"倉庫":lambda w:[(0,4.)],"資材置き場":lambda w:[(0,4.)],"車庫":lambda w:[(0,7.)],"病院":lambda w:[(-w*.3,4.)],"町工場":lambda w:[(0,3.)]}
+DEGUCHI={"小さい場所":lambda w:[(0,min(6.,w*.3))],"大きい施設":lambda w:[(-w*.3,3.5),(w*.3,3.5)] if w>20 else [(0,2.)],"車の店":lambda w:[(-w*.27,3.2),(w*.2,3.2)] if w>13 else [(0,4.)],"老人ホーム":lambda w:[(0,min(16,w*.36))],"給食センター":lambda w:[(w*.2,4.),(-w*.25,3.)],"タクシー会社":lambda w:[(-2.1,w/2-2.6)],"整備工場":lambda w:[(-1.6,min(5.,w/2-2))],"消防署":lambda w:[(min(w-14,34)/2+1-min(w-14,34)+10,9.6)],"警察署":lambda w:[(-w/2+9.5,8.5),(w/2-3-min(w-20,27)/2,3.5)],"給油所":lambda w:[(-w*.3,4.),(w*.3,4.)],"駐車場":lambda w:[(0,min(3.5,w/2))],"コンビニ":lambda w:[(0,min(5.,w/2))],"沿道店":lambda w:[(-w*.28,3.5),(w*.28,3.5)],"スーパー":lambda w:[(-w*.3,4.),(w*.3,4.)],"大型店":lambda w:[(-w*.3,4.5),(w*.3,4.5)],"倉庫":lambda w:[(0,4.)],"資材置き場":lambda w:[(0,4.)],"車庫":lambda w:[(0,7.)],"病院":lambda w:[(-w*.3,4.)],"町工場":lambda w:[(0,3.)]}
 _DE={}
 def deguchi(x,y,m=0.):
     """x,y の歩道のふちが、車の出入り口の前か。m は、余分にあける長さ"""
@@ -346,7 +347,7 @@ def shopfront(P,x0,x1,y,d,r,shop):
 def yard(P,x0,x1,y,d,r):
     """家の前。植木鉢、自転車、郵便受け、メーター"""
     g=getattr(P,"gx",x0+1.0); hh=getattr(P,"hh",.45); a,b=(g+hh+.65,x1-.3) if x1-g>=g-x0 else (x0+.3,g-hh-.55); e=r.uniform(.6,3)                      # 玄関の横の、広い方
-    if r.random()<.6 and b-a>.5: pots(P,a,min(b,a+e),y+.24,r)
+    if r.random()<.6 and b-a>.5: import roji; roji.kabegiwa(P,a,min(b,a+e),y,r) if b-a>1.3 else pots(P,a,min(b,a+e),y+.24,r)
     if r.random()<.45 and b-a>1.4: u=(min(b-.7,a+r.uniform(.8,2.6)),y+.62,r.choice((0,3.14))+r.uniform(-.1,.1)); d-y>1.25 and bike(P,*u,r)      # 塀までのあきが足りなければ置かない
     P.box("変圧器",*((x0+.1,x0+.34) if g-x0>1 else (x1-.34,x1-.1)),y,y+.14,1.5,1.9); P.box(r.choice(("鉄","看板_赤","サッシ")),g+hh+.15,g+hh+.5,y,y+.16,1.15,1.42)
 def drop(M,P,x,y,z,ps):

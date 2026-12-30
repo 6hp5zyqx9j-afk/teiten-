@@ -13,6 +13,20 @@ def glass(P,x0,x1,z0,z1,y,r,upper=0):
     omote.curtain(P,x0,x1,z0,H[0][1],y+.017,1); k=y+.035
     for i in range(n+1): u=x0+s*i; t=.028 if 0<i<n else .04; P.front("サッシ",max(x0,u-t),min(x1,u+t),z0,z1,k)
     for z,t in((z0+.03,.03),(z1-.03,.03),*(((z1-upper,.025),) if upper else ())): P.front("サッシ",x0,x1,z-t,z+t,k+.002)
+import juku,yokocho,mise2                                                    # 字（ジ、ソ、ョ、ビ…）
+# 上の階を借りている店や事務所。窓に貼った字で分かる。（字、色、選ばれやすさ、2階だけか）
+KASHI=(("ジャンソウ","看板_赤",3,0),("カラオケ","看板_黄",3,0),("ビリヤード","看板_緑",2,1),("イゴショウギ","看板_白",2,1),("ホウリツジムショ","看板_白",2,0),("ゼイリシ","看板_白",3,0),("エイカイワ","看板_黄",2,1),("ダンスキョウシツ","看板_赤",1,0),("タッキュウ","看板_黄",1,1),("ホケン","看板_白",2,1),("パーマ","看板_赤",2,1),("テナント","看板_白",3,0))
+def mado_fuda(P,x0,s,nb,floors,yi,lo,hi,k):
+    """窓ガラスの字。1階ごとに1つの借り手で、窓2つか3つに分けて貼る"""
+    q=omote.rnd(P,"窓の字"); U=set()
+    for f in range(1,min(floors,6)):
+        t=q.choices(KASHI,[a[2] for a in KASHI])[0]; go=q.random()<(.62 if f==1 else .36)
+        if not go or t[0] in U or t[3] and f>1: continue
+        U.add(t[0]); g=.2+FH*f; w=s*.62 if k>=.30 else s-.8; w=max(.9,w-.34 if .30<=k<.58 else w); n=len(t[0]); m=1 if n<=4 or nb<2 else 2; a=[t[0]] if m==1 else ([t[0][:-3],t[0][-3:]] if t[0].endswith(("ョウギ",)) else [t[0][:(n+1)//2],t[0][(n+1)//2:]])
+        if t[0]=="ホウリツジムショ": a=["ホウリツ","ジムショ"] if m==2 else a
+        if t[0]=="ダンスキョウシツ": a=["ダンス","キョウシツ"] if m==2 else a
+        if t[0]=="イゴショウギ": a=["イゴ","ショウギ"] if m==2 else a
+        h=min(.62,(hi-lo)*.45,*(w*.92/omote.width(c,1) for c in a)); j0=q.randrange(nb-m+1); [omote.text(P,t[1],c,x0+s*(nb-1-j0-i+.5)+omote.width(c,h)/2,g+(lo+hi)/2-.08+h/2,h,yi+.075,bold=.15) for i,c in enumerate(a)]
 def front(P,x0,x1,y,wl,H,nb,floors,shop,bal):
     """表の壁。窓の所を彫り込むので、軒のように影が落ちる"""
     r=omote.rnd(P,"窓わり"); s=(x1-x0)/nb; k=r.random(); lo=.9; hi=2.3; up=.42 if not bal and r.random()<.4 else 0; z=2.56 if shop else 0; sill=r.random()<.75
@@ -34,6 +48,7 @@ def front(P,x0,x1,y,wl,H,nb,floors,shop,bal):
             if sill and not bal: P.box("サッシ",a-.03,b+.03,y,y+.045,c-.035,c,bottom=True)                    # 水切り
             glass(P,a,b,c+.03 if not bal else c,d,i+.01,r,up)
     P.front(wl,x0,x1,z,H,y)
+    if shop and not bal and H-FH*floors<3 and all(c in omote.K for t in KASHI for c in t[0]): mado_fuda(P,x0,s,nb,floors,y-IN,lo,hi,k)
     if not bal and r.random()<.35:                                                      # 階の境の見切り
         for f in range(1,floors): P.box("壁_灰",x0-.02,x1+.02,y,y+.05,.2+FH*f-.10,.2+FH*f+.06,bottom=True)
 def crown(P,x0,x1,y0,y1,H,r):

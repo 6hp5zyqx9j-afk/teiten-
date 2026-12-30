@@ -40,7 +40,7 @@ def ken(P,k,n,m,S,D,r,L,dh):
     """1軒。間口 S、奥行 D。dh は棟の高さの、店ごとの差"""
     a,b=-S/2,S/2; h=5.05+dh; u=.22; g=r.random()<.5; wl=m if m!="看板_青" else "壁_クリーム"; w2=r.choice(("鉄板_灰","屋根_茶","壁_クリーム","板壁"))
     # 2階: 少し前へ出る。物干しと窓。屋根は外へ下がる片流れ
-    P.front(w2,a,b,H1+.18,h,u); P.box("木",a,b,0,u,H1+.05,H1+.2,bottom=True); q=[(a-.03,-D-.3,h-.95),(b+.03,-D-.3,h-.95),(b+.03,u+.35,h+.12),(a-.03,u+.35,h+.12)]; P.poly(("鉄板_青","屋根_茶","屋根_茶")[r.randrange(3)],q); P.poly("木",[(x,y,z-.05) for x,y,z in q][::-1]); [P.poly(w2,[(x,-D,H1),(x,u,H1),(x,u,h),(x,-D,h-.85)][::o]) for x,o in((a,-1),(b,1))]
+    P.front(w2,a,b,H1+.18,h,u); P.box("木",a,b,0,u,H1+.05,H1+.2,bottom=True); q=[(a-.03,-D-.3,h-.95),(b+.03,-D-.3,h-.95),(b+.03,u+.35,h+.12),(a-.03,u+.35,h+.12)]; P.poly(("鉄板_青","屋根_茶","屋根_茶")[r.randrange(3)],q); P.poly("木",[(x,y,z-.05) for x,y,z in q][::-1]); P.front(w2,a,b,3.8,h-.93,-D-.02,-1); P.box("鉄板_灰",a,b,-D-.36,-D-.3,h-1.04,h-.94,bottom=True); [P.poly(w2,[(x,-D,H1),(x,u,H1),(x,u,h),(x,-D,h-.85)][::o]) for x,o in((a,-1),(b,1))]
     P.front("木",a-.03,b+.03,h-.02,h+.12,u+.351)
     c=r.uniform(-.25,.25); P.box("サッシ" if g else "木",c-.72,c+.72,u,u+.045,3.25,4.35,bottom=True); P.front("窓",c-.66,c-.02,3.31,4.29,u+.047); P.front("窓" if r.random()<.6 else "カーテン_白",c+.02,c+.66,3.31,4.29,u+.047)
     if L<2: P.front(wl,a,b,0,H1+.1,0); return
