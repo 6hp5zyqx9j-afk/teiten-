@@ -5,6 +5,8 @@ from city import R,G
 class Mesh:
     def __init__(s): s.v={}; s.f={}; s.uv={}; s.b={}      # uv は舗装のわだち用（hosou.py）、b は足もとの高さ（壁の汚れと目地が、坂の上でも足もとから始まるように）
     def quad(s,m,P,base=None):
+        if len(P)>6: P=[p for p,q in zip(P,P[1:]+P[:1]) if abs(p[0]-q[0])+abs(p[1]-q[1])+abs(p[2]-q[2])>.004]      # 重なった点があると、面の三角の割り方がこわれて黒くなる
+        if len(P)<3: return
         v=s.v.setdefault(m,[]); a=len(v); v+=P; s.f.setdefault(m,[]).append(tuple(range(a,a+len(P)))); s.b.setdefault(m,[]).extend([min(p[2] for p in P) if base is None else base]*len(P))
 class Put:
     """敷地の座標（中心が 0、+y が道の側、z は敷地の地面から）で置く。x,y は街の座標、a は +x の向き、z は敷地の標高"""
