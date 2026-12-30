@@ -104,6 +104,7 @@ def house(P,w,d,r,L):
         omote.sides(P,x0,x1,y0,y1,n,.45,2.85,omote.rnd(P,"横"),False,D=D); michi.yard(P,x0,x1,y1,d/2-fumi,random.Random(r.random())); ie.niwa(P,x0,x1,y0,y1,w,d,n,omote.rnd(P,"庭"))
     elif k_ and L>=2: saka.ashi(P,P.l,k_,L,omote.rnd(P,"足もと"))
     return (x0+x1)/2,y1+.1,z-.4
+def ura_(P): import uramichi; return uramichi.on(P)
 def block(P,w,d,r,L,floors,shop=False,office=False):
     """アパート、マンション、店の入ったビル"""
     x0,x1,y0,y1=-w/2+r.uniform(.3,1.2),w/2-r.uniform(.3,1.2),-d/2+r.uniform(.6,2),d/2-r.uniform(.4,1.4); wl=r.choice(WALL[:5]+["タイル_茶","タイル_灰"]); H=.2+3.05*floors; st=0
@@ -129,8 +130,8 @@ def block(P,w,d,r,L,floors,shop=False,office=False):
                 elif fine: pass
                 elif bal: window(P,a+.5,b-.7,z+.1,z+2.1,y1,1,L)
                 else: window(P,a+.3,b-.3,z+.9,z+2.3,y1,1,L)
-                if not(fine and bal): P.front("玄関戸" if bal else "窓",a+.4,a+1.25,z+(.05 if bal else 1),z+2.05,y0-.03,-1)
-                if fine and not bal and f<3: ie.ring(lambda m,L: P.poly(m,[(u,y0-k,v) for u,v,k in L]),a+.4,a+1.25,z+1,z+2.05,.075) if not shop or f else 0      # 裏の小窓の枠
+                if not(fine and bal) and not(fine and shop and f==0 and ura_(P)): P.front("玄関戸" if bal else "窓",a+.4,a+1.25,z+(.05 if bal else 1),z+2.05,y0-.03,-1)
+                if fine and not bal and f<3: ie.ring(lambda m,L: P.poly(m,[(u,y0-k,v) for u,v,k in L]),a+.4,a+1.25,z+1,z+2.05,.075) if not(shop and f==0 and ura_(P)) else 0      # 裏の小窓の枠
             if fine: continue
             if bal and f: P.box("壁_白",x0,x1,y1,y1+1.15,z-.12,z,bottom=True); P.box(wl,x0,x1,y1+1.05,y1+1.15,z,z+1.05)
             if bal: P.box("壁_灰",x0,x1,y0-1.2,y0,z-.12,z,bottom=True) if f else 0
@@ -138,7 +139,9 @@ def block(P,w,d,r,L,floors,shop=False,office=False):
     if L>=3:
         for i in range(max(1,int((x1-x0)/4))): P.box("室外機",x0+1+i*3.6,x0+1.9+i*3.6,y0+.6,y0+1,H,H+.8)
         omote.sides(P,x0,x1,y0,y1,floors,.2,3.05,omote.rnd(P,"横"),True,st); michi.shopfront(P,x0,x1,y1,d/2,random.Random(r.random()),shop); biru.ashi(P,x0,x1,y0,y1,wl,nb,floors,omote.rnd(P,"足もと"),st) if not shop and not office else 0; biru.kaidan(P,x0,x1,y0,y1,d,st,omote.rnd(P,"外階段")) if st else 0
-        if inside and ura.some(P): ura.back(P,x0,x1,y0,d,nb,99 if bal else floors,H,omote.rnd(P,"裏"))
+        import uramichi; ro=inside and uramichi.on(P)
+        if ro: uramichi.ushiro(P,x0,x1,y0,w,d,nb,floors,H,bal,omote.rnd(P,"裏路地"))
+        if inside and not ro and ura.some(P): ura.back(P,x0,x1,y0,d,nb,99 if bal else floors,H,omote.rnd(P,"裏"))
     return x0+.8,y1+.1,min(H-.4,6.2)
 def tree(P,x,y,h,r,n=1):
     if getattr(P.M,"L",3)>=3: return michi.leafy(P,x,y,h,r,n)

@@ -74,7 +74,7 @@ def make(P,l,w,d,r,L):
     for o,K in((1,MISE[0]),(-1,MISE[1])):
         K=K[-N:]
         for i,(k,n,m) in enumerate(K): ken(at(P,o*W,y0+S*(i+.5),o*math.pi/2),k,n,m,S,D,random.Random(f"横丁{o}{i}"),L,.22*((i*2+(o>0))%3)-.2)
-        P.front("鉄板_灰",*sorted((o*W,o*B)),0,3.9,y0,-1); P.side("鉄板_灰",y0,y1,0,3.9,o*B,o)
+        P.front("鉄板_灰",*sorted((o*W,o*B)),0,3.9,y0,-1); P.side("鉄板_灰",y0,y1,0,3.9,o*(B+.07),o); P.front("鉄板_灰",*sorted((o*B,o*(B+.07))),0,3.9,y0,-1); P.poly("鉄板_灰",[(o*B,y0,3.9),(o*(B+.07),y0,3.9),(o*(B+.07),y1,3.9),(o*B,y1,3.9)][::o])
         # 表の道に向く、長屋のはし
         P.box("壁_クリーム",*sorted((o*W,o*(W+.12))),y1-.16,y1+.005,0,5.2); a,b=sorted((o*W,o*B)); P.front("壁_クリーム",a,b,0,5.2,y1+.01); P.front("板壁",a,b,0,.9,y1+.015); P.box("側溝",a,b,y1-.05,y1+.06,5.2,5.28,bottom=True); c=(a+b)/2
         P.box("木",c-1.0,c+1.0,y1,y1+.05,1.05,2.0,bottom=True); P.front("店の灯" if o>0 else "窓",c-.94,c+.94,1.11,1.94,y1+.053); [P.box("木",c-.94+.235*i-.012,c-.94+.235*i+.012,y1+.053,y1+.075,1.11,1.94) for i in range(1,8)]; P.box("サッシ",c-.8,c+.8,y1,y1+.05,3.3,4.4,bottom=True); P.front("窓",c-.74,c+.74,3.36,4.34,y1+.053)

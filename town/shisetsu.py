@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda,koukyo,ohmise,goraku,hoka
+import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda,koukyo,ohmise,goraku,hoka,suupaa
 import depato as depato_naka
 from city import R
 C={"スクリーン":(.74,.73,.70),"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -88,6 +88,7 @@ def biru(P,l,w,d,r,L,fl,shop):
     W,D=min(w,38),min(d,17+r.uniform(0,3)); Q=at(P,(w-W)/2*r.choice((-1,1)),(d-D)/2); Q.d=D
     if w>W+4 or d>D+7: ground(P,"道_古い",-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,.004); cars(P,-w/2+.6,w/2-.6,-d/2+.4,d/2-D-1,r,L,.4) if d>D+7 else cars(P,*((-w/2+.4,w/2-W-.6) if Q.p(0,0,0)!=P.p(0,(d-D)/2,0) and (Q.x-P.x)*P.c+(Q.y-P.y)*P.s>0 else (-w/2+W+.6,w/2-.4)),-d/2+.4,d/2-1,r,L,.4)
     if l.get("st")=="閉店": Q.shut=True
+    if d-D<.4 and shop: Q.ura=l; Q.nokori=d-D                                              # 裏が、裏路地に面するかもしれない（uramichi.py）
     Q.game=l.get("name")=="ゲームセンター"
     return kit.block(Q,W,D,r,L,max(1,fl),shop)
 def koba(P,l,w,d,r,L):
@@ -449,6 +450,7 @@ def tateru(M,l,L,ps=()):
     elif tenpo.is_(l): e=tenpo.build(P,l,L)
     elif L>1 and yakuba.ok(l): yakuba.make(P,l,w,d,L)
     elif u in("店","ビル","診療所"): e=biru(P,l,w,d,r,L,fl,u!="診療所") if u!="店" or r.random()<.72 or w<5 else kit.house(P,min(w,15),d,r,L)
+    elif u=="スーパー" and w>=12 and d>=14: suupaa.make(P,l,w,d,r,L)
     elif u in("沿道店","スーパー"): ooki(P,l,w,d,r,L,1 if u!="スーパー" or w*d<1500 else 2,"ナシノストア" if u=="スーパー" else None)
     elif u=="大型店": ooki(P,l,w,d,r,L,3,"ナシノ")
     elif u=="駐車場": akichi.parking(P,w,d,r,L,kit.car)

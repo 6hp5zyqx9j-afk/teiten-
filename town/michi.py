@@ -166,6 +166,7 @@ def road(M,way,L):
             q=r.uniform(a+1,b-1); o=r.uniform(-e*.6,e*.6); futa(M,way,q,o,r)
     g=max((abs(v-u)/max(.5,d1-d0) for u,v,d0,d1 in zip(way.z,way.z[1:],way.d,way.d[1:])),default=0)
     if not hi and b-a>1: brink(M,way,a,b); import roji; roji.okimono(M,way,a,b)
+    if not hi: import shoutengai; shoutengai.tatsu(M,way,a,b)
     if big and b-a>14: walk(M,way,a,b,r,hi)
     elif w>=4 and not hi and b-a>12 and way.no not in city.fronts(): rail_guard(M,way,A+4,B-4,r.choice((-1,1))*(w/2-.12),r)
     for i,t in((0,-1),(1,1)):                                                             # 交差点の手前
@@ -318,17 +319,8 @@ def bush(P,x,y,z,s,r,n=22,m="葉"):
         a,b,c=r.uniform(0,6.283),r.uniform(-.5,1),r.random()**.4*s; u,v,w=x+c*math.cos(a)*(1-abs(b)*.5),y+c*math.sin(a)*(1-abs(b)*.5),z+s*.75+b*s*.8; t=r.uniform(.22,.4)*s; g,h=r.uniform(0,6.283),r.uniform(-.9,.9); p=(t*math.cos(g),t*math.sin(g),0); q=(-t*math.sin(g)*math.cos(h)*.6,t*math.cos(g)*math.cos(h)*.6,t*math.sin(h)*.6)
         P.poly(m,[(u-p[0],v-p[1],w),(u-q[0],v-q[1],w-q[2]),(u+p[0],v+p[1],w),(u+q[0],v+q[1],w+q[2])])
 def bike(P,x,y,a,r):
-    import share; m=r.choice(("鉄","車_銀","看板_赤","看板_青","車_銀")); share.put(P,"自転車"+m,lambda Q: _bike(Q,m),x,y,0,a)
-def _bike(P,m,x=0,y=0,a=0):
-    c,s=math.cos(a),math.sin(a); f=lambda u,z,k=0:(x+u*c-k*s,y+u*s+k*c,z)
-    for u in(-.54,.54):
-        O=[f(u+.32*math.cos(.4488*i),.33+.32*math.sin(.4488*i)) for i in range(15)]
-        for p,q in zip(O,O[1:]): bar(P,"タイヤ",p,q,.018,3)
-        for i in range(0,14,3): P.poly("車_銀",[f(u-.004,.33),f(u+.004,.33),O[i]])
-    for A,B in((f(-.54,.33),f(-.1,.3)),(f(-.1,.3),f(-.22,.86)),(f(-.1,.3),f(.4,.78)),(f(.54,.33),f(.36,.98)),(f(-.54,.33),f(-.2,.7))): bar(P,m,A,B,.016,5)
-    bar(P,"車_銀",f(.34,1.0,-.27),f(.34,1.0,.27),.012,4); P.poly("鉄",[f(-.36,.9,-.08),f(-.08,.9,-.03),f(-.08,.9,.03),f(-.36,.9,.08)])
-    for k in(-.16,.16): P.poly("鉄",[f(.42,.68,k),f(.75,.68,k),f(.78,.92,k*1.15),f(.42,.92,k*1.15)])
-    P.poly("鉄",[f(.42,.68,-.16),f(.42,.68,.16),f(.75,.68,.16),f(.75,.68,-.16)]); P.poly("鉄",[f(.75,.68,-.16),f(.75,.68,.16),f(.78,.92,.18),f(.78,.92,-.18)])
+    import share; m=r.choice(("鉄","車_銀","車_えんじ","車_紺","車_ベージュ")); share.MARU.setdefault("自転車"+m,46); share.put(P,"自転車"+m,lambda Q: _bike(Q,m),x,y,0,a)
+def _bike(P,m): import charinko; charinko.make(P,m)
 SCOOTERS={"白":(.60,.59,.53),"青緑":(.10,.22,.22),"赤":(.30,.045,.03),"茶":(.20,.11,.06)}
 def scooter(P,x,y,a,key,z=.01):
     """dotsくんの古い実用スクーター。長さ1.74m、幅0.73m。a=0 で前が +y。届いていなければ何も置かず False"""

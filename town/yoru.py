@@ -51,7 +51,7 @@ def on(S,eyes,far=140):
     for x,y,z,big in {tuple(round(v,2) for v in q) for q in michi.LAMPS}:
         if eyes and min(math.dist((x,y),e[:2]) for e in eyes)>far: continue
         q=bpy.data.lights.new("街灯の明かり","SPOT"); q.energy=900 if big else 260; q.color=(1,.80,.55) if big else (.86,.95,1); q.spot_size=math.radians(150); q.spot_blend=.6; q.shadow_soft_size=.12; o=bpy.data.objects.new("街灯の明かり",q); o.location=(x,y,z-.12); S.collection.objects.link(o); k+=1
-    for x,y,z in {tuple(round(v,2) for v in q) for q in michi.DENKYU}:
+    for x,y,z,*e in {tuple(round(v,2) for v in q) for q in michi.DENKYU}:
         if eyes and min(math.dist((x,y),e[:2]) for e in eyes)>far: continue
-        q=bpy.data.lights.new("裸電球","POINT"); q.energy=46; q.color=(1,.72,.40); q.shadow_soft_size=.05; o=bpy.data.objects.new("裸電球",q); o.location=(x,y,z); S.collection.objects.link(o)
+        q=bpy.data.lights.new("裸電球","POINT"); q.energy=e[0] if e else 46; q.color=(1,.72,.40); q.shadow_soft_size=.05; o=bpy.data.objects.new("裸電球",q); o.location=(x,y,z); S.collection.objects.link(o)
     print("街灯",k)
