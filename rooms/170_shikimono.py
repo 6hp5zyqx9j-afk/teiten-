@@ -33,7 +33,7 @@ def cushion(u,v,w,d,top):
     r=np.hypot(X,Y); an=np.arctan2(Y,X)
     z=seam+(top-seam)*full
     z=z-.0050*full*np.exp(-((X-.03)**2+(Y+.02)**2)/.0125)                                                         # 座るところの、浅いへたり
-    z=z-.0190*np.exp(-(r/.017)**2)-.0045*np.exp(-(r/.055)**2)                                                      # とじ糸のくぼみ
+    z=z-.0125*np.exp(-(r/.021)**2)-.0045*np.exp(-(r/.055)**2)                                                      # とじ糸のくぼみ
     z=z+.0034*np.sin(an*7+1.3*wave(X,Y,14,9))*np.exp(-((r-.065)/.040)**2)                                            # くぼみから走るしわ
     q=np.minimum(1-np.abs(a),1)-np.minimum(1-np.abs(b),1); z=z+.0042*np.cos(q*21)*np.exp(-((np.hypot(1-np.abs(a),1-np.abs(b))-.30)/.17)**2)*full      # 角から走るしわ
     side=np.where(np.abs(a)>np.abs(b),Y,X); z=z+.0030*np.sin(side*105+2.5*wave(X,Y,15,12))*np.exp(-((m-.10)/.075)**2)                             # 縫い目のつれ
