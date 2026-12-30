@@ -92,6 +92,8 @@ def house(P,w,d,r,L):
         V=[(max(u,-w/2),v) for u,v in V if v-max(u,-w/2)>.1]; yoko=not(k_ and k_["hata"] and sum(k_["g"])/2<-w/2+1)      # 旗竿地の通路がわには、塀を立てない
         if ake: V=[]; ie.monchu(P if not dz else saka.Shift(P,dz,dy),g+.02,d/2,qs)
         for n_,q in enumerate([(u,v,d/2-t,d/2) for u,v in V]+[(-w/2,-w/2+t,-d/2,d/2-(t if wa=="生垣" else 0))][:yoko]): u=hf if q[1]-q[0]>t+.01 or q[2]>0 else h; ki.hedge(P,*q,u,n_) if wa=="生垣" else P.box(wa,*q,0,u)
+        if V and wa not in("生垣","石垣") and not dz and h>=1.1 and getattr(P,"l",None):               # 町名と番地の札
+            fu=omote.rnd(P,"町名"); u,v=max(V,key=lambda q:q[1]-q[0]); import hashira; v-u>1.2 and fu.random()<.3 and hashira.machifuda(P,fu.choice((u+.35,v-.35)),d/2+.001,h-1.02 if h>1.25 else .12,P.l.get("m",""),P.x,P.y)
         ie.gate(saka.Shift(P,dz,dy) if dz else P,wa,g+.28,G2-.28,d/2,h,ri) if not ake and G2-g>1.6 and g>-w/2-.01 and d/2-y1>2.0 else 0; [ie.cap(P,wa,u,v,d/2-t,d/2,hf,ri) for u,v in V]
         ie.tsuchi(P,x0,x1,y0,y1,w,d,[(*q[:2],q[2]) for q in k_["ana"]]+([(*c["x"],c["y"]-c["dep"])] if c else []) if k_ else [(x1,w/2,d/2-5)] if w-a_>3.4 else [],omote.rnd(P,"庭の土"))
         if n<3 and E<1988: P.masu=ie.masu(P,wl,x0,x1,y0,y1,w,d,omote.rnd(P,"建て増し"))
