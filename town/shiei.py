@@ -1,7 +1,6 @@
 """市営住宅。昭和36年に、低地の田のはしへ市が建てた、平屋の2軒長屋の並び。家の少ない時代に、安い家賃で貸した。
    どの棟も同じ形で、南に縁側と小さい庭、北に玄関と風呂場の建て増し。いまは空いた棟から順にこわしていて、更地と、板でふさいだ家と、まだ人の住む家がまざる"""
 import math,random
-from shapely.geometry import Polygon
 import kit,omote,michi,ie,ura,shisetsu,kusa,suimon
 from michi import bar,drum
 omote.K.update({k:v for k,v in {"ジ":omote.K["シ"]+omote.T,"ュ":(((.24,.62),(.66,.62),(.60,.10)),((.10,.08),(.88,.08)))}.items() if k not in omote.K})
@@ -71,15 +70,27 @@ def ato(P,r,L):
     for a,b,c,d in((-W/2,W/2,-D/2,-D/2+.14),(-W/2,W/2,D/2-.14,D/2),(-W/2,-W/2+.14,-D/2,D/2),(W/2-.14,W/2,-D/2,D/2),(-.07,.07,-D/2,D/2)): P.box("基礎",a,b,c,d,-.1,.07)
     if L<3: return
     for _ in range(46): kusa.put(P,r.choice(("すすき","枯れ草","細い草","細い草","穂の草","根生え")),r.uniform(-W/2-1,W/2+1),r.uniform(-D/2-1.2,D/2+1.6),r,.02,r.uniform(.5,1.))
+def haitte(G,C,m):
+    """四角 C が、敷地 G のふちから m より内がわに入っているか"""
+    n=len(G); K=[C[0],C[1],C[3],C[2]]; Q=[(K[i][0]+(K[(i+1)%4][0]-K[i][0])*t/8,K[i][1]+(K[(i+1)%4][1]-K[i][1])*t/8) for i in range(4) for t in range(8)]
+    for x,y in Q:
+        s=False
+        for i in range(n):
+            (a,b),(c,e)=G[i],G[(i+1)%n]
+            if (b>y)!=(e>y) and x<a+(y-b)*(c-a)/(e-b): s=not s
+            k=(c-a)**2+(e-b)**2; t=max(0,min(1,((x-a)*(c-a)+(y-b)*(e-b))/k)) if k else 0
+            if math.dist((x,y),(a+t*(c-a),b+t*(e-b)))<m: return False
+        if not s: return False
+    return True
 def make(P,l,w,d,r,L):
-    r=random.Random("市営住宅"); shisetsu.ground(P,"土",-w/2+.5,w/2-.5,-d/2+.5,d/2-.5,.006); G=Polygon([(p[0],p[1]) for p in l["p"]]).buffer(0).buffer(-1.2)
+    r=random.Random("市営住宅"); shisetsu.ground(P,"土",-w/2+.5,w/2-.5,-d/2+.5,d/2-.5,.006); G=[(p[0],p[1]) for p in l["p"]]
     sw=W+4.2; sd=D+7.6; nx=max(1,int((w-6)/sw)); ny=max(1,int((d-3)/sd)); K=[(-(nx-1)*sw/2+sw*i-2.5,-(ny-1)*sd/2+sd*j+1.2) for j in range(ny) for i in range(nx)]; X=max(k[0] for k in K)+W/2+2.4; no=0
     south=1 if math.cos(l["r"][2])>0 else -1                                 # 敷地の +y が南なら1。縁側をいつも南へ向ける
     for j in range(ny): y=-(ny-1)*sd/2+sd*j+1.2-south*(D/2+2.9); shisetsu.ground(P,"道_古い",min(k[0] for k in K)-W/2-1,X+3,y-.9,y+.9,.012)
     shisetsu.ground(P,"道_古い",X,X+3.2,-d/2+1,d/2-.05,.014)
     for x,y in K:
         C=[P.p(x+u,y+v,0)[:2] for u in(-W/2-.3,W/2+.3) for v in(-D/2-.6,D/2+.6)]
-        if not G.contains(Polygon([C[0],C[1],C[3],C[2]])): continue
+        if not haitte(G,C,1.2): continue
         q=random.Random(f"市営{no}"); Q=shisetsu.at(P,x,y,math.pi if south>0 else 0.)
         if no in(3,8,9): ato(Q,q,L)
         else: tou(Q,no,q,L,((q.random()<.68,q.random()<.6)))
