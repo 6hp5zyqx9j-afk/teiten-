@@ -166,7 +166,7 @@ def river(M,L):
     W=city.rail(); V=city.river(); a,b=kawa_(); m=min((V.near(*W.at(a+i))[2],a+i) for i in range(int(b-a)))[1]; c,d=m-32,m+32; truss(M,c,d,L); E=[]
     for u,v in((a,c),(d,b)): n=max(1,round((v-u)/16)); [girder(M,u+(v-u)*i/n+.1,u+(v-u)*(i+1)/n-.1,L,.8,.3) for i in range(n)]; E+=[u+(v-u)*i/n for i in range(n+1)]
     for q in sorted(set(round(e,2) for e in E)):
-        P=On(M,q); g=city.ground(*W.at(q))-W.h(q); big=q in(round(c,2),round(d,2)); t=1.1 if big else .8
+        P=On(M,q); g=min(city.ground(*W.at(q)),V.h(V.near(*W.at(q))[0]))-W.h(q); big=q in(round(c,2),round(d,2)); t=1.1 if big else .8
         if q in(round(a,2),round(b,2)): P.box("護岸",-.7,.7,-3.2,3.2,min(g,-1)-1,-.02); continue
         P.box("煉瓦壁",-t,t,-3.0 if big else -2.2,3.0 if big else 2.2,g-1.5,-1.5); P.box("護岸",-t-.2,t+.2,-3.3 if big else -2.5,3.3 if big else 2.5,-1.5,-.86,bottom=True)
 def portal(M,q,s,L):
@@ -190,7 +190,7 @@ def platform(M,q,L):
         for u,v in zip(range(-l,l,4),range(-l+4,l+1,4)):
             P.box("側溝",u,v,*sorted((s*a,s*(a+.75))),-.1,h,bottom=False); P.box("歩道",u,v,*sorted((s*(a+.75),s*b)),-.1,h-.002)
             for k0,k1,m in((.0,.10,"看板_白"),(.82,1.12,"黄")): y=sorted((s*(a+k0),s*(a+k1))); P.poly(m,[(u,y[0],h+.004),(v,y[0],h+.004),(v,y[1],h+.004),(u,y[1],h+.004)])
-        for e in(-1,1): P.poly("歩道",[(e*l,s*a,h),(e*l,s*b,h),(e*(l+8),s*b,.02),(e*(l+8),s*a,.02)][::e*s])                                   # 端の坂
+        for e in(-1,1): P.poly("歩道",[(e*l,s*a,h),(e*l,s*b,h),(e*(l+8),s*b,.02),(e*(l+8),s*a,.02)][::e*s]); [P.poly("側溝",[(e*l,s*y,-.1),(e*(l+8),s*y,-.1),(e*(l+8),s*y,.02),(e*l,s*y,h)][::g]) for y in(a,b) for g in(1,-1)]                                   # 端の坂
         if L<2: continue
         for u,v in zip(range(-24,24,4),range(-20,25,4)): P.box("屋根_灰",u,v,*sorted((s*(a+.05),s*(b+.1))),4.3,4.42,bottom=True); P.box("鉄_灰",u,v,*sorted((s*(a+.05),s*(a+.13))),4.05,4.42,bottom=True)
         for x in range(-24,25,8): y=s*(a+b)/2; michi.drum(P,"壁_薄緑",x,y,.09,.09,h,4.3,8); [michi.bar(P,"壁_薄緑",(x,y,3.6),(x,y+g*1.3,4.28),.05,4) for g in(-1,1)]
@@ -233,6 +233,7 @@ def kaidan(E,b):
 def forecourt(x,y):
     """駅舎の前の敷石の上か。ここには草を生やさない"""
     W=city.rail(); q=W.near(x,y)[0]; t=q-eki()
+    if abs(t)<59 and abs(W.near(x,y)[1])<7: return True                        # ホームの上
     if abs(t)>28.2: return False
     c=W.at(q,0); u=W.at(q,1); d=((x-c[0])*(u[0]-c[0])+(y-c[1])*(u[1]-c[1]))*SOUTH(); return HOME[1]-.3<d<HOME[1]+11.6
 @functools.lru_cache(None)
@@ -248,7 +249,7 @@ def side(M,x,L):
         if not on(q): continue
         if t=="踏切": cross(M,q,r,w,k,L)
         elif t=="下": a,b=w+abs(k)*2.2+.7,0; girder(M,q-a,q+a,L)
-    import kasen; kasen.side(M,x,L)                                          # 上の電気の線
+    import kasen,rosen; kasen.side(M,x,L); rosen.side(M,x,L)                                          # 上の電気の線
     a,b=kawa_(); on((a+b)/2) and river(M,L); [portal(M,q,s,L) for q,s in((T[0],-1),(T[1],1)) if on(q)]; on(q0) and platform(M,q0,L)
     if L<3: return
     X=[(q-w-1.1,q+w+1.1) for q,t,r,w,k in kiri() if t=="踏切"]+spans()+[(T[0]-3,T[1]+3)]; loop=(q0-104,q0+104)
@@ -267,4 +268,4 @@ def side(M,x,L):
             q=math.ceil(c/.9)*.9
             while q<d-.05: P=On(M,q,2.51); P.poly("鉄",[(-.007,-.16,.0765),(.007,-.16,.0765),(.007,.16,.0765),(-.007,.16,.0765)]); q+=.9
         q=math.ceil(a/100)*100
-        while q<b: P=On(M,q,-2.3); P.box("看板_白",-.06,.06,-.06,.06,0,.8); q+=100      # 距離の杭
+        while q<b: P=On(M,q,-2.3 if abs(q-q0)>LOOP[1]+2 else 0 if abs(q-q0)<52 else -4.3); P.box("看板_白",-.06,.06,-.06,.06,0,.8); q+=100      # 距離の杭
