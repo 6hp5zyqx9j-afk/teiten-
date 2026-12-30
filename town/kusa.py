@@ -149,7 +149,7 @@ def row(P,x,y0,y1,r,k):
     while y<y1-.3:
         if r.random()>.06: put(P,n,x+r.gauss(0,.015),y+r.gauss(0,.02),r,.172,g*r.uniform(.8,1.15))
         y+=s
-KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3),"落ち葉":(litter,5),"段の葉":(swept,4),"際の草":(seam,6),"吹きだまり":(drift,5),"柱の草":(collar,4),"笹":(bamboo,5),"しだ":(fern,4),"低い木":(shrub,4),"落ち枝":(fallen,4)}
+KIND={"大根":(daikon,3),"葉物":(cabbage,3),"小松菜":(greens,3),"ネギ":(leek,3),"細い草":(fine,4),"敷き草":(mat,4),"穂の草":(foxtail,3),"茎の草":(tall,4),"根生え":(rosette,3),"枯れ草":(straw,3),"すすき":(reed,3),"小石":(pebbles,3),"落ち葉":(litter,5),"段の葉":(swept,4),"際の草":(seam,6),"吹きだまり":(drift,5),"柱の草":(collar,4),"笹":(bamboo,5),"しだ":(fern,4),"低い木":(shrub,4),"落ち枝":(fallen,4),"線路の砕石":(lambda Q,r:__import__("kidou").tsubu(Q,r),6)}      # 線路の砕石を置くのは kidou.py。ここにあるのは、毎日の写真で遠くの粒を間引くため
 def lean(o,n,k=1.):
     """置いた形を、地面の傾き n に合わせて寝かせる。k は合わせる割合（草木は少し、落ち葉は全部）"""
     from mathutils import Vector,Quaternion
