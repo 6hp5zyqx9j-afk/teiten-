@@ -1,7 +1,7 @@
 """コインランドリー。銭湯のはす向かいの小さい土地に、昭和58年に建った。風呂のない家やアパートの人が、湯に入る間に洗濯を回す。
    夜どおし明かりがついている、暗い道でただ1軒の明るい店"""
 import math,random
-import kit,omote,michi,ura
+import kit,omote,michi,ura,hashira
 from michi import bar,drum
 omote.K.update({k:v for k,v in {"ジ":omote.K["シ"]+omote.T,"セ":(((.04,.58),(.92,.72),(.70,.42)),((.34,.94),(.34,.18),(.44,.07),(.90,.08)))}.items() if k not in omote.K})
 H,C=2.95,2.55                                                                # 建物の高さ、天井の高さ

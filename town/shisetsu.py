@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi,ekimae,denwa,shiei,rantorii
+import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda
 import depato as depato_naka
 from city import R
 C={"スクリーン":(.74,.73,.70),"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -234,8 +234,6 @@ def post(P,l,w,d,r,L):
     e=biru(P,l,w,d,r,L,l.get("fl",2),False); y=d/2-.5; x=min(w/2-.8,2.2); michi.drum(P,"看板_赤",x,y,.2,.2,0,1.25,14); michi.drum(P,"看板_赤",x,y,.25,.12,1.25,1.42,14); P.front("電線",x-.13,x+.13,1.05,1.1,y+.205); z=5.2
     for a in((-.55,.55,z+.5,z+.64),(-.55,.55,z+.2,z+.34),(-.07,.07,z-.6,z+.2)): P.front("看板_赤",*a,d/2-.35)
     P.box("看板_白",-.9,.9,d/2-.55,d/2-.36,z-.8,z+.9,bottom=True); return e
-def fire(P,l,w,d,r,L):
-    ground(P,"側溝",-w/2+.2,w/2-.2,-d/2+.2,d/2,.012); W=min(w-10,30); y1=d/2-9; H=at(P,-3,y1-7); kit.block(H,W,14,r,L,3,False,True); [H.front("シャッター",x-1.9,x+1.9,.05,3.7,7.0) or H.front("消防",x-1.9,x+1.9,3.75,3.95,7.0) for x in(-W/2+3.6,-W/2+8.2,-W/2+12.8)]; T=at(P,W/2+1.5,y1-6); T.box("壁_クリーム",-2,2,-2,2,0,16,"屋上"); windows(T,-2,2,-2,2,13,1.6,3,L); X=-W/2+3.6-3; P.box("消防",X-1.2,X+1.2,d/2-7.6,d/2-1.2,.6,2.7); P.box("窓",X-1.21,X+1.21,d/2-2.8,d/2-1.6,1.6,2.4); [P.box("タイヤ",X+u-.15,X+u+.15,y-.5,y+.5,0,1) for u in(-1.05,1.05) for y in(d/2-6.4,d/2-2.6)]
 def youchien(P,l,w,d,r,L):
     if l.get("name")=="根岸保育園": return hoiku.build(P,l,w,d,r,L) and None
     ground(P,"校庭",-w/2+.5,w/2-.5,-d/2+.5,d/2-.4,.01); W=min(w-3,30); D=min(9,d*.45); H=at(P,0,-d/2+D/2+1); H.box("壁_クリーム",-W/2,W/2,-D/2,D/2,0,6.6); kit.hip(H,"屋根_茶",-W/2,W/2,-D/2,D/2,6.6,1.8,.6); [windows(H,-W/2,W/2,-D/2,D/2,z,1.7,2.6,L) for z in(.7,4)]; [H.box(m,x-.5,x+.5,D/2,D/2+.12,3.0,3.5) for x,m in zip(range(int(-W/2+2),int(W/2),3),("看板_赤","看板_黄","看板_青","看板_緑")*4)]; d>16 and play(P,w*.22,d/2-4.5,r,L); trees(P,L,[(x,d/2-1.4) for x in range(int(-w/2+3),int(w/2-2),7) if abs(x)>3.5],r,(3.5,5.5)); fence(P.M,l,L,r,"柵",4,1.1)
@@ -428,8 +426,9 @@ def busstop(M,p,L):
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
-F={"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":fire,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":hokora,"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
-def lot(M,l,L,ps=()):
+F={"老人ホーム":fukushi.en,"給食センター":fukushi.kyushoku,"商店":shouten.make,"銀行":ginkou.make,"児童館":jidoukan.make,"学習塾":juku.make,"タクシー会社":juku.eigyousho,"横丁":yokocho.make,"自転車屋":jitensha.make,"整備工場":seibi.make,"町内会館":kaikan.make,"市場":ichiba.make,"歯科":shika.make,"図書館":toshokan.make,"警察署":keisatsu.make,"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":shoubou.make,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":lambda P,l,*a:(tenjin.make if l.get("name")=="根岸天神" else hokora)(P,l,*a),"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
+def lot(M,l,L,ps=()): tateru(M,l,L,ps); bousai.oku(M,l,L); ie_fuda.oku(M,l,L)          # 建ててから、防災の塔と倉庫、家の教室の札
+def tateru(M,l,L,ps=()):
     u=l["use"]
     if "r" not in l: doboku.pad(M,l,L) if u not in("池",) else 0; return
     x,y,a,w,d=l["r"]; r=R(l["s"])
