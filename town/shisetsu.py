@@ -1,7 +1,7 @@
 """敷地の使い道ごとの建て方。家と店とビルは kit.py と biru.py、空き地と駐車場は akichi.py、梨園と田畑は doboku.py。学校、神社、寺、工場、病院、駅前広場などは、ここで作る
    関数はどれも f(P,l,w,d,r,L)。P は敷地のまん中（+y が道の側）、l は敷地のデータ、w と d は間口と奥行、r は乱数、L は細かさ"""
 import math,random,city,kit,michi,akichi,omote,doboku,parts,share,senro,tenpo,yuya,hoiku,gakko,yakuba,machikado,saka,chikado,tettou,sankaku,nashi
-import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda
+import asobi,ekimae,denwa,shiei,rantorii,ichiba,shika,tenjin,toshokan,keisatsu,shoubou,bousai,jitensha,seibi,kaikan,yokocho,juku,ginkou,jidoukan,fukushi,shouten,ie_fuda,koukyo,ohmise,goraku,hoka,suupaa
 import depato as depato_naka
 from city import R
 C={"スクリーン":(.74,.73,.70),"浴室タイル":(.60,.66,.66),"浴室床":(.36,.46,.50),"湯":(.20,.46,.44),"畳":(.36,.34,.19),"板_脱衣":(.30,.175,.085),"空_上":(.13,.32,.55),"空_中":(.24,.46,.64),"空_下":(.45,.62,.70),"山_遠":(.13,.24,.40),"山_近":(.07,.16,.15),"壁画_緑":(.10,.23,.08),"壁画_明":(.20,.32,.10),"板壁":(.115,.078,.050),"鉄板_灰":(.40,.41,.40),"鉄板_青":(.10,.17,.24),"鉄板_緑":(.13,.22,.17),"銅板":(.16,.29,.24),"墓石":(.27,.27,.27),"芝生":(.09,.14,.045),"校庭":(.235,.185,.125),"バス_白":(.62,.60,.52),"バス_緑":(.05,.20,.10),"消防":(.42,.02,.015),"青緑":(.06,.20,.22)}
@@ -88,12 +88,15 @@ def biru(P,l,w,d,r,L,fl,shop):
     W,D=min(w,38),min(d,17+r.uniform(0,3)); Q=at(P,(w-W)/2*r.choice((-1,1)),(d-D)/2); Q.d=D
     if w>W+4 or d>D+7: ground(P,"道_古い",-w/2+.2,w/2-.2,-d/2+.2,d/2-.2,.004); cars(P,-w/2+.6,w/2-.6,-d/2+.4,d/2-D-1,r,L,.4) if d>D+7 else cars(P,*((-w/2+.4,w/2-W-.6) if Q.p(0,0,0)!=P.p(0,(d-D)/2,0) and (Q.x-P.x)*P.c+(Q.y-P.y)*P.s>0 else (-w/2+W+.6,w/2-.4)),-d/2+.4,d/2-1,r,L,.4)
     if l.get("st")=="閉店": Q.shut=True
+    if d-D<.4 and shop: Q.ura=l; Q.nokori=d-D                                              # 裏が、裏路地に面するかもしれない（uramichi.py）
     Q.game=l.get("name")=="ゲームセンター"
     return kit.block(Q,W,D,r,L,max(1,fl),shop)
 def koba(P,l,w,d,r,L):
     """町工場。古いのは、のこぎり屋根"""
     W,D=min(w-1.6,34),min(d-5,40); y1=d/2-4.2; y0=y1-D; m=r.choice(("鉄板_灰","鉄板_青","鉄板_緑","鉄板_灰")); h=r.uniform(4.6,6.2); ground(P,"道_古い",-w/2+.2,w/2-.2,-d/2+.2,d/2,.005)
     if W<4 or D<4: return biru(P,l,w,d,r,L,2,True)
+    if L>=3 and D>=7 and W<=34 and random.Random(l["s"]+"昼").random()<.6:                    # 昼まは口をあけて仕事をしている。中へ入れる（kouba.py）
+        import kouba; q,c,k=kouba.tateru(P,l,w,d,r,L,W,D,y0,y1,h); [michi.drum(P,r.choice(("看板_青","橙","鉄")),x,y1+.6,.29,.29,0,.88,12) for x in [-q*(W/2-2.6)+.65*i for i in range(r.randint(0,4))] if W>9]; kouba.omote_no_mono(P,q,c,k,W,y1,d,r); W>9 and kit.car(P,-q*(W/2-3.2),d/2-2.4,r); return akichi.weeds(P,-w/2+.2,w/2-.2,-d/2+.2,y0-.1,int(w*1.5),r)
     if l.get("y",1990)<1978 and D>10: saw(P,r.choice(("板壁","鉄板_灰","壁_灰")),-W/2,W/2,y0,y1,4.4,r,L,6.5)
     else: gablebox(P,m,r.choice(("屋根_灰","屋根_青","屋根_茶")),-W/2,W/2,y0,y1,h,W*.09 if W<D else D*.09,.3)
     k=min(4.4,W*.45); s=r.choice((-1,1)); c=s*(W/2-k/2-.7); P.front(r.choice(("シャッター","シャッター_緑","鉄")),c-k/2,c+k/2,.03,3.9,y1+.03) if r.random()<.7 else P.front("電線",c-k/2,c+k/2,.03,3.9,y1+.03); P.front("玄関戸",-s*(W/2-1.2)-.45,-s*(W/2-1.2)+.45,.05,2.1,y1+.03)
@@ -171,10 +174,8 @@ def ooki(P,l,w,d,r,L,fl=1,name=None):
     if d/2-y1>9: cars(P,-w/2+1.2,-w/2+1.2+2.5*int((w-9)/2.5),y1+4.2,d/2-2,r,L,.42)
     pole_sign(P,w/2-3.4,d/2-2,r,name if len(name)<6 else "ナシノ",10,2.4,b); trees(P,L,[(x,d/2-1.1) for x in range(int(-w/2+3),int(w/2-9),8)],r,(3.5,5.5))
 def gs(P,l,w,d,r,L):
-    ground(P,"側溝",-w/2+.1,w/2-.1,-d/2+.1,d/2,.012); m=r.choice(("看板_青","看板_緑","橙")); W=min(20,w-3); P.box("看板_白",-W/2,W/2,-2,9,5,5.7,bottom=True); P.box(m,-W/2-.02,W/2+.02,-2.02,9.02,5.2,5.45); [P.box("看板_白",x-.2,x+.2,y-.2,y+.2,0,5) for x in(-W*.3,W*.3) for y in(1,6)]
-    for x in(-W*.3,W*.3):
-        for y in(1,6): P.box("歩道",x-1,x+1,y-2,y+2,0,.16); P.box("看板_白",x-.4,x+.4,y-1.4,y-.6,.16,1.9); P.box(m,x-.41,x+.41,y-1.41,y-.59,1.4,1.7)
-    P.box("壁_白",-6,6,-12,-6,0,3.6,"屋上"); P.front("店の窓",-5.5,1,.3,2.8,-5.98); P.front("シャッター",1.6,5.6,.05,3,-5.97); P.box("塀_ブロック",-w/2+.1,w/2-.1,-d/2+.1,-d/2+.3,0,2.2); pole_sign(P,w/2-2.4,d/2-1.8,r,"オイル" if all(c in omote.K for c in "オイル") else "カー",9,1.8,m if m in omote.INK else "看板_白"); kit.car(P,-W*.3+2.3,2,r)
+    """ガソリンスタンド。くわしくは sutando.py"""
+    import sutando; sutando.make(P,l,w,d,r,L)
 def apaato(P,l,w,d,r,L):
     """梨くんのアパート。木造2階、1階に2部屋と大家の家、2階に3部屋。北に外階段と外廊下、南の窓の先は線路。2階は東から202、201、大家の2階。201号室は真ん中"""
     ground(P,"土",-w/2+.1,w/2-.1,-d/2+.1,d/2,.01); W,y0,y1=min(w-1.8,10.8)/2,-d/2+2.6,-d/2+9.4; h=6.0; s=2*W/3; o=(-w/2+.7+W) if w>12 else 0; H=at(P,o,0); c=y1+1.25
@@ -277,37 +278,25 @@ def grove(P,l,L,r,dens,keep,h=(8,14)):
         a_,b_=(u-x)*P.c+(v-y)*P.s,-(u-x)*P.s+(v-y)*P.c
         if doboku.rim(l["p"],u,v)>1.2 and not keep(a_,b_): trees(P,L,[(a_,b_)],r,h)
 def jinja(P,l,w,d,r,L):
+    if l.get("name")=="梨野神社": import jinja as J; return J.make(P,l,w,d,r,L)
     k=1.45 if min(w,d)>15 else 1.1; y=-d/2+5.4*k*.8; P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); yashiro(P,0,y,k); P.box("歩道",-1.3,1.3,y+4.8*k,d/2,0,.05); torii(P,d/2-1.6,1.25); [koma(P,x,d/2-3.4 if d>14 else d/2-1.2,1) for x in(-2.9,2.9)]; [toro(P,s*2.6,y+5.2*k+2.2*i) for s in(-1,1) for i in range(int(max(0,d/2-3.8-(y+5.2*k))/2.2)+1)] if L>=2 else 0
     if w>24: yashiro(P,w*.33,-d/2+3,.55,"屋根_黒"); torii(at(P,w*.33,0),-d/2+7,.6); Q=at(P,-w*.3,-d/2+4); Q.box("木",-1.3,1.3,-.9,.9,2.4,2.5); kit.gable(Q,"銅板","木",-1.4,1.4,-1,1,2.5,.7,.3); [Q.box("木",x-.07,x+.07,y_-.07,y_+.07,0,2.4) for x in(-1.2,1.2) for y_ in(-.8,.8)]; Q.box("側溝",-.9,.9,-.45,.45,0,.75); P.box("板壁",-w*.45,-w*.45+7,-d/2+1.2,-d/2+6,0,2.8); kit.hip(P,"屋根_灰",-w*.45,-w*.45+7,-d/2+1.2,-d/2+6,2.8,1.5,.5)
     grove(P,l,L,r,34,lambda a,b:abs(a)<5.4*k and b>-d/2-.5 or abs(a)<w/2-1 and abs(b)<d/2-1 and (abs(a-w*.33)<3 or abs(a+w*.33)<5.5))
 def hokora(P,l,w,d,r,L):
     P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); k=.62; yashiro(P,0,-d/2+2.6,k,"屋根_黒"); torii(P,d/2-1.2,.8); P.box("歩道",-.6,.6,-d/2+5.4,d/2,0,.04); grove(P,l,L,r,30,lambda a,b:abs(a)<2.7,(6,12))
 def tera(P,l,w,d,r,L):
-    """寺。本堂、山門、鐘つき堂、墓地、大いちょう"""
-    P.M.quad("土",[(q[0],q[1],l["z"]+.004) for q in l["p"]]); a,b,y=8.4,7.2,-d/2+13; H=at(P,-w*.06,y); H.box("側溝",-a-1.2,a+1.2,-b-1.2,b+1.6,0,.5); H.box("木",-a-.9,a+.9,-b-.9,b+.9,1.0,1.15,bottom=True); H.box("壁_白",-a,a,-b,b,1.15,4.6); [H.box("木",u-.15,u+.15,v-.15,v+.15,.5,4.7) for u in [-a+2*a*i/6 for i in range(7)] for v in(-b,b,b+1.6)]; [H.front("木",u+.3,u+2.5,1.2,3.6,b+.03) for u in [-a+2*a*i/6 for i in range(6)]]; [H.box("木",-2,2,b+.9+.3*i,b+1.2+.3*i,0,1-.2*i) for i in range(5)]
-    n=7; X,Y=a+2.4,b+2.6; f=lambda t:(X-(X-3.6)*t**.9,Y-(Y-.05)*t,4.6+6.2*t**1.45)                      # 反った寄棟の大屋根
-    for i in range(n):
-        (x0,y0,z0),(x1,y1,z1)=f(i/n),f((i+1)/n)
-        for q in([(-x0,y0),(x0,y0),(x1,y1),(-x1,y1)],[(x0,-y0),(-x0,-y0),(-x1,-y1),(x1,-y1)],[(x0,y0),(x0,-y0),(x1,-y1),(x1,y1)],[(-x0,-y0),(-x0,y0),(-x1,y1),(-x1,-y1)]): H.poly("屋根_灰",[(*q[0],z0),(*q[1],z0),(*q[2],z1),(*q[3],z1)][::-1])
-    H.poly("木",[(-X,-Y,4.55),(X,-Y,4.55),(X,Y,4.55),(-X,Y,4.55)][::-1]); H.box("屋根_灰",-3.9,3.9,-.3,.3,10.7,11.3)
-    G=at(P,0,d/2-4); [G.box("木",x-.2,x+.2,v-.2,v+.2,0,3.6) for x in(-2.4,2.4) for v in(-1.4,1.4)]; kit.gable(G,"屋根_灰","木",-2.6,2.6,-1.3,1.3,3.6,1.3,.7); G.box("木",-2.4,2.4,-.1,.1,3,3.4,bottom=True); P.box("歩道",-1.5,1.5,y+b+3,d/2,0,.05)                                                                                      # 山門
-    if w>40:
-        K=at(P,w*.32,d/2-12); K.box("側溝",-2.3,2.3,-2.3,2.3,0,1.2); [K.box("木",x-.14,x+.14,v-.14,v+.14,1.2,4.4) for x in(-1.7,1.7) for v in(-1.7,1.7)]; kit.hip(K,"屋根_灰",-1.9,1.9,-1.9,1.9,4.4,2,1); michi.drum(K,"銅板",0,0,.5,.42,2.5,3.9,14)      # 鐘
-        graves(P,w*.2,w/2-2,-d/2+2,d/2-19,r,L)
-    fence(P.M,l,L,r,"塀_白",6,1.7); trees(P,L,[(-w*.33,d/2-10)],r,(12.5,13.4),1); trees(P,L,[(r.uniform(-w/2+2,-w*.3),r.uniform(-d/2+2,d/2-14)) for _ in range(9)]+[(r.uniform(-w*.2,w*.15),-d/2+2.2) for _ in range(6)],r,(5,10))
+    """寺。くわしくは tera.py"""
+    import tera as T; T.make(P,l,w,d,r,L)
 def graves(P,x0,x1,y0,y1,r,L):
     ground(P,"砕石",x0,x1,y0,y1,.012); y=y0+1
     while y+1<y1:
         x=x0+.9
         while x<x1-.8:
-            if L>=2 and r.random()<.9: k=r.randrange(4); share.put(P,f"墓{k}",lambda Q,k=k:grave(Q,R("墓",k)),x,y,0,0) if L>=3 else P.box("墓石",x-.15,x+.15,y-.15,y+.15,0,1.5)
+            if L>=2 and r.random()<.9: k=r.randrange(14); share.put(P,f"墓{k}",lambda Q,k=k:grave(Q,R("墓",k)),x,y,0,0) if L>=3 else P.box("墓石",x-.15,x+.15,y-.15,y+.15,0,1.5)
             x+=1.55
         y+=2.5
 def grave(P,r):
-    h=r.uniform(.6,.85); m="墓石"; P.box("側溝",-.65,.65,-.75,.75,0,.22); P.box(m,-.42,.42,-.45,.25,.22,.5); P.box(m,-.3,.3,-.38,.15,.5,.75); P.box(m,-.17,.17,-.27,.05,.75,.75+h); [michi.drum(P,"側溝",x,.35,.05,.05,.22,.42,6) for x in(-.25,.25)]
-    if r.random()<.6:
-        for x in(-.25,.25): michi.bush(P,x,.35,.42,.1,r,8,r.choice(("葉","葉_明","看板_黄")))
-    [P.box("木",-.4+.1*i,-.33+.1*i,-.62,-.6,.22,1.7+.1*(i%2)) for i in range(r.randint(0,4))]
+    import tera; tera.haka(P,r)
 def reien(M,l,L):
     """霊園。坂の上の、区切られた墓の列"""
     x,y,a,w,d=l["r"]; P=doboku.Slant(M,x,y,a); r=R("霊園",l["s"])
@@ -315,7 +304,7 @@ def reien(M,l,L):
         for j in range(int(d/2.8)):
             u,v=-w/2+1+1.7*i,-d/2+1.4+2.8*j; q=(x+u*P.c-v*P.s,y+u*P.s+v*P.c)
             if i%16 in(0,15) or j%12 in(0,11) or r.random()<.16 or not doboku.inside(l["p"],*q): continue
-            if L>=3: share.put(P,f"墓{(i*3+j)%4}",lambda Q,k=(i*3+j)%4:grave(Q,R("墓",k)),u,v,0,0)
+            if L>=3: share.put(P,f"墓{(i*3+j*5)%14}",lambda Q,k=(i*3+j*5)%14:grave(Q,R("墓",k)),u,v,0,0)
             elif L==2: P.box("墓石",u-.17,u+.17,v-.27,v+.05,0,1.5)
             else: P.poly("墓石",[(u-.5,v-.6,.6),(u+.5,v-.6,.6),(u+.5,v+.6,.6),(u-.5,v+.6,.6)]) if (i+j)%2 else 0
     for u,v in doboku.scatter([tuple(q) for q in l["p"]],int(w*d/420),r): doboku.tree(M,u,v,r.uniform(5,10),r,L)
@@ -426,7 +415,7 @@ def busstop(M,p,L):
     _,x,y,z,a,s,name=p; P=kit.Put(M,x,y,a,z+(.13)); o=1 if s<0 else -1; P=at(P,0,0,0 if o>0 else math.pi); michi.drum(P,"側溝",0,-.55,.22,.2,0,.12,10); michi.drum(P,"鉄_灰",0,-.55,.03,.03,.1,2.6,8); [P.poly("看板_白",[(.3*math.cos(.4488*i),-.55+g*.02,2.35+.3*math.sin(.4488*i)) for i in range(14)][::-g]) for g in(-1,1)]; [P.poly("看板_緑",[(.3*math.cos(.4488*i),-.55+g*.024,2.35+.3*math.sin(.4488*i)) for i in range(8)][::-g]) for g in(-1,1)]; P.box("看板_白",-.24,.24,-.57,-.53,1.2,1.85,bottom=True); share.put(P,"ベンチ",bench,1.6,-.7,0,0) if L>=3 else 0
 # ---- 使い道から建て方へ
 MINKA="-683.12"                                                             # 手作りの民家を建てる敷地。線路の南、昭和23年の家のあと。間口8.5m×奥行13.9m
-F={"老人ホーム":fukushi.en,"給食センター":fukushi.kyushoku,"商店":shouten.make,"銀行":ginkou.make,"児童館":jidoukan.make,"学習塾":juku.make,"タクシー会社":juku.eigyousho,"横丁":yokocho.make,"自転車屋":jitensha.make,"整備工場":seibi.make,"町内会館":kaikan.make,"市場":ichiba.make,"歯科":shika.make,"図書館":toshokan.make,"警察署":keisatsu.make,"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":shoubou.make,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":lambda P,l,*a:(tenjin.make if l.get("name")=="根岸天神" else hokora)(P,l,*a),"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
+F={"小さい場所":hoka.make,"大きい施設":goraku.make,"公の建物":koukyo.make,"車の店":ohmise.make,"老人ホーム":fukushi.en,"給食センター":fukushi.kyushoku,"商店":shouten.make,"銀行":ginkou.make,"児童館":jidoukan.make,"学習塾":juku.make,"タクシー会社":juku.eigyousho,"横丁":yokocho.make,"自転車屋":jitensha.make,"整備工場":seibi.make,"町内会館":kaikan.make,"市場":ichiba.make,"歯科":shika.make,"図書館":toshokan.make,"警察署":keisatsu.make,"コインランドリー":rantorii.make,"映画館":asobi.eigakan,"電話局":denwa.make,"市営住宅":shiei.make,"信用金庫":asobi.shinkin,"パチンコ店":asobi.pachinko,"地下道":chikado.make,"鉄塔":tettou.base,"選果場":nashi.senka,"詰所":nashi.tsumesho,"梨くんのアパート":apaato,"農家":nouka,"町工場":koba,"倉庫":souko,"資材置き場":okiba,"コンビニ":konbini,"給油所":gs,"学校":school,"団地":danchi,"病院":hospital,"役所":office,"交番":koban,"郵便局":post,"消防署":shoubou.make,"幼稚園":youchien,"公民館":kouminkan,"銭湯":sento,"神社":jinja,"小さな社":lambda P,l,*a:(tenjin.make if l.get("name")=="根岸天神" else hokora)(P,l,*a),"寺":tera,"工場":kanzume,"百貨店":depato,"配水場":tank,"処理場":shori,"ポンプ場":pump,"変電所":henden,"車庫":shako,"広場":ekimae.hiroba}
 def lot(M,l,L,ps=()): tateru(M,l,L,ps); bousai.oku(M,l,L); ie_fuda.oku(M,l,L)          # 建ててから、防災の塔と倉庫、家の教室の札
 def tateru(M,l,L,ps=()):
     u=l["use"]
@@ -449,6 +438,7 @@ def tateru(M,l,L,ps=()):
     elif tenpo.is_(l): e=tenpo.build(P,l,L)
     elif L>1 and yakuba.ok(l): yakuba.make(P,l,w,d,L)
     elif u in("店","ビル","診療所"): e=biru(P,l,w,d,r,L,fl,u!="診療所") if u!="店" or r.random()<.72 or w<5 else kit.house(P,min(w,15),d,r,L)
+    elif u=="スーパー" and w>=12 and d>=14: suupaa.make(P,l,w,d,r,L)
     elif u in("沿道店","スーパー"): ooki(P,l,w,d,r,L,1 if u!="スーパー" or w*d<1500 else 2,"ナシノストア" if u=="スーパー" else None)
     elif u=="大型店": ooki(P,l,w,d,r,L,3,"ナシノ")
     elif u=="駐車場": akichi.parking(P,w,d,r,L,kit.car)

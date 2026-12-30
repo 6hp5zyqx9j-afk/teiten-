@@ -40,7 +40,7 @@ def ken(P,k,n,m,S,D,r,L,dh):
     """1軒。間口 S、奥行 D。dh は棟の高さの、店ごとの差"""
     a,b=-S/2,S/2; h=5.05+dh; u=.22; g=r.random()<.5; wl=m if m!="看板_青" else "壁_クリーム"; w2=r.choice(("鉄板_灰","屋根_茶","壁_クリーム","板壁"))
     # 2階: 少し前へ出る。物干しと窓。屋根は外へ下がる片流れ
-    P.front(w2,a,b,H1+.18,h,u); P.box("木",a,b,0,u,H1+.05,H1+.2,bottom=True); q=[(a-.03,-D-.3,h-.95),(b+.03,-D-.3,h-.95),(b+.03,u+.35,h+.12),(a-.03,u+.35,h+.12)]; P.poly(("鉄板_青","屋根_茶","屋根_茶")[r.randrange(3)],q); P.poly("木",[(x,y,z-.05) for x,y,z in q][::-1]); [P.poly(w2,[(x,-D,H1),(x,u,H1),(x,u,h),(x,-D,h-.85)][::o]) for x,o in((a,-1),(b,1))]
+    P.front(w2,a,b,H1+.18,h,u); P.box("木",a,b,0,u,H1+.05,H1+.2,bottom=True); q=[(a-.03,-D-.3,h-.95),(b+.03,-D-.3,h-.95),(b+.03,u+.35,h+.12),(a-.03,u+.35,h+.12)]; P.poly(("鉄板_青","屋根_茶","屋根_茶")[r.randrange(3)],q); P.poly("木",[(x,y,z-.05) for x,y,z in q][::-1]); P.front(w2,a,b,3.8,h-.93,-D-.02,-1); P.box("鉄板_灰",a,b,-D-.36,-D-.3,h-1.04,h-.94,bottom=True); [P.poly(w2,[(x,-D,H1),(x,u,H1),(x,u,h),(x,-D,h-.85)][::o]) for x,o in((a,-1),(b,1))]
     P.front("木",a-.03,b+.03,h-.02,h+.12,u+.351)
     c=r.uniform(-.25,.25); P.box("サッシ" if g else "木",c-.72,c+.72,u,u+.045,3.25,4.35,bottom=True); P.front("窓",c-.66,c-.02,3.31,4.29,u+.047); P.front("窓" if r.random()<.6 else "カーテン_白",c+.02,c+.66,3.31,4.29,u+.047)
     if L<2: P.front(wl,a,b,0,H1+.1,0); return
@@ -74,7 +74,7 @@ def make(P,l,w,d,r,L):
     for o,K in((1,MISE[0]),(-1,MISE[1])):
         K=K[-N:]
         for i,(k,n,m) in enumerate(K): ken(at(P,o*W,y0+S*(i+.5),o*math.pi/2),k,n,m,S,D,random.Random(f"横丁{o}{i}"),L,.22*((i*2+(o>0))%3)-.2)
-        P.front("鉄板_灰",*sorted((o*W,o*B)),0,3.9,y0,-1); P.side("鉄板_灰",y0,y1,0,3.9,o*B,o)
+        P.front("鉄板_灰",*sorted((o*W,o*B)),0,3.9,y0,-1); P.side("鉄板_灰",y0,y1,0,3.9,o*(B+.07),o); P.front("鉄板_灰",*sorted((o*B,o*(B+.07))),0,3.9,y0,-1); P.poly("鉄板_灰",[(o*B,y0,3.9),(o*(B+.07),y0,3.9),(o*(B+.07),y1,3.9),(o*B,y1,3.9)][::o])
         # 表の道に向く、長屋のはし
         P.box("壁_クリーム",*sorted((o*W,o*(W+.12))),y1-.16,y1+.005,0,5.2); a,b=sorted((o*W,o*B)); P.front("壁_クリーム",a,b,0,5.2,y1+.01); P.front("板壁",a,b,0,.9,y1+.015); P.box("側溝",a,b,y1-.05,y1+.06,5.2,5.28,bottom=True); c=(a+b)/2
         P.box("木",c-1.0,c+1.0,y1,y1+.05,1.05,2.0,bottom=True); P.front("店の灯" if o>0 else "窓",c-.94,c+.94,1.11,1.94,y1+.053); [P.box("木",c-.94+.235*i-.012,c-.94+.235*i+.012,y1+.053,y1+.075,1.11,1.94) for i in range(1,8)]; P.box("サッシ",c-.8,c+.8,y1,y1+.05,3.3,4.4,bottom=True); P.front("窓",c-.74,c+.74,3.36,4.34,y1+.053)
