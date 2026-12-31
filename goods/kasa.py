@@ -8,7 +8,7 @@ FLOOR=0.0                                                                 # 外�
 R,H,L=.400,.158,.670                                                      # 骨の先までの半径、張りの深さ、石突きから柄の先まで
 HOOK=.028                                                                 # 柄の曲がりの半径
 N=8; BAD=3                                                                # 骨の数と、曲がった骨の番号
-PLACE={1:(1.590,-4.590,math.radians(-36)),2:(1.640,-4.815,math.radians(64))}  # 傘の真ん中の X、Y、石突きの向き
+PLACE={1:(1.627,-4.580,math.radians(-36)),2:(1.782,-4.605,math.radians(88))}  # 傘の真ん中の X、Y、石突きの向き
 
 def lerp(a,b,t): return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -39,7 +39,7 @@ def build():
         t=A("ShaderNodeBsdfTranslucent"); K(a.outputs["Color"],t.inputs[0]); x=A("ShaderNodeMixShader"); x.inputs[0].default_value=.22; K(b.outputs[0],x.inputs[1]); K(t.outputs[0],x.inputs[2]); K(x.outputs[0],out.inputs["Surface"]); return m
     def wet():
         """床にしみた水。ふちは不規則に消え、床の模様が透けて見える"""
-        m=F.mat("干した傘｜水",(.012,.012,.012),.16,0,dirt=0); T=m.node_tree; K=T.links.new; A=T.nodes.new; b=bsdf(m); a=A("ShaderNodeAttribute"); a.attribute_name="色"; K(a.outputs["Color"],b.inputs["Alpha"]); return m
+        m=F.mat("干した傘｜水",(.012,.012,.012),.50,0,dirt=0); bsdf(m).inputs["Specular IOR Level"].default_value=.22; T=m.node_tree; K=T.links.new; A=T.nodes.new; b=bsdf(m); a=A("ShaderNodeAttribute"); a.attribute_name="色"; K(a.outputs["Color"],b.inputs["Alpha"]); return m
     fabric,water=cloth(),wet(); steel=F.mat("干した傘｜骨",(.50,.51,.52),.32,.9,.25); black=F.mat("干した傘｜柄",(.018,.016,.015),.30,0,.1); tip=F.mat("干した傘｜露先",(.52,.52,.50),.4,0,.2); rust=F.mat("干した傘｜さび",(.17,.070,.030),.75,.2,.3)
     # 寝かせる: となり合う2本の骨の先（k=N-1 と 0 の間が +X）と、柄の曲がりの先が床に着く
     flat=R*math.cos(math.pi/N); a0,b0=flat,-H; a1,b1=HOOK*2+.011,-L+HOOK
@@ -81,7 +81,7 @@ def build():
         for i in range(rr+1):
             t=i/rr
             for j in range(ss):
-                g=2*math.pi*j/ss; lim=1+.30*n2(math.cos(g),math.sin(g),0,1.7)+.10*n2(math.cos(g),math.sin(g),2,5); p=Z@Vector((.17*t*lim*math.cos(g),.33*t*lim*math.sin(g),0)); v.append((C.x+p.x,C.y+p.y,FLOOR+.0012)); al.append(.52*(1-step(.70,1.0,t)))
+                g=2*math.pi*j/ss; lim=1+.30*n2(math.cos(g),math.sin(g),0,1.7)+.10*n2(math.cos(g),math.sin(g),2,5); p=Z@Vector((.17*t*lim*math.cos(g),.33*t*lim*math.sin(g),0)); v.append((C.x+p.x,C.y+p.y,FLOOR+.0012)); al.append(.44*(1-step(.70,1.0,t)))
         me=bpy.data.meshes.new("水"); me.from_pydata(v,[],[(i*ss+j,(i+1)*ss+j,(i+1)*ss+(j+1)%ss,i*ss+(j+1)%ss) for i in range(rr) for j in range(ss)]); q=me.color_attributes.new("色","FLOAT_COLOR","POINT")
         for i,x in enumerate(al): q.data[i].color=(x,x,x,1)
         F.put("干した傘｜水",me,water,c,True)
