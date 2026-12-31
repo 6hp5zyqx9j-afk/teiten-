@@ -2,15 +2,15 @@
    4日ごとに6段階で、24日でひと回り: 切ったばかり → 伸びはじめ → 伸びる → 伸びきる → 手前の列だけ切る → 手前がまた伸び、奥は倒れる
    切った葉は、切り口が平たく枯れたまま下から伸び、まん中から先のとがった新しい葉が出る。
    箱は魚屋でもらうような白い箱の古い物で、角が1つ欠けている。床の排水の溝（Y3.70〜3.88、深さ3cm）をまたいで角材を2本渡し、その上に置く。小さな赤いシャベルは挿したまま。
-   手すりの毛布（18日ごと、Y3.93 から外）と、洗濯の時に立つ所（X1.46、Y3.37）の間に収めてある。雪の日は部屋へ入れる。
+   手すりの格子（Y3.969）と、洗濯の時の梨くんの足先（X1.17〜1.75、Y3.68 まで）の間に収めてある。雪の日は部屋へ入れる。
    日なたのベランダは色が2段ほど明るく写るので、暗めに塗ってある"""
 import math,random
 
 RULES=[{"type":"prop","name":"PROP_ネギの箱","weather":["晴れ","雨"],"season":["秋","冬","春"]},
        {"type":"prop","name":"PROP_青ネギ_1","stages":[f"PROP_青ネギ_{k}" for k in range(1,7)],"stage_days":4,"weather":["晴れ","雨"],"season":["秋","冬","春"],"start":"2027-01-01"}]
-TRY=[("2027-01-02","c3_empty_day",240,""),("2027-01-14","c3_laundry_day",240,""),("2027-01-18","c3_empty_day",240,"")]
-CX,CY,FZ=1.23,3.765,-.03                                                 # 箱のまん中と、床の高さ
-LX,LY,H,W=.245,.130,.150,.021; LIFT=.024; SOIL=.112                        # 箱の半分の長さと幅、高さ、厚み、角材の高さ、土の高さ
+TRY=[("2027-01-02","c3_rail_day",240,""),("2027-01-14","c3_laundry_day",240,""),("2027-01-18","c3_sit_day",240,"")]
+CX,CY,FZ=1.265,3.822,-.03                                                 # 箱のまん中と、床の高さ
+LX,LY,H,W=.225,.122,.150,.021; LIFT=.024; SOIL=.112                        # 箱の半分の長さと幅、高さ、厚み、角材の高さ、土の高さ
 BZ=FZ+LIFT
 FOAM=(.520,.515,.480); GRIME=(.135,.115,.080); EARTH=(.050,.034,.022); LEAF=(.075,.190,.040); BLUE=(.075,.170,.070); PALE=(.300,.330,.190); WHITE=(.420,.410,.330); DRY=(.270,.200,.095); RED=(.300,.030,.022); WOOD=(.170,.115,.065)
 
@@ -75,10 +75,10 @@ def stalk(P,rad,col,m,flat=0,cap=None):
 def clumps():
     """株の場所。手前と奥の2列。買った時の束ごと、2〜4本ずつ"""
     r=random.Random(12); out=[]
-    for row,y in((0,-.050),(1,.046)):
-        for k in range(11):
-            x0=-.196+.0385*k+r.uniform(-.006,.006); y0=y+r.uniform(-.007,.007)
-            if row==0 and k>=9: continue                                    # シャベルの所
+    for row,y in((0,-.047),(1,.040)):
+        for k in range(10):
+            x0=-.178+.0385*k+r.uniform(-.006,.006); y0=y+r.uniform(-.007,.007)
+            if row==0 and k>=8: continue                                    # シャベルの所
             for q in range(r.choice((2,2,3,3))): g=r.uniform(0,6.28); s=r.uniform(.004,.0105); out.append((row,x0+s*math.cos(g),y0+s*math.sin(g),r.randrange(10**6),r.uniform(.78,1.12)))
     return out
 HEIGHT={1:(.030,.028),2:(.085,.075),3:(.165,.150),4:(.235,.225),5:(.034,.275),6:(.100,.300)}
@@ -103,6 +103,7 @@ def greens(stage):
                 px+=d*q*math.cos(a)+d*tx*.5; py+=d*q*math.sin(a)*.72-d*.06*t; pz+=d*math.cos(th)
                 gx=max(-LX+W+.002,min(LX-W-.002,px)); gy=max(-LY+W+.002,min(LY-W-.002,py)); low=(ground(gx,gy)+.004) if (gx==px and gy==py) else H+.006
                 if pz<low: pz=low
+                py=min(py,.098)                                             # 手すりの格子と毛布には触れない
             w0=R*(.72 if blunt else .60)*(.85+.5*min(1,full/.2))
             rad=(lambda t,w0=w0:w0*(1-.10*t)) if blunt or fresh else (lambda t,w0=w0:w0*(1-.25*t)*math.sqrt(max(.004,1-step(.55,1.02,t))))
             def col(t,j,full=full,blunt=blunt,tip=tip,green=green,k=k):
@@ -117,7 +118,7 @@ def greens(stage):
 def shovel():
     """子どもの砂場のような、小さな赤いシャベル。土に挿したまま、日に焼けて色が抜けている"""
     from mathutils import Matrix,Vector
-    M=Matrix.Translation((CX+.186,CY-.056,BZ+SOIL-.055))@Matrix.Rotation(math.radians(13),4,"Y")@Matrix.Rotation(math.radians(9),4,"X")@Matrix.Rotation(math.radians(24),4,"Z"); N=noise(17); v=[]; c=[]; f=[]
+    M=Matrix.Translation((CX+.166,CY-.052,BZ+SOIL-.055))@Matrix.Rotation(math.radians(13),4,"Y")@Matrix.Rotation(math.radians(9),4,"X")@Matrix.Rotation(math.radians(24),4,"Z"); N=noise(17); v=[]; c=[]; f=[]
     def tone(z,x): return lerp(lerp(RED,(.400,.140,.095),.40+.35*N(x,z,0,60)),EARTH,.85*(1-step(.055,.082,z+.007*N(x,0,z,130))))
     n,m=18,12
     for s in(0,1):                                                       # 刃。まん中がくぼむ板
@@ -153,5 +154,5 @@ def build():
         bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free(); F.put("青ネギ｜"+n,me,m,c,smooth)
     c=F.coll("PROP_ネギの箱"); lay("発泡の箱",box(),paint("発泡",.72,260,.0006),c); lay("土",soil(),paint("土",.96,420,.0012),c,False); lay("シャベル",shovel(),paint("シャベル",.48,120,.0002),c)
     w=F.mat("青ネギ｜角材",WOOD,.9,0,.4)
-    for x in(-.165,.150): F.cube("青ネギ｜角材",(CX+x-.017,CY-.122,FZ+.0003),(CX+x+.017,CY+.155,BZ+.0003),w,.002,c)
+    for x in(-.150,.138): F.cube("青ネギ｜角材",(CX+x-.017,CY-.137,FZ+.0003),(CX+x+.017,CY+.128,BZ+.0003),w,.002,c)
     for s in HEIGHT: lay("葉",greens(s),paint("葉",.46,150,.0003),F.coll(f"PROP_青ネギ_{s}"))
