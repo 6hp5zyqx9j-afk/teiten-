@@ -1,7 +1,7 @@
 """居間の掃き出し窓に、使った年月を足す。無地の茶色い樹脂に見えていた枠を、日と雨に焼けたブロンズ色のアルミに（白く粉をふいた外の面、点の白さび、横框の上の砂ぼこり、下のすみの水あか、手を掛ける所のすれた地金）。硝子の押さえのゴムには、下ほど濃いかび。きれいすぎた硝子には、外に雨の乾いた跡とふちに残った土ぼこり、内に拭いた時の弧と、背の低い住人が外を見る高さの、額と手のくもり。形、場所、名前は変えず、材質だけを写しに差し替える。戸をすべらせても汚れが付いていくよう、場所は閉じた時の物を頂点に書く"""
 import bpy,os,runpy
 D=os.path.dirname(os.path.abspath(__file__)); V=runpy.run_path(os.path.join(D,"120_beranda.py")); N=runpy.run_path(os.path.join(D,"240_nagashidai.py")); W,box,pin,fixed=V["W"],V["box"],N["pin"],N["fixed"]      # 道具は、ベランダと流し台の改良と同じ物
-BARE,CHALK=(.46,.44,.41),(.325,.275,.235)                         # すれて出た地金、粉をふいた面
+BARE,CHALK=(.36,.325,.285),(.325,.275,.235)                         # すれて出た地金、粉をふいた面
 GRIP=((.721,1.06),(2.882,1.06),(1.785,1.05))                      # 指掛けと留め金の (x, z)
 def soft(s,h,dist):
     """わずかな凹凸"""
@@ -25,7 +25,7 @@ def frame(m,kind,seed):
     if kind=="敷": s.mix(M(s.up,g.ramp(g.noise(g.vec(M(s.x,9),M(s.y,60),0),1,4,.4),.48,.62),.8),(.070,.058,.044))                       # 溝にたまった、湿った土
     else:
         for x,z in GRIP:                                                                                                    # 手を掛ける所。手あかの黒ずみの中に、すれた地金
-            dx,dz=sub(s.x,x),sub(s.z,z); d=m_("SQRT",add(M(dx,dx),M(dz,dz,.10))); s.mul(M(g.ramp(add(d,M(wob,.03)),.075,.02),.6),(.46,.38,.30)); s.mix(M(g.ramp(add(d,M(wob,.03)),.040,.012),g.ramp(patch,.34,.52),.7),BARE); s.rough(g.ramp(d,.05,.02),.32)
+            dx,dz=sub(s.x,x),sub(s.z,z); d=m_("SQRT",add(M(dx,dx),M(dz,dz,.10))); s.mul(M(g.ramp(add(d,M(wob,.03)),.075,.02),.6),(.46,.38,.30)); s.mix(M(g.ramp(add(d,M(wob,.03)),.040,.012),g.ramp(patch,.34,.62),g.ramp(s.ny,.3,-.3,.35,1.),.6),BARE); s.rough(g.ramp(d,.05,.02),.32)
     soft(s,add(M(pit,.6),M(patch,.4)),.0006); return s.end()
 def gum(m):
     """押さえのゴム。下ほど、かびと白い粉"""
