@@ -10,12 +10,12 @@ import math,random
 
 RULES=[{"type":"prop","name":"PROP_干し網","weather":"晴れ","season":["冬"],"cycle":[36,12],"start":"2027-01-15"},
        {"type":"prop","name":"PROP_干し網の中_1","stages":[f"PROP_干し網の中_{k}" for k in range(1,5)],"stage_days":3,"weather":"晴れ","season":["冬"],"cycle":[36,12],"start":"2027-01-15"}]
-TRY=[("2027-01-16","c3_empty_day",240,""),("2027-01-19","c3_laundry_day",240,""),("2027-01-22","c3_empty_day",240,"")]
+TRY=[("2027-01-16","c3_empty_day",240,""),("2027-01-25","c3_laundry_day",240,""),("2027-01-22","c3_empty_day",240,"")]
 CX,CY,PZ,PR=.830,3.72,1.96,.018                                          # 竿の中心と半径
 R=.134; TOP=1.735; TIER=(1.628,1.510,1.392); APEX=1.872                    # 輪の半径、上の輪、棚3段、すぼまりの高さ
 LEAN=(.030,-.022); SAG=.013                                              # 荷の重さの傾き、棚のたるみ
 NET=(.030,.120,.235); TAPE=(.022,.075,.160); ZIP=(.330,.330,.300); STEEL=(.200,.195,.180)
-WHITE=(.560,.545,.470); CREAM=(.470,.375,.205); AMBER=(.330,.200,.075); CAP=(.150,.080,.038); DARK=(.052,.028,.015); GILL=(.420,.330,.200)
+WHITE=(.390,.378,.315); CREAM=(.320,.240,.115); AMBER=(.215,.115,.036); CAP=(.150,.080,.038); DARK=(.052,.028,.015); GILL=(.420,.330,.200)
 
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(p+(q-p)*t for p,q in zip(a,b))
 def step(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
