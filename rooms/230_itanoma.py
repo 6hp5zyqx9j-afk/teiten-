@@ -61,4 +61,10 @@ def improve():
                 c=m.copy(); c.name="板の間｜"+m.name; done[m.name]=c if floor(c,y0,.08) else None
                 if not done[m.name]: bpy.data.materials.remove(c)
             if done[m.name]: sl.link="OBJECT"; sl.material=done[m.name]; n+=1
-    return f"板 {n} 枚を細い板 {n*3} 本に"
+    # 床から浮いた、同じ向きの短い白い線（擦れ）を外す。すれた跡は、材質の方で描いた
+    x0,x1,s0=min(a[0] for o,a,b in L),max(b[0] for o,a,b in L),min(a[1] for o,a,b in L); k=0
+    for o in list(bpy.data.objects):
+        if o.type!="CURVE" or o.name.split(".")[0]!="擦れ" or not any(c.name=="EMPTY_ROOM" for c in o.users_collection): continue
+        a,b=box(o)
+        if a[0]>x0 and b[0]<x1 and a[1]>s0 and b[1]<y0 and abs(a[2])<.01 and abs(b[2])<.01 and n: bpy.data.objects.remove(o,do_unlink=True); k+=1
+    return f"板 {n} 枚を細い板 {n*3} 本に、外した線 {k}"
