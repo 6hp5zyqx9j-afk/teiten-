@@ -1,0 +1,471 @@
+{
+ "撮影を止めた、足りない名前": [],
+ "足した小さいファイル": {
+  "Props_chalk.blend": [
+   "PROP_チョークの絵"
+  ],
+  "Props_cleaning_rag.blend": [
+   "PROP_掃除のあとに置いた雑巾"
+  ],
+  "Props_first.blend": [],
+  "Props_flyers.blend": [
+   "PROP_裏返しのチラシ"
+  ],
+  "Props_missingcat.blend": [
+   "PROP_迷い猫の貼り紙_3",
+   "PROP_迷い猫の貼り紙_2",
+   "PROP_迷い猫の貼り紙_1"
+  ],
+  "Props_morningcup.blend": [
+   "PROP_朝の乳製品の空カップ"
+  ],
+  "Props_morningwalk.blend": [
+   "PROP_朝の散歩_春秋_07",
+   "PROP_朝の散歩_春秋_06",
+   "PROP_朝の散歩_春秋_05",
+   "PROP_朝の散歩_春秋_04",
+   "PROP_朝の散歩_春秋_03",
+   "PROP_朝の散歩_春秋_02",
+   "PROP_朝の散歩_春秋_01",
+   "PROP_朝の散歩_夏_07",
+   "PROP_朝の散歩_夏_06",
+   "PROP_朝の散歩_夏_05",
+   "PROP_朝の散歩_夏_04",
+   "PROP_朝の散歩_夏_03",
+   "PROP_朝の散歩_夏_02",
+   "PROP_朝の散歩_夏_01",
+   "PROP_朝の散歩_冬_07",
+   "PROP_朝の散歩_冬_06",
+   "PROP_朝の散歩_冬_05",
+   "PROP_朝の散歩_冬_04",
+   "PROP_朝の散歩_冬_03",
+   "PROP_朝の散歩_冬_02",
+   "PROP_朝の散歩_冬_01"
+  ],
+  "Props_neighbor_mat.blend": [
+   "PROP_隣の雨の日の足拭き"
+  ],
+  "Props_pantry.blend": [
+   "PROP_備蓄のカップ麺_4",
+   "PROP_備蓄のカップ麺_2",
+   "PROP_備蓄のカップ麺_0"
+  ],
+  "Props_roadpatch.blend": [
+   "PROP_道路補修跡_5",
+   "PROP_道路補修跡_4",
+   "PROP_道路補修跡_3",
+   "PROP_道路補修跡_2",
+   "PROP_道路補修跡_1"
+  ],
+  "Props_seikatsu.blend": [
+   "PROP_脱いだ軍手",
+   "PROP_洗濯かご_3",
+   "PROP_洗濯かご_2",
+   "PROP_洗濯かご_1",
+   "PROP_洗剤の箱",
+   "PROP_年末のちらし"
+  ],
+  "Props_shoecare.blend": [
+   "PROP_土を落とした靴ブラシ"
+  ],
+  "Props_snail.blend": [
+   "PROP_かたつむり_20",
+   "PROP_かたつむり_19",
+   "PROP_かたつむり_18",
+   "PROP_かたつむり_17",
+   "PROP_かたつむり_16",
+   "PROP_かたつむり_15",
+   "PROP_かたつむり_14",
+   "PROP_かたつむり_13",
+   "PROP_かたつむり_12",
+   "PROP_かたつむり_11",
+   "PROP_かたつむり_10",
+   "PROP_かたつむり_09",
+   "PROP_かたつむり_08",
+   "PROP_かたつむり_07",
+   "PROP_かたつむり_06",
+   "PROP_かたつむり_05",
+   "PROP_かたつむり_04",
+   "PROP_かたつむり_03",
+   "PROP_かたつむり_02",
+   "PROP_かたつむり_01"
+  ],
+  "Props_sock_fence.blend": [
+   "PROP_靴下_柵"
+  ],
+  "Props_streetlife.blend": [
+   "PROP_柵の手袋"
+  ],
+  "Props_winterdrink.blend": [
+   "PROP_コーンスープ空き缶"
+  ],
+  "Props_winterwarmth.blend": [
+   "PROP_棚に戻した湯たんぽ"
+  ],
+  "goods/donabe": [
+   "PROP_土鍋_1",
+   "PROP_土鍋_2",
+   "PROP_土鍋_3",
+   "PROP_土鍋のふきん",
+   "PROP_土鍋の本体"
+  ],
+  "goods/hakusai": [
+   "PROP_白菜_1",
+   "PROP_白菜_2",
+   "PROP_白菜_3"
+  ],
+  "goods/hanger": [
+   "PROP_小物干し_1",
+   "PROP_小物干し_2",
+   "PROP_小物干し_3",
+   "PROP_洗濯ハンガーの本体"
+  ],
+  "goods/hoshiami": [
+   "PROP_干し網",
+   "PROP_干し網の中_1",
+   "PROP_干し網の中_2",
+   "PROP_干し網の中_3",
+   "PROP_干し網の中_4"
+  ],
+  "goods/hoshigaki": [
+   "PROP_干し柿_1",
+   "PROP_干し柿_2",
+   "PROP_干し柿_3",
+   "PROP_干し柿_4"
+  ],
+  "goods/kairo": [
+   "PROP_カイロ_1",
+   "PROP_カイロ_2",
+   "PROP_カイロ_3",
+   "PROP_カイロ_4"
+  ],
+  "goods/kasa": [
+   "PROP_干した傘_1",
+   "PROP_干した傘_2"
+  ],
+  "goods/komebukuro": [
+   "PROP_米の紙袋_1",
+   "PROP_米の紙袋_2",
+   "PROP_米の紙袋_3",
+   "PROP_米の紙袋_4",
+   "PROP_米の紙袋_5",
+   "PROP_米の紙袋_6"
+  ],
+  "goods/mikan": [
+   "PROP_みかんの皮_1",
+   "PROP_みかんの皮_2",
+   "PROP_みかんの皮_3"
+  ],
+  "goods/moufu": [
+   "PROP_干した毛布"
+  ],
+  "goods/nagagutsu": [
+   "PROP_干した長靴"
+  ],
+  "goods/negi": [
+   "PROP_ネギの箱",
+   "PROP_青ネギ_1",
+   "PROP_青ネギ_2",
+   "PROP_青ネギ_3",
+   "PROP_青ネギ_4",
+   "PROP_青ネギ_5",
+   "PROP_青ネギ_6"
+  ],
+  "goods/okaki": [
+   "PROP_おかき_1",
+   "PROP_おかき_2",
+   "PROP_おかき_3",
+   "PROP_おかき_4",
+   "PROP_おかき_5",
+   "PROP_おかきの新聞"
+  ],
+  "goods/osusowake": [
+   "PROP_おすそ分け_1",
+   "PROP_おすそ分け_2",
+   "PROP_おすそ分け_3"
+  ],
+  "goods/setsubun": [
+   "PROP_節分_1",
+   "PROP_節分_2",
+   "PROP_節分_3",
+   "PROP_鬼の面"
+  ],
+  "goods/shimekazari": [
+   "PROP_しめ飾り"
+  ],
+  "goods/toumyou": [
+   "PROP_豆苗_1",
+   "PROP_豆苗_2",
+   "PROP_豆苗_3",
+   "PROP_豆苗_4",
+   "PROP_豆苗_5"
+  ],
+  "rooms/010_tekari": "73 種類の材質",
+  "rooms/020_kabe": "2 種類の壁、雨だれ 4 か所",
+  "rooms/030_yuka": "畳 3（い草2、い草1、い草0）",
+  "rooms/040_futon": "2つの姿勢、107×92、向きY+1、長さ1.33 幅1.13、高さ0.78（前は0.83）、外した物 ['掛布.002', '掛布.003'] と飾りの線 8、縫い目 3、残した線 [('割り縫い.003', [[2.73, 2.04, 0.08], [3.23, 2.33, 0.15]])]、下 ['201 浴室｜外戸敷居見切り', '201改｜敷居際の畳寄せ', '201改｜敷居際の畳寄せ.001', '冬至｜水回りの敷居', '敷布団', '敷布団.001']、材質 ['201 寝具｜長く使った青灰の掛布', '201 寝具｜薄青く褪せた裏地']",
+  "rooms/050_kaden": "冷蔵庫 1、レンジ 1、レンジの正面 1、把手 1",
+  "rooms/060_mizumawari": "タイル [201 台所｜1 ずれ 0.106 0.041 明るさ 0.64/0.82]、ガス台 1、天板 1",
+  "rooms/070_doma": "共用廊下 1、ベランダ 1、三和土 1",
+  "rooms/080_sunakabe": "塗り壁 1",
+  "rooms/090_furodo": "ガラス 1、枠と板 2、物 19",
+  "rooms/100_genkandoa": "扉 1、郵便受け 8、開いた扉 1、元の材質 ['201 換気｜亜鉛ダクトの内面', '201 換気｜退色した通風口の亜鉛板', '201 玄関｜引手ぎわの使い込み', 'アルミ']、形のちがい 0.0",
+  "rooms/110_kaaten": "厚地 2、レース 2",
+  "rooms/120_beranda": "手すり 44（格子 29）、室外機 16 ['フィン', '室外機', '排気グリル', '架台', '補強']、材質 5",
+  "rooms/130_kabegami": "壁紙 1、目印 ['冷蔵庫', '201 家電配線｜化粧枠', 'スイッチ', '鞄掛け', '下駄箱天板']",
+  "rooms/140_haikan": "{'竪樋': 2, '帯': 8, '箱': 2, '機器': 3, '被覆': 3}、帯 8、ビス 8、材質 11",
+  "rooms/150_sotokaidan": "{'踊り場': 2, '踏み板': 17, '段鼻': 17, '縦': 22, '桁と手すり': 16, '廊下の柵': 94}、柵の縦 91、材質 7",
+  "rooms/160_kagu": "{'天板': 3, '棚': 10, '脚': 8, '台': 4, '踏板': 1}",
+  "rooms/170_shikimono": "足拭き 1 柄 5、座布団 2 縫い目 1 とじ糸 3 房 48、柄を引きついだ 8/8",
+  "rooms/180_kotatsu": "掛け布団 1（柄 1）、玉縁 1、中へ入れた灯 4、範囲 [0.522, 0.368, 0.001]〜[1.593, 1.451, 0.299]",
+  "rooms/190_futon_fudan": "掛け 1、タオル地 1、枕 1、敷き 2、外した線など 20、種 1、寝る場面の布 2、高さ 0.195、横 2.468〜3.543",
+  "rooms/200_hashira": "{'柱': 6, '長押': 6, '鴨居': 2}",
+  "rooms/210_monohoshi": "竿 1",
+  "rooms/220_toguchi": "戸口の木 8、幅 0.88",
+  "rooms/230_itanoma": "板 13 枚を細い板 39 本に、外した線 94",
+  "rooms/240_nagashidai": "{'扉': 4, '吊り戸': 2, '胴': 1, '天板': 1}"
+ },
+ "使えなかった行": [],
+ "使った足し物": {
+  "箱ティッシュの買い置き": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "番茶のボトルがたまるまで": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "積まれた雑誌": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "流しにたまる食器": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "台所の小さなくず入れ": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "前の住人の物": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_止まった時計": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "ティッシュ": {
+   "photos": 5442,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "台所の瓶": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "暦につく丸": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "洗濯かご": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_洗剤の箱": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "道路補修跡": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_干し柿_1": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_米の紙袋_1": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_みかんの皮_1": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_ネギの箱": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_青ネギ_1": {
+   "photos": 2721,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_しめ飾り": {
+   "photos": 2718,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "PROP_豆苗_1": {
+   "photos": 2598,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c6_bath_day~240.jpg"
+  },
+  "POSE_消えた画面を見る": {
+   "photos": 17,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_ceiling_lit~385.jpg"
+  },
+  "POSE_立ち上がりかけ": {
+   "photos": 41,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tv_lit~5.jpg"
+  },
+  "POSE_横寝": {
+   "photos": 10,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_roll_day~168.jpg"
+  },
+  "WEAR_パジャマ": {
+   "photos": 385,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tv_lit~6.jpg"
+  },
+  "POSE_寝返りの途中": {
+   "photos": 10,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_sleep_lit~80.jpg"
+  },
+  "POSE_湯のみを持って止まる": {
+   "photos": 37,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c3_tea3_day~290.jpg"
+  },
+  "POSE_遠くへ手を伸ばす": {
+   "photos": 49,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tv_day~297.jpg"
+  },
+  "朝の散歩_冬": {
+   "photos": 5,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tea2_day~142.jpg"
+  },
+  "POSE_湯のみを吹く": {
+   "photos": 10,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tea3_lit~418.jpg"
+  },
+  "POSE_リモコンを探す": {
+   "photos": 24,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tv_lit~12.jpg"
+  },
+  "POSE_座ったまま寝る": {
+   "photos": 25,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_tv_lit~18.jpg"
+  },
+  "POSE_伸び": {
+   "photos": 10,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_window_lit~386.jpg"
+  },
+  "POSE_頭をかく": {
+   "photos": 25,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c1_window_day~275.jpg"
+  },
+  "POSE_振り返る": {
+   "photos": 19,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c2_sink_lit~471.jpg"
+  },
+  "POSE_洗い物のあと手の水を切る": {
+   "photos": 27,
+   "example": "https://raw.githubusercontent.com/6hp5zyqx9j-afk/teiten-/days/2027-01-04-54/w/c5_x_c2_sink_lit~474.jpg"
+  }
+ },
+ "条件に合わず今回は出なかった": [
+  "HOLD_ビジネス鞄_閉",
+  "HOLD_ビニール傘",
+  "HOLD_ビニール傘_閉",
+  "HOLD_文庫本",
+  "HOLD_誘導灯",
+  "POSE_くしゃみの前",
+  "POSE_しゃがんで拾う",
+  "POSE_スマホを伏せて置く",
+  "POSE_テレビの無い台を見る",
+  "POSE_ドアの前で座り込む",
+  "POSE_半身を起こす",
+  "POSE_洗い物のあとふきんへ手を伸ばす",
+  "POSE_荷物を抱える_厚着",
+  "POSE_荷物を束ねる",
+  "POSE_軒下で傘の水を切る",
+  "POSE_隣の壁に耳を寄せる",
+  "PROP_おかき_1",
+  "PROP_おかきの新聞",
+  "PROP_おすそ分け_1",
+  "PROP_かたつむり_01",
+  "PROP_かたつむり_02",
+  "PROP_かたつむり_03",
+  "PROP_かたつむり_04",
+  "PROP_かたつむり_05",
+  "PROP_かたつむり_06",
+  "PROP_かたつむり_07",
+  "PROP_かたつむり_08",
+  "PROP_かたつむり_09",
+  "PROP_かたつむり_10",
+  "PROP_かたつむり_11",
+  "PROP_かたつむり_12",
+  "PROP_かたつむり_13",
+  "PROP_かたつむり_14",
+  "PROP_かたつむり_15",
+  "PROP_かたつむり_16",
+  "PROP_かたつむり_17",
+  "PROP_かたつむり_18",
+  "PROP_かたつむり_19",
+  "PROP_かたつむり_20",
+  "PROP_たたんだ物",
+  "PROP_カイロ_1",
+  "PROP_コーンスープ空き缶",
+  "PROP_チョークの絵",
+  "PROP_土を落とした靴ブラシ",
+  "PROP_土鍋_1",
+  "PROP_土鍋のふきん",
+  "PROP_土鍋の本体",
+  "PROP_実家の段ボール_冬",
+  "PROP_実家の段ボール_夏",
+  "PROP_実家の段ボール_春",
+  "PROP_実家の段ボール_秋",
+  "PROP_小物干し_1",
+  "PROP_干した傘_1",
+  "PROP_干した毛布",
+  "PROP_干した長靴",
+  "PROP_干し網",
+  "PROP_干し網の中_1",
+  "PROP_年末のちらし",
+  "PROP_弁当の空き容器",
+  "PROP_掃除のあとに置いた雑巾",
+  "PROP_朝の乳製品の空カップ",
+  "PROP_柵の手袋",
+  "PROP_棚に戻した湯たんぽ",
+  "PROP_洗い場の水はね",
+  "PROP_洗濯ハンガーの本体",
+  "PROP_濡れた靴",
+  "PROP_白菜_1",
+  "PROP_目覚まし時計",
+  "PROP_社員証と定期",
+  "PROP_種",
+  "PROP_窓の落ち葉",
+  "PROP_節分_1",
+  "PROP_節分_2",
+  "PROP_節分_3",
+  "PROP_脱いだ軍手",
+  "PROP_裏返しのチラシ",
+  "PROP_野良猫・ベランダ",
+  "PROP_隣の傘",
+  "PROP_隣の雨の日の足拭き",
+  "PROP_隣の靴",
+  "PROP_靴下_柵",
+  "PROP_靴下_竿",
+  "PROP_靴下_袋",
+  "PROP_鬼の面",
+  "WEAR_ニット帽",
+  "WEAR_マスク",
+  "WEAR_レインコート",
+  "不採用通知",
+  "朝の散歩_夏",
+  "朝の散歩_春秋",
+  "棚に置いたカップ麺の買い置き",
+  "迷い猫の貼り紙"
+ ],
+ "モデルにあるのに、どこでも使われていない名前": [
+  "POSE_しゃがんで猫を見る",
+  "POSE_湯船に浸かる",
+  "WEAR_タオル"
+ ],
+ "撮影した日時": "2027-01-03 03:34"
+}
